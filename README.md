@@ -27,8 +27,8 @@ python manage.py migrate
 python manage.py shell < scripts/seed_data.py
 # or: PYTHONPATH=. python scripts/seed_data.py
 
-# 4. Create superuser (alternative)
-python manage.py createsuperuser
+# 4. Create the admin superuser from .env (DJANGO_SUPERUSER_* variables)
+python manage.py ensure_superuser
 
 # 5. Run the server
 python manage.py runserver
@@ -36,7 +36,11 @@ python manage.py runserver
 
 Visit `http://localhost:8000/`.
 
-**Demo admin login:** `admin` / `admin12345`
+**Django admin login (from `.env`):** `fuad` / `Fuad556805@@` — admin/
+`/admin/` and the staff dashboard. The credentials live in the
+`DJANGO_SUPERUSER_USERNAME` / `DJANGO_SUPERUSER_EMAIL` /
+`DJANGO_SUPERUSER_PASSWORD` variables; change them in `.env` and run
+`python manage.py ensure_superuser --reset-password` to apply.
 
 ## Project Structure
 
@@ -181,7 +185,7 @@ gunicorn craft_crochet.wsgi:application
 ## Demo Data
 
 Run `python scripts/seed_data.py` (after migrations) to create:
-- 1 superuser (`admin` / `admin12345`)
+- 1 superuser from `.env` (`DJANGO_SUPERUSER_USERNAME`, default fallback `admin` / `admin12345`)
 - 6 categories + 6 category showcases
 - 19 products with prices, discounts, badges, ratings, variations
 - 3 coupons (CRAFT15, WELCOME10, FESTIVE20)

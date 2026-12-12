@@ -49,7 +49,7 @@
     var dots = slider.querySelectorAll(".hero-dot");
     var index = 0;
     var timer = null;
-    var AUTO_MS = 4000; // auto-advance every 4 seconds
+    var AUTO_MS = 6500;
 
     function show(i) {
       index = (i + slides.length) % slides.length;

@@ -15,17 +15,22 @@ User = get_user_model()
 
 
 def create_superuser():
-    if not User.objects.filter(username="admin").exists():
+    # Admin account comes from .env (DJANGO_SUPERUSER_*); falls back to the
+    # demo credentials when the variables are not set.
+    username = (os.environ.get("DJANGO_SUPERUSER_USERNAME") or "admin").strip()
+    email = (os.environ.get("DJANGO_SUPERUSER_EMAIL") or "md.alfahim.fuyad@gmail.com").strip()
+    password = os.environ.get("DJANGO_SUPERUSER_PASSWORD") or "admin12345"
+    if not User.objects.filter(username=username).exists():
         u = User.objects.create_superuser(
-            username="admin", email="md.alfahim.fuyad@gmail.com",
-            password="admin12345", first_name="Md. Alfahim", last_name="Fuyad",
+            username=username, email=email,
+            password=password, first_name=username.capitalize(),
         )
         Profile.objects.create(user=u, phone="+8801338136424")
         u.is_staff = True
         u.save()
-        print("Superuser created: admin / admin12345")
+        print(f"Superuser created: {username} / {password}")
     else:
-        print("Superuser already exists.")
+        print(f"Superuser already exists: {username}")
 
 
 def create_settings():
@@ -260,4 +265,6 @@ if __name__ == "__main__":
     ensure_category_images()
     ensure_blog_covers()
     print("\n=== Seed complete ===")
-    print("Login: admin / admin12345")
+    _u = (os.environ.get("DJANGO_SUPERUSER_USERNAME") or "admin").strip()
+    _p = os.environ.get("DJANGO_SUPERUSER_PASSWORD") or "admin12345"
+    print(f"Login: {_u} / {_p}")

@@ -8,32 +8,30 @@
 <section class="hero">
   <div class="container-xl">
     <div class="hero-banner" data-hero-slider>
-      <!-- Slide 1 -->
+      <!-- Slide 1 — Gifts from the Heart -->
       <div class="hero-slide is-active">
         <div class="hero-copy">
           <span class="hero-badge">
-            Handmade with Love
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.3C6.5 16.2 3 12.9 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 3.6-3.5 6.9-9 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Gifts from the Heart
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7c-2 0-5-1-5-3.5C7 1.8 8.5 1 9.7 1c1.8 0 2.3 2.6 2.3 6zm0 0c2 0 5-1 5-3.5C17 1.8 15.5 1 14.3 1 12.5 1 12 3.6 12 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </span>
-          <h1 class="hero-title">Craft and Crochet</h1>
-          <p class="hero-subtitle">Handmade Goods, Made with
-            <span class="hero-love">Love.
-              <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-            </span>
-          </p>
-          <p class="hero-lead">Explore our beautiful crochet collection for a more creative and cozy life.</p>
-          <a href="{% url 'store:product_list' %}" class="hero-cta">
-            <i data-lucide="shopping-bag"></i>
-            Shop Now
+          <h1 class="hero-title">Gifted by Hand</h1>
+          <p class="hero-subtitle">Made with Care, Given with <span class="hero-love">Joy.
+            <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </span></p>
+          <p class="hero-lead">Thoughtfully crafted crochet gifts for birthdays, weddings and every little moment.</p>
+          <a href="{% url 'store:best_sellers' %}" class="hero-cta">
+            <i data-lucide="gift"></i>
+            Find a Gift
             <i data-lucide="arrow-right"></i>
           </a>
         </div>
         <div class="hero-media">
-          <img src="{% static 'images/shoe.jpg' %}" class="hero-photo-wide" alt="Handmade crochet baby shoes with white strap detail" fetchpriority="high">
+          <img src="{% static 'images/gifts-from-the-heart.jpg' %}" class="hero-photo" alt="Handmade crochet red carnation bouquet, wrapped in white paper with a red satin ribbon" fetchpriority="high">
         </div>
       </div>
 
-      <!-- Slide 2 -->
+      <!-- Slide 2 — Fresh Arrivals -->
       <div class="hero-slide">
         <div class="hero-copy">
           <span class="hero-badge">
@@ -56,26 +54,28 @@
         </div>
       </div>
 
-      <!-- Slide 3 -->
+      <!-- Slide 3 — Handmade with Love -->
       <div class="hero-slide">
         <div class="hero-copy">
           <span class="hero-badge">
-            Gifts from the Heart
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7c-2 0-5-1-5-3.5C7 1.8 8.5 1 9.7 1c1.8 0 2.3 2.6 2.3 6zm0 0c2 0 5-1 5-3.5C17 1.8 15.5 1 14.3 1 12.5 1 12 3.6 12 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Handmade with Love
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.3C6.5 16.2 3 12.9 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 3.6-3.5 6.9-9 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </span>
-          <h2 class="hero-title">Gifted by Hand</h2>
-          <p class="hero-subtitle">Made with Care, Given with <span class="hero-love">Joy.
-            <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-          </span></p>
-          <p class="hero-lead">Thoughtfully crafted crochet gifts for birthdays, weddings and every little moment.</p>
-          <a href="{% url 'store:best_sellers' %}" class="hero-cta">
-            <i data-lucide="gift"></i>
-            Find a Gift
+          <h2 class="hero-title">Craft and Crochet</h2>
+          <p class="hero-subtitle">Handmade Goods, Made with
+            <span class="hero-love">Love.
+              <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            </span>
+          </p>
+          <p class="hero-lead">Explore our beautiful crochet collection for a more creative and cozy life.</p>
+          <a href="{% url 'store:product_list' %}" class="hero-cta">
+            <i data-lucide="shopping-bag"></i>
+            Shop Now
             <i data-lucide="arrow-right"></i>
           </a>
         </div>
         <div class="hero-media">
-          <img src="{% static 'images/gifts-from-the-heart.jpg' %}" class="hero-photo" alt="Handmade crochet red carnation bouquet, wrapped in white paper with a red satin ribbon" loading="lazy">
+          <img src="{% static 'images/shoe.jpg' %}" class="hero-photo-wide" alt="Handmade crochet baby shoes with white strap detail" loading="lazy">
         </div>
       </div>
 
