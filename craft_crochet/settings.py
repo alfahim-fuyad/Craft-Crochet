@@ -22,7 +22,8 @@ SECRET_KEY = os.environ.get(
 )
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
 ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0,.onrender.com,.replit.dev"
+    "DJANGO_ALLOWED_HOSTS",
+    "localhost,127.0.0.1,0.0.0.0,.onrender.com,.replit.dev,.hostless.app",
 ).split(",")
 
 RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
@@ -31,7 +32,10 @@ if RENDER_EXTERNAL_HOSTNAME:
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "https://*.hostless.app,https://*.onrender.com,https://*.replit.dev",
+    ).split(",")
     if origin.strip()
 ]
 
@@ -170,6 +174,14 @@ SITE_FACEBOOK = "https://www.facebook.com/profile.php?id=61586488530262"
 FREE_SHIPPING_THRESHOLD = 1000
 DEFAULT_SHIPPING_CHARGE = 80
 CURRENCY = "৳"
+
+# Behind TLS-terminating reverse proxies (hostless.app, Render, etc.) the edge
+# forwards requests to Django as plain HTTP and sets X-Forwarded-Proto.
+# Trusting this header makes request.is_secure() return True for HTTPS traffic,
+# which prevents the SECURE_SSL_REDIRECT 301 -> HTTP -> 301 redirect loop
+# (ERR_TOO_MANY_REDIRECTS). Harmless locally: without a proxy the header is
+# absent and is_secure() falls back to normal detection.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # --- Performance tuning (low RAM) ---
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5 MB

@@ -1,1 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#17603c"/><text x="16" y="22" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">C&amp;C</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">
+  <defs>
+    <linearGradient id="yarnGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4cb878"/>
+      <stop offset="100%" stop-color="#1d7a45"/>
+    </linearGradient>
+    <linearGradient id="yarnBlush" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6b8d0"/>
+      <stop offset="100%" stop-color="#d16a97"/>
+    </linearGradient>
+    <linearGradient id="yarnCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf4de"/>
+      <stop offset="100%" stop-color="#e3c88f"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="300" cy="230" r="190" fill="#e3f2e7"/>
+  <circle cx="300" cy="230" r="190" fill="none" stroke="#bfe0cb" stroke-width="3" stroke-dasharray="4 10" opacity="0.8"/>
+  <g opacity="0.5" fill="#2f9e5c">
+    <ellipse cx="92" cy="340" rx="24" ry="10" transform="rotate(-20 92 340)"/>
+    <ellipse cx="508" cy="120" rx="22" ry="9" transform="rotate(-25 508 120)"/>
+    <ellipse cx="536" cy="152" rx="16" ry="7" transform="rotate(-8 536 152)"/>
+  </g>
+
+  <!-- big green yarn ball -->
+  <g transform="translate(238 250)">
+    <circle r="86" fill="url(#yarnGreen)"/>
+    <g stroke="#13633a" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M-78 -34 Q 0 -68 78 -34"/>
+      <path d="M-84 0 Q 0 -30 84 0"/>
+      <path d="M-78 34 Q 0 8 78 34"/>
+      <path d="M-52 62 Q 0 44 52 62"/>
+      <path d="M-34 -74 Q 0 -60 34 -74"/>
+    </g>
+    <path d="M62 -58 Q 118 -84 132 -44" stroke="#13633a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- pink yarn ball -->
+  <g transform="translate(404 168)">
+    <circle r="52" fill="url(#yarnBlush)"/>
+    <g stroke="#a93770" stroke-width="3.4" fill="none" stroke-linecap="round">
+      <path d="M-46 -20 Q 0 -40 46 -20"/>
+      <path d="M-50 2 Q 0 -16 50 2"/>
+      <path d="M-44 24 Q 0 8 44 24"/>
+      <path d="M-28 40 Q 0 30 28 40"/>
+    </g>
+    <path d="M38 -36 Q 84 -58 96 -26" stroke="#a93770" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- cream yarn ball -->
+  <g transform="translate(446 296)">
+    <circle r="40" fill="url(#yarnCream)"/>
+    <g stroke="#c8a55f" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M-36 -15 Q 0 -30 36 -15"/>
+      <path d="M-38 4 Q 0 -10 38 4"/>
+      <path d="M-32 20 Q 0 8 32 20"/>
+    </g>
+  </g>
+
+  <!-- crochet hooks -->
+  <g stroke="#17603c" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M96 96 L 216 216"/>
+    <path d="M96 216 L 216 96"/>
+  </g>
+  <g fill="#17603c">
+    <circle cx="90" cy="90" r="12"/>
+    <circle cx="90" cy="222" r="12"/>
+    <path d="M216 216 q 16 2 22 16 q -18 4 -26 -6 z"/>
+    <path d="M216 96 q 16 -2 22 -16 q -18 -4 -26 6 z"/>
+  </g>
+  <g stroke="#2f9e5c" stroke-width="3" fill="none" opacity="0.85">
+    <path d="M120 128 q 8 8 16 16" />
+    <path d="M120 184 q 8 -8 16 -16" />
+  </g>
+</svg>
