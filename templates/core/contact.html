@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="message-square" style="width:14px;height:14px;"></i> Get In Touch</span>
+      <h2 class="title">Contact Us</h2>
+      <p class="subtitle">Have a question, custom order, or just want to say hello? We'd love to hear from you.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="contact-info-card">
+          <div class="contact-info-item">
+            <div class="icon"><i data-lucide="phone"></i></div>
+            <div>
+              <div class="label">Call Us</div>
+              <div class="value">{{ site_phone }}</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="icon"><i data-lucide="mail"></i></div>
+            <div>
+              <div class="label">Email</div>
+              <div class="value">{{ site_email }}</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="icon"><i data-lucide="map-pin"></i></div>
+            <div>
+              <div class="label">Location</div>
+              <div class="value">Dhaka, Bangladesh</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="icon"><i data-lucide="clock"></i></div>
+            <div>
+              <div class="label">Hours</div>
+              <div class="value">Sat - Thu: 9AM - 8PM</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="icon"><i data-lucide="message-circle"></i></div>
+            <div>
+              <div class="label">WhatsApp</div>
+              <div class="value"><a href="https://wa.me/{{ whatsapp_number }}" target="_blank">Chat with us</a></div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.297 2 9.5 3.657 9.5 6.7v2.8H7v4h2.5V22h4.5v-8.5z" fill="currentColor"/></svg></div>
+            <div>
+              <div class="label">Facebook</div>
+              <div class="value"><a href="{{ facebook_url }}" target="_blank">Follow us</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="app-card">
+          <h3 class="mb-3">Send Us a Message</h3>
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="app-form-label">Your Name</label>
+                <input type="text" name="name" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="app-form-label">Email</label>
+                <input type="email" name="email" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="app-form-label">Subject</label>
+                <input type="text" name="subject" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="app-form-label">Message</label>
+                <textarea name="message" class="form-control" rows="5" required></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="app-btn-primary"><i data-lucide="send" style="width:16px;height:16px;"></i> Send Message</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+"""Core views: home, about, contact, newsletter, FAQ, privacy."""
+from django.shortcuts import render, redirect
+from django.urls import reverse_lazy
+from django.contrib import messages
+from django.views.decorators.http import require_http_methods
+from django.views.decorators.cache import cache_page
+from django.core.cache import cache
+from django.core.paginator import Paginator
+
+from core.models import Banner, Testimonial, ContactMessage, NewsletterSubscriber
+from store.models import Product, Category
+
+
+def home(request):
+    """Home page — featured, new arrivals, best sellers, trending, banners
+    plus the full paginated product collection."""
+    banners = Banner.objects.filter(is_active=True)[:5]
+    featured = Product.objects.filter(is_featured=True, is_active=True).select_related("category")[:8]
+    new_arrivals = Product.objects.filter(is_active=True).select_related("category").order_by("-created_at")[:8]
+    best_sellers = Product.objects.filter(is_best_seller=True, is_active=True).select_related("category")[:8]
+    trending = Product.objects.filter(is_trending=True, is_active=True).select_related("category")[:8]
+    testimonials = Testimonial.objects.filter(is_active=True)[:4]
+
+    # Full handmade collection — browsable directly on the home page
+    all_products = Product.objects.filter(is_active=True).select_related("category").order_by("-created_at")
+    paginator = Paginator(all_products, 12)
+    products_page = paginator.get_page(request.GET.get("page"))
+
+    context = {
+        "banners": banners,
+        "featured": featured,
+        "new_arrivals": new_arrivals,
+        "best_sellers": best_sellers,
+        "trending": trending,
+        "testimonials": testimonials,
+        "products_page": products_page,
+        "total_products": paginator.count,
+    }
+    return render(request, "core/home.html", context)
+
+
+def about(request):
+    """About page — story, mission, values."""
+    return render(request, "core/about.html")
+
+
+def contact(request):
+    """Contact page with form + info."""
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        email = request.POST.get("email", "").strip()
+        subject = request.POST.get("subject", "").strip()
+        message = request.POST.get("message", "").strip()
+        if name and email and subject and message:
+            ContactMessage.objects.create(
+                name=name, email=email, subject=subject, message=message
+            )
+            messages.success(request, "Thank you! Your message has been received. We'll get back to you soon.")
+            return redirect("core:contact")
+        messages.error(request, "Please fill in all fields.")
+
+    return render(request, "core/contact.html")
+
+
+def faq(request):
+    """FAQ page."""
+    faqs = [
+        {"q": "How long does delivery take?", "a": "Inside Dhaka: 1-2 days. Outside Dhaka: 2-4 days via courier."},
+        {"q": "What payment methods do you accept?", "a": "Cash on Delivery, bKash, and Nagad. SSLCommerz coming soon."},
+        {"q": "Are products really handmade?", "a": "Yes! Every item is handcrafted with love by skilled artisans."},
+        {"q": "Can I customize a product?", "a": "Many items can be customized. Contact us with your requirements."},
+        {"q": "What is your return policy?", "a": "Returns accepted within 7 days for damaged or incorrect items."},
+        {"q": "Do you offer free shipping?", "a": "Yes, on orders over ৳1000 inside Bangladesh."},
+        {"q": "How do I track my order?", "a": "Log into your account and visit My Orders to see live status."},
+        {"q": "Can I cancel my order?", "a": "Yes, before it ships. Contact us immediately with your order number."},
+        {"q": "Where are you based?", "a": "Our studio is in Dhaka, Bangladesh — and we deliver all over the country."},
+        {"q": "How can I contact you?", "a": "Call or WhatsApp +880 1338136424, message us on Facebook, or email md.alfahim.fuyad@gmail.com — we usually reply within minutes."},
+    ]
+    return render(request, "core/faq.html", {"faqs": faqs})
+
+
+def privacy(request):
+    """Privacy policy page."""
+    return render(request, "core/privacy.html")
+
+
+def terms(request):
+    """Terms & conditions page."""
+    return render(request, "core/terms.html")
+
+
+@require_http_methods(["POST"])
+def newsletter_subscribe(request):
+    """Newsletter subscription — lightweight POST handler."""
+    email = request.POST.get("email", "").strip().lower()
+    if not email or "@" not in email:
+        messages.error(request, "Please enter a valid email address.")
+        return redirect(request.META.get("HTTP_REFERER", "/"))
+
+    _, created = NewsletterSubscriber.objects.get_or_create(
+        email=email, defaults={"is_active": True}
+    )
+    if created:
+        messages.success(request, "Subscribed! Watch your inbox for craft inspiration.")
+    else:
+        messages.info(request, "You're already subscribed.")
+    return redirect(request.META.get("HTTP_REFERER", "/"))

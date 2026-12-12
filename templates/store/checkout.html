@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <h1 class="mb-4">Checkout</h1>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <form method="post" action="{% url 'store:place_order' %}">
+          {% csrf_token %}
+          <div class="checkout-step">
+            <h4><i data-lucide="user" style="width:20px;height:20px;vertical-align:-3px;color:var(--primary)"></i> Billing &amp; Shipping Details</h4>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="app-form-label">Full Name *</label>{{ form.full_name }}</div>
+              <div class="col-md-6"><label class="app-form-label">Email *</label>{{ form.email }}</div>
+              <div class="col-md-6"><label class="app-form-label">Phone *</label>{{ form.phone }}</div>
+              <div class="col-md-6"><label class="app-form-label">District *</label>{{ form.district }}</div>
+              <div class="col-12"><label class="app-form-label">Address *</label>{{ form.address }}</div>
+              <div class="col-md-6"><label class="app-form-label">City *</label>{{ form.city }}</div>
+              <div class="col-md-6"><label class="app-form-label">Postal Code</label>{{ form.postal_code }}</div>
+              <div class="col-12"><label class="app-form-label">Order Notes</label>{{ form.notes }}</div>
+            </div>
+          </div>
+
+          <div class="checkout-step">
+            <h4><i data-lucide="credit-card" style="width:20px;height:20px;vertical-align:-3px;color:var(--primary)"></i> Payment Method</h4>
+            {% for choice in form.payment_method %}
+              <label class="payment-option d-flex align-items-center gap-2">
+                {{ choice.tag }}
+                <span>{{ choice.choice_label }}</span>
+              </label>
+            {% endfor %}
+            <p class="small text-muted mt-2"><i data-lucide="info" style="width:14px;height:14px;vertical-align:-2px;"></i> For bKash/Nagad, you'll receive payment instructions after order confirmation.</p>
+          </div>
+
+          <button type="submit" class="app-btn-primary w-100" style="font-size:1.05rem;padding:0.85rem">
+            <i data-lucide="check-circle" style="width:18px;height:18px;"></i> Place Order — ৳{{ grand_total|floatformat:0 }}
+          </button>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="cart-summary-card">
+          <h4 class="mb-3">Your Order</h4>
+          {% for item in items %}
+            <div class="d-flex gap-2 mb-2 pb-2 border-bottom">
+              <div style="position:relative">
+                {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" class="product-thumb-sm" alt="">{% endif %}
+                <span class="nav-icon-badge" style="position:absolute;top:-6px;right:-6px">{{ item.quantity }}</span>
+              </div>
+              <div class="flex-grow-1 small">
+                <div class="fw-semibold">{{ item.product.name|truncatechars:35 }}</div>
+                {% if item.variation %}<div class="text-muted">{{ item.variation.value }}</div>{% endif %}
+              </div>
+              <div class="small fw-bold">৳{{ item.line_total|floatformat:0 }}</div>
+            </div>
+          {% endfor %}
+          <div class="cart-summary-row"><span>Subtotal</span><span>৳{{ cart.subtotal|floatformat:0 }}</span></div>
+          {% if cart.discount %}<div class="cart-summary-row text-success"><span>Discount</span><span>−৳{{ cart.discount|floatformat:0 }}</span></div>{% endif %}
+          <div class="cart-summary-row"><span>Shipping</span><span>{% if shipping == 0 %}FREE{% else %}৳{{ shipping|floatformat:0 }}{% endif %}</span></div>
+          <div class="cart-summary-row total"><span>Total</span><span>৳{{ grand_total|floatformat:0 }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

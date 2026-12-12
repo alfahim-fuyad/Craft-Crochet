@@ -1,0 +1,484 @@
+/* Craft and Crochet — main JS. Lightweight, no external deps. */
+(function () {
+  "use strict";
+
+  // Dark mode toggle (persisted in localStorage) — syncs Bootstrap components too
+  function initTheme() {
+    var saved = localStorage.getItem("cc-theme");
+    if (saved === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      document.documentElement.setAttribute("data-bs-theme", "dark");
+    }
+    var btn = document.querySelector(".theme-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme");
+      if (cur === "dark") {
+        document.documentElement.removeAttribute("data-theme");
+        document.documentElement.removeAttribute("data-bs-theme");
+        localStorage.setItem("cc-theme", "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+        localStorage.setItem("cc-theme", "dark");
+      }
+    });
+  }
+
+  // Announcement bar dismiss (persisted for the session)
+  function initAnnouncement() {
+    var bar = document.getElementById("announcementBar");
+    if (!bar) return;
+    if (sessionStorage.getItem("cc-announcement-dismissed") === "1") {
+      bar.classList.add("is-hidden");
+      return;
+    }
+    var btn = bar.querySelector("[data-dismiss-announcement]");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      bar.classList.add("is-hidden");
+      sessionStorage.setItem("cc-announcement-dismissed", "1");
+    });
+  }
+
+  // Hero slider (arrows, dots, auto-advance)
+  function initHeroSlider() {
+    var slider = document.querySelector("[data-hero-slider]");
+    if (!slider) return;
+    var slides = slider.querySelectorAll(".hero-slide");
+    var dots = slider.querySelectorAll(".hero-dot");
+    var index = 0;
+    var timer = null;
+    var AUTO_MS = 4000; // auto-advance every 4 seconds
+
+    function show(i) {
+      index = (i + slides.length) % slides.length;
+      slides.forEach(function (s, n) { s.classList.toggle("is-active", n === index); });
+      dots.forEach(function (d, n) { d.classList.toggle("is-active", n === index); });
+    }
+    function play() {
+      stop();
+      timer = setInterval(function () { show(index + 1); }, AUTO_MS);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    var prev = slider.querySelector("[data-hero-prev]");
+    var next = slider.querySelector("[data-hero-next]");
+    if (prev) prev.addEventListener("click", function () { show(index - 1); play(); });
+    if (next) next.addEventListener("click", function () { show(index + 1); play(); });
+    dots.forEach(function (d) {
+      d.addEventListener("click", function () { show(parseInt(d.getAttribute("data-hero-dot"), 10)); play(); });
+    });
+    slider.addEventListener("mouseenter", stop);
+    slider.addEventListener("mouseleave", play);
+    play();
+  }
+
+  // Search suggestions (AJAX, debounced)
+  function initSearch() {
+    var input = document.querySelector("[data-search-input]");
+    var box = document.querySelector("[data-search-suggestions]");
+    if (!input || !box) return;
+    var timer = null;
+    function currentCategory() {
+      var sel = document.querySelector("[data-search-category]");
+      return sel ? sel.value : "";
+    }
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      var q = input.value.trim();
+      if (q.length < 2) { box.classList.remove("is-visible"); return; }
+      timer = setTimeout(function () {
+        var url = "/shop/search-suggestions/?q=" + encodeURIComponent(q);
+        var cat = currentCategory();
+        if (cat) url += "&category=" + encodeURIComponent(cat);
+        fetch(url, {
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            box.innerHTML = "";
+            if (!data.results || !data.results.length) {
+              box.classList.remove("is-visible");
+              return;
+            }
+            data.results.forEach(function (p) {
+              var a = document.createElement("a");
+              a.href = p.url;
+              a.innerHTML = "<span>" + escapeHtml(p.name) + "</span><strong>৳" + p.price + "</strong>";
+              box.appendChild(a);
+            });
+            box.classList.add("is-visible");
+          })
+          .catch(function () { box.classList.remove("is-visible"); });
+      }, 250);
+    });
+    document.addEventListener("click", function (e) {
+      if (!input.contains(e.target) && !box.contains(e.target)) {
+        box.classList.remove("is-visible");
+      }
+    });
+  }
+
+  // Header search — custom category dropdown (styled menu over a hidden real select)
+  function initCategoryDropdown() {
+    var box = document.querySelector("[data-cat-dropdown]");
+    if (!box) return;
+    var btn = box.querySelector("[data-cat-btn]");
+    var menu = box.querySelector("[data-cat-menu]");
+    var label = box.querySelector("[data-cat-label]");
+    var select = box.querySelector("[data-search-category]");
+    if (!btn || !menu) return;
+
+    function close() {
+      box.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = box.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        var active = menu.querySelector(".search-cat-option.is-active");
+        if (active) active.scrollIntoView({ block: "nearest" });
+      }
+    });
+    menu.querySelectorAll("[data-cat-option]").forEach(function (opt) {
+      opt.addEventListener("click", function () {
+        menu.querySelectorAll("[data-cat-option]").forEach(function (o) {
+          o.classList.remove("is-active");
+          o.setAttribute("aria-selected", "false");
+        });
+        opt.classList.add("is-active");
+        opt.setAttribute("aria-selected", "true");
+        if (select) select.value = opt.value;
+        if (label) {
+          var name = opt.querySelector(".search-cat-name");
+          label.textContent = opt.value && name ? name.textContent : "Select Category";
+        }
+        close();
+        // Live-refresh suggestions with the chosen category
+        var input = document.querySelector("[data-search-input]");
+        if (input && input.value.trim().length >= 2) {
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+    });
+    document.addEventListener("click", function (e) {
+      if (e.target && !e.target.isConnected) return;
+      if (!box.contains(e.target)) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+  }
+
+  // Product image gallery (thumbnail switch)
+  function initGallery() {
+    var thumbs = document.querySelectorAll(".product-thumbnail");
+    var main = document.querySelector(".product-main-image img");
+    if (!thumbs.length || !main) return;
+    thumbs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var src = t.querySelector("img").src;
+        main.src = src;
+        thumbs.forEach(function (x) { x.classList.remove("active"); });
+        t.classList.add("active");
+      });
+    });
+  }
+
+  // Quantity selector
+  function initQty() {
+    document.querySelectorAll("[data-qty]").forEach(function (wrap) {
+      var input = wrap.querySelector("input");
+      var dec = wrap.querySelector("[data-qty-dec]");
+      var inc = wrap.querySelector("[data-qty-inc]");
+      if (!input) return;
+      if (dec) dec.addEventListener("click", function () {
+        var v = parseInt(input.value) || 1;
+        if (v > 1) input.value = v - 1;
+      });
+      if (inc) inc.addEventListener("click", function () {
+        var max = parseInt(input.getAttribute("max")) || 99;
+        var v = parseInt(input.value) || 1;
+        if (v < max) input.value = v + 1;
+      });
+    });
+  }
+
+  // Variation selector
+  function initVariations() {
+    document.querySelectorAll("[data-variation-group]").forEach(function (group) {
+      var hidden = group.querySelector("input[type=hidden]");
+      group.querySelectorAll(".variation-option").forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          group.querySelectorAll(".variation-option").forEach(function (x) { x.classList.remove("active"); });
+          opt.classList.add("active");
+          if (hidden) hidden.value = opt.getAttribute("data-value");
+        });
+      });
+    });
+  }
+
+  // Auto-dismiss alerts after 5s
+  function initAlerts() {
+    document.querySelectorAll(".alert:not(.alert-persistent)").forEach(function (el) {
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 5000);
+    });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // Rotating announcement messages
+  function initAnnouncementRotator() {
+    var rotator = document.querySelector("[data-announcement-rotator]");
+    if (!rotator) return;
+    var msgs = rotator.querySelectorAll(".announcement-msg");
+    if (msgs.length < 2) return;
+    var index = 0;
+    setInterval(function () {
+      msgs[index].classList.remove("is-active");
+      index = (index + 1) % msgs.length;
+      msgs[index].classList.add("is-active");
+    }, 3800);
+  }
+
+  // Floating chat widget (lightweight rule-based assistant)
+  function initChatWidget() {
+    var widget = document.querySelector("[data-chat-widget]");
+    if (!widget) return;
+    var body = widget.querySelector("[data-chat-body]");
+    var form = widget.querySelector("[data-chat-form]");
+    var input = widget.querySelector("[data-chat-input]");
+    if (!body || !form || !input) return;
+
+    var phone = widget.getAttribute("data-phone") || "";
+    var freeShip = widget.getAttribute("data-free-ship") || "1000";
+    var quickBox = body.querySelector("[data-chat-quick]");
+    var QUICK = {
+      shipping: "Shipping Info",
+      track: "Track My Order",
+      cod: "Cash on Delivery",
+      human: "Talk to a Human",
+      offers: "Offers & Discounts",
+      returns: "Return Policy",
+      products: "Handmade Products"
+    };
+
+    // Keyword rules — first match wins, word-boundary aware. Keep answers short and factual.
+    var RULES = [
+      { k: ["shipping", "shipment", "deliver", "delivery", "courier", "charge", "pathabo", "pathate"], a:
+        "We deliver all over Bangladesh via trusted couriers 🚚\n• FREE shipping on orders over ৳" + freeShip + "\n• Standard delivery: 2–4 working days\n• Delivery charge depends on your area" },
+      { k: ["track", "order status", "where is my order", "my order", "order number", "order kothay"], a:
+        "You can track your order from My Account → My Orders 📦\nOr reply here with your order number (e.g. #1024) and our team will check it for you." },
+      { k: ["cod", "cash on delivery", "payment", "pay", "bkash", "nagad", "card", "taka den"], a:
+        "Yes! Cash on Delivery is available all over Bangladesh 💵\nYou can also pay online at checkout (bKash / Nagad / card, depending on availability)." },
+      { k: ["return", "refund", "exchange", "replace", "damaged", "faulty", "broke"], a:
+        "If a product arrives damaged or isn't what you ordered, contact us within 7 days of delivery and we'll replace it or refund you — no hassle. 🤝" },
+      { k: ["offer", "discount", "coupon", "promo", "sale", "code", "cheap", "dam koto"], a:
+        "Use code CRAFT15 at checkout for 15% OFF orders above ৳500 🎁\nNew offers are also announced on our Facebook page." },
+      { k: ["handmade", "custom", "bulk", "wholesale", "crochet", "handmade kori"], a:
+        "Every piece is handmade in Dhaka by skilled local artisans 🧶\nFor custom colours, designs or bulk orders, message us on Facebook — we'd love to craft something special for you!" },
+      { k: ["product", "flower", "bag", "toy", "earring", "coaster", "scarf", "hat", "bouquet"], a:
+        "We have 6 handmade categories — crochet flowers, bags, home decor, toys, clothing and earrings 🧶\nBrowse them from the Shop menu, or ask me about any specific item!" },
+      { k: ["human", "agent", "call", "phone", "contact", "talk", "whatsapp", "messenger"], a:
+        "Sure! Our team is one tap away 👇\n• Tap \"Continue on Messenger\" below\n• Or call / WhatsApp: " + phone + "\nWe usually reply within minutes." },
+      { k: ["hi", "hello", "salam", "assalamu", "hey", "hii", "hello there", "good morning", "good evening"], a:
+        "Hello! 👋 How can we help you today? Ask me about shipping, orders, payments or our handmade collection." },
+      { k: ["thanks", "thank you", "thnx", "tnx", "dhonnobad"], a:
+        "You're most welcome! 💚 If you need anything else, just ask — we're happy to help." }
+    ];
+
+    function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    var MATCHERS = RULES.map(function (rule) {
+      // "order number"-style phrases match anywhere; single words need word boundaries
+      var words = rule.k.filter(function (k) { return k.indexOf(" ") === -1; });
+      var phrases = rule.k.filter(function (k) { return k.indexOf(" ") !== -1; });
+      var re = "";
+      if (words.length) re += "\\b(" + words.map(escapeRegex).join("|") + ")";
+      if (phrases.length) re += (re ? "|" : "") + phrases.map(escapeRegex).join("|");
+      return re ? new RegExp(re, "i") : null;
+    });
+
+    function answerFor(text) {
+      for (var i = 0; i < MATCHERS.length; i++) {
+        if (MATCHERS[i] && MATCHERS[i].test(text)) return RULES[i].a;
+      }
+      return null;
+    }
+
+    function scrollBottom() { body.scrollTop = body.scrollHeight; }
+
+    function persist() {
+      try {
+        var msgs = body.querySelectorAll(".chat-row:not(.chat-typing):not([data-chat-welcome]) .chat-bubble-text");
+        var arr = [];
+        msgs.forEach(function (m) {
+          arr.push({ who: m.parentNode.classList.contains("chat-row-user") ? "user" : "bot", t: m.textContent });
+        });
+        sessionStorage.setItem("cc-chat", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function addRow(text, who) {
+      var row = document.createElement("div");
+      row.className = "chat-row chat-row-" + who;
+      var bubble = document.createElement("div");
+      bubble.className = "chat-bubble-text";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      body.insertBefore(row, quickBox);
+      persist();
+    }
+
+    function botReply(userText) {
+      var answer = answerFor((userText || "").toLowerCase()) ||
+        "Thanks for your message! 💚 For anything specific our team is one tap away — " +
+        "\"Continue on Messenger\" below or call " + phone +
+        ".\nMeanwhile you can ask me about shipping, orders, payments or products.";
+
+      // Typing indicator
+      var typing = document.createElement("div");
+      typing.className = "chat-row chat-row-bot chat-typing";
+      typing.innerHTML = '<div class="chat-bubble-text"><span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span></div>';
+      body.insertBefore(typing, quickBox);
+      scrollBottom();
+
+      setTimeout(function () {
+        if (typing.parentNode) typing.parentNode.removeChild(typing);
+        addRow(answer, "bot");
+        scrollBottom();
+      }, 850);
+    }
+
+    function showQuick() {
+      if (!quickBox) return;
+      quickBox.innerHTML = "";
+      Object.keys(QUICK).forEach(function (key) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = QUICK[key];
+        b.addEventListener("click", function (e) {
+          // The handler empties quickBox (removing this button from the DOM)
+          // mid-click — stop propagation so the outside-click closer never sees
+          // a detached target and slams the panel shut.
+          e.stopPropagation();
+          addRow(QUICK[key], "user");
+          quickBox.innerHTML = "";
+          botReply(key);
+        });
+        quickBox.appendChild(b);
+      });
+    }
+
+    function clearConversation() {
+      // Remove everything except the welcome bubble, then restore quick replies
+      body.querySelectorAll(".chat-row:not([data-chat-welcome])").forEach(function (r) { r.remove(); });
+      try { sessionStorage.removeItem("cc-chat"); } catch (e) {}
+      showQuick();
+      var welcome = body.querySelector("[data-chat-welcome]");
+      if (welcome) welcome.style.display = "";
+      scrollBottom();
+    }
+
+    function restoreConversation() {
+      var saved;
+      try { saved = JSON.parse(sessionStorage.getItem("cc-chat") || "null"); } catch (e) {}
+      if (!saved || !saved.length) return;
+      var welcome = body.querySelector("[data-chat-welcome]");
+      if (welcome) welcome.style.display = "none";
+      saved.forEach(function (m) {
+        var row = document.createElement("div");
+        row.className = "chat-row chat-row-" + (m.who === "user" ? "user" : "bot");
+        var bubble = document.createElement("div");
+        bubble.className = "chat-bubble-text";
+        bubble.textContent = m.t;
+        row.appendChild(bubble);
+        body.insertBefore(row, quickBox);
+      });
+      if (quickBox) quickBox.innerHTML = "";
+      scrollBottom();
+    }
+
+    function openPanel() {
+      widget.classList.add("is-open");
+      widget.classList.remove("is-dismissed");
+      setTimeout(function () { input.focus(); scrollBottom(); }, 250);
+    }
+    function closePanel() { widget.classList.remove("is-open"); }
+
+    widget.querySelectorAll("[data-chat-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (widget.classList.contains("is-open")) closePanel();
+        else openPanel();
+      });
+    });
+    var clearBtn = widget.querySelector("[data-chat-clear]");
+    if (clearBtn) clearBtn.addEventListener("click", clearConversation);
+    document.addEventListener("click", function (e) {
+      // Skip detached targets (a node removed from the DOM mid-click-bubble,
+      // e.g. quick-reply buttons) — they report contains() as false.
+      if (e.target && !e.target.isConnected) return;
+      if (widget.classList.contains("is-open") && !widget.contains(e.target)) closePanel();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && widget.classList.contains("is-open")) closePanel();
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text) return;
+      addRow(text, "user");
+      input.value = "";
+      if (quickBox) quickBox.innerHTML = "";
+      botReply(text);
+    });
+
+    restoreConversation();
+    // Always rebind quick replies with fresh JS-created buttons — the static
+    // template buttons ship without listeners, so they must be replaced.
+    if (!body.querySelector(".chat-row-user")) showQuick();
+  }
+
+  // Show/hide password toggles — one delegated listener covers every
+  // .password-wrap on the page (login, signup, change/reset password).
+  function initPasswordToggle() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest(".password-toggle");
+      if (!btn) return;
+      var wrap = btn.closest(".password-wrap");
+      var input = wrap && wrap.querySelector("input");
+      if (!input) return;
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.innerHTML = '<i data-lucide="' + (show ? "eye-off" : "eye") + '"></i>';
+      if (window.lucide) window.lucide.createIcons();
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initTheme();
+    initAnnouncement();
+    initAnnouncementRotator();
+    initHeroSlider();
+    initSearch();
+    initCategoryDropdown();
+    initGallery();
+    initQty();
+    initVariations();
+    initAlerts();
+    initChatWidget();
+    initPasswordToggle();
+    if (window.lucide) window.lucide.createIcons();
+  });
+})();

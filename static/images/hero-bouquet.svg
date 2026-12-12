@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">
+  <defs>
+    <radialGradient id="rosePink" cx="0.5" cy="0.42">
+      <stop offset="0%" stop-color="#fbd0e0"/>
+      <stop offset="55%" stop-color="#ef7fab"/>
+      <stop offset="100%" stop-color="#c2447c"/>
+    </radialGradient>
+    <radialGradient id="roseCream" cx="0.5" cy="0.42">
+      <stop offset="0%" stop-color="#fffdf6"/>
+      <stop offset="60%" stop-color="#f7e8c9"/>
+      <stop offset="100%" stop-color="#e3c88f"/>
+    </radialGradient>
+    <radialGradient id="roseBlush" cx="0.5" cy="0.42">
+      <stop offset="0%" stop-color="#fbe3ea"/>
+      <stop offset="60%" stop-color="#f2a9c4"/>
+      <stop offset="100%" stop-color="#d16a97"/>
+    </radialGradient>
+    <linearGradient id="wrap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdeef3"/>
+      <stop offset="100%" stop-color="#f6cfdd"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft mint backdrop -->
+  <circle cx="300" cy="225" r="192" fill="#e3f2e7"/>
+  <circle cx="300" cy="225" r="192" fill="none" stroke="#bfe0cb" stroke-width="3" stroke-dasharray="4 10" opacity="0.8"/>
+  <g opacity="0.5" fill="#2f9e5c">
+    <ellipse cx="88" cy="120" rx="26" ry="10" transform="rotate(-30 88 120)"/>
+    <ellipse cx="118" cy="90" rx="22" ry="9" transform="rotate(-10 118 90)"/>
+    <ellipse cx="512" cy="330" rx="24" ry="10" transform="rotate(-25 512 330)"/>
+    <ellipse cx="540" cy="300" rx="18" ry="8" transform="rotate(-5 540 300)"/>
+  </g>
+
+  <!-- stems (mostly hidden by the wrap) -->
+  <g stroke="#1d7a45" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M266 268 L 258 226"/>
+    <path d="M334 268 L 342 226"/>
+    <path d="M300 264 L 300 210"/>
+  </g>
+  <g fill="#2f9e5c">
+    <ellipse cx="244" cy="242" rx="14" ry="6" transform="rotate(-40 244 242)"/>
+    <ellipse cx="356" cy="242" rx="14" ry="6" transform="rotate(40 356 242)"/>
+  </g>
+
+  <!-- lace wrap cone -->
+  <path d="M206 240 Q 176 256 162 322 L 438 322 Q 424 256 394 240 Z" fill="url(#wrap)"/>
+  <path d="M162 322 L 438 322 L 414 352 Q 300 384 186 352 Z" fill="#f9dfe8"/>
+  <g stroke="#eaa9c4" stroke-width="2" fill="none" opacity="0.85">
+    <path d="M198 258 Q 300 236 402 258"/>
+    <path d="M184 282 Q 300 258 416 282"/>
+    <path d="M172 304 Q 300 280 428 304"/>
+    <circle cx="228" cy="334" r="4"/>
+    <circle cx="266" cy="342" r="4"/>
+    <circle cx="304" cy="345" r="4"/>
+    <circle cx="342" cy="342" r="4"/>
+    <circle cx="378" cy="334" r="4"/>
+  </g>
+  <path d="M291 326 q 9 28 9 46 q 0 -18 9 -46 z" fill="#f2b7cd"/>
+  <circle cx="300" cy="374" r="7" fill="#fff" stroke="#e8b6cb" stroke-width="2"/>
+
+  <!-- rose cluster (sits over the wrap mouth) -->
+  <g transform="translate(226 210)">
+    <circle r="34" fill="url(#roseBlush)"/>
+    <g stroke="#b55582" stroke-width="2.8" fill="none" stroke-linecap="round">
+      <path d="M-22 -12 Q 0 -22 22 -12"/>
+      <path d="M-25 2 Q 0 -8 25 2"/>
+      <path d="M-19 16 Q 0 9 19 16"/>
+    </g>
+    <circle r="6.5" fill="#fadfea"/>
+  </g>
+  <g transform="translate(374 210)">
+    <circle r="34" fill="url(#roseCream)"/>
+    <g stroke="#d3b071" stroke-width="2.8" fill="none" stroke-linecap="round">
+      <path d="M-22 -12 Q 0 -22 22 -12"/>
+      <path d="M-25 2 Q 0 -8 25 2"/>
+      <path d="M-19 16 Q 0 9 19 16"/>
+    </g>
+    <circle r="6.5" fill="#fdf6e4"/>
+  </g>
+  <g transform="translate(252 158)">
+    <circle r="30" fill="url(#roseCream)"/>
+    <g stroke="#d3b071" stroke-width="2.6" fill="none" stroke-linecap="round">
+      <path d="M-19 -11 Q 0 -20 19 -11"/>
+      <path d="M-22 2 Q 0 -7 22 2"/>
+      <path d="M-17 14 Q 0 8 17 14"/>
+    </g>
+    <circle r="6" fill="#fdf6e4"/>
+  </g>
+  <g transform="translate(348 158)">
+    <circle r="30" fill="url(#roseBlush)"/>
+    <g stroke="#b55582" stroke-width="2.6" fill="none" stroke-linecap="round">
+      <path d="M-19 -11 Q 0 -20 19 -11"/>
+      <path d="M-22 2 Q 0 -7 22 2"/>
+      <path d="M-17 14 Q 0 8 17 14"/>
+    </g>
+    <circle r="6" fill="#fadfea"/>
+  </g>
+  <g transform="translate(300 186)">
+    <circle r="44" fill="url(#rosePink)"/>
+    <g stroke="#a93770" stroke-width="3.4" fill="none" stroke-linecap="round">
+      <path d="M-29 -17 Q 0 -32 29 -17"/>
+      <path d="M-34 0 Q 0 -13 34 0"/>
+      <path d="M-28 17 Q 0 8 28 17"/>
+      <path d="M-13 28 Q 0 24 13 28"/>
+      <path d="M-13 -28 Q 0 -24 13 -28"/>
+    </g>
+    <circle r="9" fill="#f9d5e5"/>
+  </g>
+
+  <!-- tiny white daisies tucked in -->
+  <g fill="#ffffff">
+    <g transform="translate(300 244)"><ellipse rx="7" ry="3"/><ellipse rx="7" ry="3" transform="rotate(60)"/><ellipse rx="7" ry="3" transform="rotate(120)"/><circle r="3.4" fill="#f2b23c"/></g>
+    <g transform="translate(212 246)"><ellipse rx="6" ry="2.6"/><ellipse rx="6" ry="2.6" transform="rotate(60)"/><ellipse rx="6" ry="2.6" transform="rotate(120)"/><circle r="3" fill="#f2b23c"/></g>
+    <g transform="translate(388 246)"><ellipse rx="6" ry="2.6"/><ellipse rx="6" ry="2.6" transform="rotate(60)"/><ellipse rx="6" ry="2.6" transform="rotate(120)"/><circle r="3" fill="#f2b23c"/></g>
+  </g>
+</svg>

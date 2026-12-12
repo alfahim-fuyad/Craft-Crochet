@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}FAQ — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="help-circle" style="width:14px;height:14px;"></i> Support</span>
+      <h2 class="title">Frequently Asked Questions</h2>
+      <p class="subtitle">Quick answers to common questions about our products and service.</p>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="accordion faq-accordion" id="faqAccordion">
+          {% for item in faqs %}
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#faq{{ forloop.counter }}">
+                {{ item.q }}
+              </button>
+            </h2>
+            <div id="faq{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">{{ item.a }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+          <p class="text-muted mb-2">Still have questions? Our team is one tap away.</p>
+          <div class="faq-contact">
+            <a href="tel:{{ site_phone|cut:' ' }}"><i data-lucide="phone"></i> {{ site_phone }}</a>
+            <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> WhatsApp</a>
+            <a href="{{ messenger_url }}" target="_blank" rel="noopener"><i data-lucide="send"></i> Messenger</a>
+            <a href="{% url 'core:contact' %}"><i data-lucide="mail"></i> Contact Form</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

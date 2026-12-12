@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block dash_title %}Messages{% endblock %}
+{% block nav_messages %}active{% endblock %}
+{% block dashboard_content %}
+<h1 class="mb-4">Contact Messages</h1>
+<div class="app-card">
+  {% for m in messages %}
+    <div class="border-bottom py-3 {% if not m.is_read %}fw-semibold{% endif %}">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+          <strong>{{ m.subject }}</strong>
+          <span class="small text-muted">— from {{ m.name }} ({{ m.email }})</span>
+          {% if not m.is_read %}<span class="app-badge ms-2">New</span>{% endif %}
+        </div>
+        <div class="small text-muted">{{ m.created_at|date:"M d, Y H:i" }}</div>
+      </div>
+      <p class="mt-2 mb-2">{{ m.message }}</p>
+      {% if not m.is_read %}
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="pk" value="{{ m.id }}">
+          <button type="submit" class="app-btn-outline app-btn-sm">Mark as Read</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="empty-state"><div class="empty-icon"><i data-lucide="mail"></i></div><p>No messages yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

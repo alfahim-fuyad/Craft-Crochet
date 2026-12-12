@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ post.title }} — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        <div class="blog-detail-top">
+          <a href="{% url 'blog:post_list' %}" class="blog-backlink"><i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back to Blog</a>
+          <div class="blog-detail-chips">
+            {% if post.category %}<a href="{% url 'blog:post_list' %}?category={{ post.category.slug }}" class="blog-chip is-active">{{ post.category.name }}</a>{% endif %}
+            {% if post.is_tutorial %}<span class="blog-chip"><i data-lucide="graduation-cap" style="width:13px;height:13px;"></i> Tutorial</span>{% endif %}
+          </div>
+        </div>
+
+        <header class="blog-detail-header">
+          <h1 class="blog-detail-title">{{ post.title }}</h1>
+          <div class="blog-detail-meta">
+            <span><i data-lucide="user" style="width:14px;height:14px;"></i> {{ post.author.get_full_name|default:post.author.username|default:"Admin" }}</span>
+            <span class="blog-meta-sep"></span>
+            <span><i data-lucide="calendar" style="width:14px;height:14px;"></i> {{ post.created_at|date:"F d, Y" }}</span>
+            <span class="blog-meta-sep"></span>
+            <span><i data-lucide="clock" style="width:14px;height:14px;"></i> {{ post.reading_time }} min read</span>
+            <span class="blog-meta-sep"></span>
+            <span><i data-lucide="eye" style="width:14px;height:14px;"></i> {{ post.views }} views</span>
+          </div>
+        </header>
+
+        {% if post.cover_image %}
+          <img src="{{ post.cover_image.url }}" class="blog-cover" alt="{{ post.title }}">
+        {% endif %}
+
+        {% if post.excerpt %}<p class="blog-lead">{{ post.excerpt }}</p>{% endif %}
+
+        <div class="blog-body">{{ post.body|linebreaks }}</div>
+
+        <div class="blog-share">
+          <span class="blog-share-label"><i data-lucide="share-2" style="width:15px;height:15px;"></i> Share this post</span>
+          <div class="footer-social">
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.297 2 9.5 3.657 9.5 6.7v2.8H7v4h2.5V22h4.5v-8.5z" fill="currentColor"/></svg></a>
+            <a href="https://wa.me/?text={{ post.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i data-lucide="message-circle"></i></a>
+            <a href="mailto:?subject={{ post.title|urlencode }}&body={{ request.build_absolute_uri|urlencode }}" aria-label="Share by email"><i data-lucide="mail"></i></a>
+          </div>
+        </div>
+
+        <!-- Comments -->
+        <section class="blog-comments">
+          <h3 class="blog-comments-title"><i data-lucide="message-square" style="width:17px;height:17px;"></i> Comments ({{ comments|length }})</h3>
+          {% for c in comments %}
+            <div class="review-card">
+              <div class="review-header">
+                <div class="review-avatar">{{ c.user.username|slice:":1"|upper }}</div>
+                <div>
+                  <div class="review-author">{{ c.user.get_full_name|default:c.user.username }}</div>
+                  <div class="review-date">{{ c.created_at|date:"M d, Y" }}</div>
+                </div>
+              </div>
+              <p class="mb-0">{{ c.body }}</p>
+            </div>
+          {% empty %}
+            <p class="text-muted">No comments yet — be the first to share your thoughts!</p>
+          {% endfor %}
+
+          {% if request.user.is_authenticated %}
+            <div class="app-card mt-3">
+              <h5 class="mb-3">Leave a Comment</h5>
+              <form method="post" action="{% url 'blog:add_comment' post.id %}">
+                {% csrf_token %}
+                <div class="mb-2"><textarea name="body" class="form-control" rows="3" placeholder="Share your thoughts..." required></textarea></div>
+                <button type="submit" class="app-btn-primary"><i data-lucide="send" style="width:15px;height:15px;"></i> Post Comment</button>
+              </form>
+            </div>
+          {% else %}
+            <div class="app-card mt-3 text-center">
+              <p class="mb-3">Sign in to join the conversation.</p>
+              <a href="{% url 'accounts:login' %}" class="app-btn-primary">Sign In</a>
+            </div>
+          {% endif %}
+        </section>
+
+        <!-- Related -->
+        {% if related %}
+          <section class="blog-related">
+            <h3 class="blog-comments-title"><i data-lucide="book-open" style="width:17px;height:17px;"></i> Related Articles</h3>
+            <div class="row g-3">
+              {% for r in related %}
+                <div class="col-md-4">
+                  <a href="{% url 'blog:post_detail' r.slug %}" class="blog-card">
+                    <div class="blog-image">
+                      {% if r.cover_image %}<img src="{{ r.cover_image.url }}" alt="{{ r.title }}" loading="lazy">{% endif %}
+                    </div>
+                    <div class="blog-body">
+                      <div class="blog-category">{{ r.category.name|default:"Craft" }}</div>
+                      <h6 class="blog-title">{{ r.title|truncatechars:50 }}</h6>
+                    </div>
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

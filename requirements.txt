@@ -1,0 +1,14 @@
+# Craft and Crochet — production dependencies
+# Optimized for low RAM and fast performance.
+Django>=5.2.8,<5.3
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.6
+gunicorn>=22.0
+dj-database-url>=1.3
+
+# Database — Neon PostgreSQL (used when DATABASE_URL is set)
+psycopg[binary]>=3.1,<4
+
+# Image storage — Cloudinary (used when CLOUDINARY_URL is set)
+cloudinary>=1.44

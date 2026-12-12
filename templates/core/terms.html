@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Terms & Conditions — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h1 class="mb-3">Terms &amp; Conditions</h1>
+        <p class="text-muted">Last updated: {% now "F Y" %}</p>
+        <div class="app-card">
+          <h4 class="mb-2">1. Orders</h4>
+          <p>All orders are subject to availability. We reserve the right to refuse or cancel any order. Order confirmation does not guarantee availability.</p>
+          <h4 class="mb-2 mt-4">2. Pricing</h4>
+          <p>All prices are in Bangladeshi Taka (৳) and include applicable taxes. We strive for accurate pricing but reserve the right to correct errors.</p>
+          <h4 class="mb-2 mt-4">3. Shipping</h4>
+          <p>Delivery inside Dhaka takes 1-2 days; outside Dhaka 2-4 days. Free shipping applies to orders over ৳{{ free_shipping_threshold }}.</p>
+          <h4 class="mb-2 mt-4">4. Returns</h4>
+          <p>Returns accepted within 7 days for damaged or incorrect items only. Handmade items cannot be returned unless defective. Contact us with photos within 48 hours of receipt.</p>
+          <h4 class="mb-2 mt-4">5. Custom Orders</h4>
+          <p>Custom-made items require 50% advance payment and are non-refundable once production begins.</p>
+          <h4 class="mb-2 mt-4">6. Payment</h4>
+          <p>We accept Cash on Delivery, bKash, and Nagad. For bKash/Nagad, payment must be completed before order processing.</p>
+          <h4 class="mb-2 mt-4">7. Handmade Variations</h4>
+          <p>As products are handmade, slight variations in color, size, and design may occur. These are natural characteristics of handmade goods, not defects.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

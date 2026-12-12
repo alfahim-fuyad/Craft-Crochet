@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% block dash_title %}Dashboard{% endblock %} — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="dashboard-layout">
+      <aside class="dashboard-sidebar">
+        <a href="{% url 'dashboard:overview' %}" class="{% block nav_overview %}{% endblock %}"><i data-lucide="layout-dashboard"></i> Overview</a>
+        <a href="{% url 'dashboard:orders' %}" class="{% block nav_orders %}{% endblock %}"><i data-lucide="package"></i> Orders</a>
+        <a href="{% url 'dashboard:products' %}" class="{% block nav_products %}{% endblock %}"><i data-lucide="shopping-bag"></i> Products</a>
+        <a href="{% url 'dashboard:categories' %}" class="{% block nav_categories %}{% endblock %}"><i data-lucide="folder-tree"></i> Categories</a>
+        <a href="{% url 'dashboard:customers' %}" class="{% block nav_customers %}{% endblock %}"><i data-lucide="users"></i> Customers</a>
+        <a href="{% url 'dashboard:coupons' %}" class="{% block nav_coupons %}{% endblock %}"><i data-lucide="tag"></i> Coupons</a>
+        <a href="{% url 'dashboard:sales_report' %}" class="{% block nav_sales %}{% endblock %}"><i data-lucide="bar-chart-3"></i> Sales Report</a>
+        <a href="{% url 'dashboard:messages' %}" class="{% block nav_messages %}{% endblock %}"><i data-lucide="mail"></i> Messages</a>
+        <hr>
+        <a href="{% url 'admin:index' %}"><i data-lucide="settings"></i> Django Admin</a>
+        <a href="{% url 'core:home' %}"><i data-lucide="home"></i> View Store</a>
+        <a href="{% url 'accounts:logout' %}"><i data-lucide="log-out"></i> Sign Out</a>
+      </aside>
+      <div>{% block dashboard_content %}{% endblock %}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

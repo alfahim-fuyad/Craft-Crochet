@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Verify OTP — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="auth-card">
+      <h1 class="auth-title">Enter OTP</h1>
+      <p class="auth-subtitle">We've sent a 6-digit code to <strong>{{ email }}</strong></p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="app-form-label">OTP Code</label>
+          {{ form.otp }}
+        </div>
+        <button type="submit" class="app-btn-primary w-100">Verify</button>
+      </form>
+      <p class="text-center mt-3 small"><a href="{% url 'accounts:forgot_password' %}">Resend OTP</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

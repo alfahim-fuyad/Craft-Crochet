@@ -1,0 +1,113 @@
+{% extends "dashboard/base.html" %}
+{% block dash_title %}{% if product %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <h1 class="mb-0">{% if product %}Edit: {{ product.name|truncatechars:40 }}{% else %}Add Product{% endif %}</h1>
+  <a href="{% url 'dashboard:products' %}" class="app-btn-outline"><i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back to Products</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="app-card p-4">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <h6 class="text-uppercase text-muted small fw-bold mb-3">Basic Info</h6>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Product Name *</label>
+        {{ form.name }}
+        {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Category</label>
+          {{ form.category }}
+          {% for e in form.category.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Stock Quantity</label>
+          {{ form.stock }}
+          {% for e in form.stock.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Short Description</label>
+        {{ form.short_description }}
+        {% for e in form.short_description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Full Description *</label>
+        {{ form.description }}
+        {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Tags <span class="text-muted fw-normal">(comma separated)</span></label>
+        {{ form.tags }}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <h6 class="text-uppercase text-muted small fw-bold mb-3">Pricing & Stock</h6>
+      <div class="row g-3 mb-1">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Price (৳) *</label>
+          {{ form.price }}
+          {% for e in form.price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Discount Price (৳)</label>
+          {{ form.discount_price }}
+          <div class="form-text">{{ form.discount_price.help_text }}</div>
+          {% for e in form.discount_price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <h6 class="text-uppercase text-muted small fw-bold mb-3 mt-4">Product Image</h6>
+      {% if product and product.main_image %}
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <img src="{{ product.main_image.url }}" alt="" class="product-thumb-sm" style="width:72px;height:72px;border-radius:10px;object-fit:cover;">
+          <div class="small text-muted">Current image</div>
+        </div>
+      {% endif %}
+      <div class="mb-2">
+        <label class="form-label fw-semibold">{% if product and product.main_image %}Replace Image{% else %}Upload Image{% endif %}</label>
+        {{ form.main_image }}
+        {% for e in form.main_image.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {% if product and product.main_image %}
+        <button type="submit" formaction="{% url 'dashboard:product_image_delete' product.id %}" formnovalidate
+                class="app-btn-outline-danger app-btn-sm"
+                onclick="return confirm('Delete the current image?');">
+          <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Delete Image
+        </button>
+      {% endif %}
+
+      <h6 class="text-uppercase text-muted small fw-bold mb-3 mt-4">Status & Badges</h6>
+      <div class="form-check mb-2">
+        {{ form.is_active }} <label class="form-check-label fw-semibold">Active (visible in store)</label>
+      </div>
+      <div class="row">
+        <div class="col-6">
+          <div class="form-check mb-2">{{ form.is_featured }} <label class="form-check-label">Featured</label></div>
+          <div class="form-check mb-2">{{ form.is_best_seller }} <label class="form-check-label">Best Seller</label></div>
+        </div>
+        <div class="col-6">
+          <div class="form-check mb-2">{{ form.is_new_arrival }} <label class="form-check-label">New Arrival</label></div>
+          <div class="form-check mb-2">{{ form.is_trending }} <label class="form-check-label">Trending</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4">
+  <div class="d-flex gap-2 flex-wrap">
+    <button type="submit" class="app-btn-primary"><i data-lucide="save" style="width:16px;height:16px;"></i> {% if product %}Save Changes{% else %}Create Product{% endif %}</button>
+    <a href="{% url 'dashboard:products' %}" class="app-btn-outline">Cancel</a>
+    {% if product %}
+      <a href="{% url 'store:product_detail' product.slug %}" class="app-btn-outline ms-auto" target="_blank"><i data-lucide="external-link" style="width:15px;height:15px;"></i> View in Store</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

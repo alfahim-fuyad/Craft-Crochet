@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h1 class="mb-3">Privacy Policy</h1>
+        <p class="text-muted">Last updated: {% now "F Y" %}</p>
+        <div class="app-card">
+          <h4 class="mb-2">1. Information We Collect</h4>
+          <p>We collect information you provide when you create an account, place an order, or contact us. This includes your name, email, phone number, shipping address, and order details.</p>
+          <h4 class="mb-2 mt-4">2. How We Use Your Information</h4>
+          <p>Your information is used to process orders, communicate with you about your purchases, provide customer support, and send promotional emails (only if you subscribe to our newsletter).</p>
+          <h4 class="mb-2 mt-4">3. Payment Security</h4>
+          <p>We do not store your full payment details. Cash on Delivery, bKash, and Nagad transactions are processed through their respective secure gateways.</p>
+          <h4 class="mb-2 mt-4">4. Data Protection</h4>
+          <p>We implement appropriate security measures to protect your personal information. Your data is never sold to third parties.</p>
+          <h4 class="mb-2 mt-4">5. Cookies</h4>
+          <p>We use essential cookies to make our website work (session, cart, authentication). We do not use tracking cookies for advertising.</p>
+          <h4 class="mb-2 mt-4">6. Your Rights</h4>
+          <p>You can request to view, update, or delete your personal data at any time by contacting us at {{ site_email }}.</p>
+          <h4 class="mb-2 mt-4">7. Contact</h4>
+          <p>For privacy questions, reach us at {{ site_email }} or {{ site_phone }}.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

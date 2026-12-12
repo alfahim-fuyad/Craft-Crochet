@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete Address — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="auth-card" style="max-width:480px">
+      <h1 class="auth-title">Delete Address?</h1>
+      <p class="auth-subtitle">Are you sure you want to remove this address?</p>
+      <div class="app-card mb-3">
+        <strong>{{ address.label }}</strong><br>
+        {{ address.full_name }}<br>
+        {{ address.address }}, {{ address.city }}, {{ address.district }}<br>
+        {{ address.phone }}
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="app-btn-outline-danger w-100"><i data-lucide="trash-2" style="width:16px;height:16px;"></i> Yes, Delete</button>
+        <a href="{% url 'accounts:address_list' %}" class="app-btn-outline w-100 mt-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

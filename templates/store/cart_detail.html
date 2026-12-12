@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Shopping Cart — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <h1 class="mb-4">Shopping Cart</h1>
+
+    {% if items %}
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Free shipping progress -->
+          {% if cart.subtotal < free_threshold %}
+            <div class="free-shipping-progress">
+              <div class="d-flex justify-content-between small">
+                <span><i data-lucide="truck" style="width:14px;height:14px;vertical-align:-2px;"></i> Add ৳{{ remaining_for_free }} more for FREE shipping!</span>
+              </div>
+              <div class="free-shipping-bar">
+                <div class="free-shipping-bar-fill" style="width:{% widthratio cart.subtotal free_threshold 100 %}%"></div>
+              </div>
+            </div>
+          {% else %}
+            <div class="free-shipping-progress" style="background:var(--success-soft);color:#166534">
+              <i data-lucide="check-circle" style="width:16px;height:16px;vertical-align:-3px;"></i> You've earned FREE shipping!
+            </div>
+          {% endif %}
+
+          <div class="app-card">
+            {% for item in items %}
+              <div class="cart-item-row">
+                <a href="{% url 'store:product_detail' item.product.slug %}" class="cart-item-image">
+                  {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
+                </a>
+                <div>
+                  <div class="cart-item-name"><a href="{% url 'store:product_detail' item.product.slug %}">{{ item.product.name }}</a></div>
+                  <div class="cart-item-meta">
+                    {{ item.product.category.name }} · ৳{{ item.unit_price|floatformat:0 }} each
+                    {% if item.variation %} · {{ item.variation.name }}: {{ item.variation.value }}{% endif %}
+                  </div>
+                  <div class="d-flex gap-2 mt-2 align-items-center">
+                    <form method="post" action="{% url 'store:update_cart' item.id %}" class="d-flex gap-2 align-items-center">
+                      {% csrf_token %}
+                      <div class="qty-selector" data-qty style="transform:scale(0.85);transform-origin:left">
+                        <button type="button" data-qty-dec>−</button>
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}">
+                        <button type="button" data-qty-inc>+</button>
+                      </div>
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                    </form>
+                    <form method="post" action="{% url 'store:update_cart' item.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="remove">
+                      <button type="submit" class="btn btn-sm text-danger"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
+                    </form>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="cart-item-price">৳{{ item.line_total|floatformat:0 }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="mt-3">
+            <a href="{% url 'store:product_list' %}" class="app-btn-outline"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Continue Shopping</a>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="col-lg-4">
+          <div class="cart-summary-card">
+            <h4 class="mb-3">Order Summary</h4>
+
+            <!-- Coupon -->
+            <form method="post" action="{% url 'store:apply_coupon' %}" class="mb-3">
+              {% csrf_token %}
+              <label class="app-form-label">Coupon Code</label>
+              <div class="d-flex gap-2">
+                <input type="text" name="code" class="form-control" placeholder="Enter code">
+                <button type="submit" class="app-btn-outline">Apply</button>
+              </div>
+            </form>
+            {% if cart.coupon %}
+              <div class="d-flex justify-content-between align-items-center mb-3" style="background:var(--success-soft);padding:0.5rem 0.75rem;border-radius:var(--radius-sm);color:#166534">
+                <span><i data-lucide="tag" style="width:14px;height:14px;"></i> {{ cart.coupon.code }} ({{ cart.coupon.discount_percent }}% off)</span>
+                <form method="post" action="{% url 'store:remove_coupon' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm p-0"><i data-lucide="x"></i></button>
+                </form>
+              </div>
+            {% endif %}
+
+            <div class="cart-summary-row"><span>Subtotal ({{ cart.item_count }} items)</span><span>৳{{ cart.subtotal|floatformat:0 }}</span></div>
+            {% if cart.discount %}
+              <div class="cart-summary-row text-success"><span>Discount</span><span>−৳{{ cart.discount|floatformat:0 }}</span></div>
+            {% endif %}
+            <div class="cart-summary-row"><span>Shipping</span>
+              <span>{% if shipping == 0 %}<span class="text-success fw-bold">FREE</span>{% else %}৳{{ shipping|floatformat:0 }}{% endif %}</span>
+            </div>
+            <div class="cart-summary-row total"><span>Total</span><span>৳{{ grand_total|floatformat:0 }}</span></div>
+
+            <a href="{% url 'store:checkout' %}" class="app-btn-primary w-100 mt-3">
+              Proceed to Checkout <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i data-lucide="shopping-cart"></i></div>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">Start Shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

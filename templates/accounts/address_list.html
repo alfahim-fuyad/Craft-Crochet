@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Addresses — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <h1 class="mb-0">My Addresses</h1>
+      <a href="{% url 'accounts:add_address' %}" class="app-btn-primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> Add New</a>
+    </div>
+    {% if addresses %}
+      <div class="row g-3">
+        {% for addr in addresses %}
+          <div class="col-md-6 col-lg-4">
+            <div class="address-card {% if addr.is_default %}default{% endif %}">
+              {% if addr.is_default %}<span class="default-badge">Default</span>{% endif %}
+              <div class="addr-label">{{ addr.label }}</div>
+              <div class="addr-body">
+                <strong>{{ addr.full_name }}</strong><br>
+                {{ addr.address }}<br>
+                {{ addr.city }}, {{ addr.district }}{% if addr.postal_code %} ({{ addr.postal_code }}){% endif %}<br>
+                {{ addr.phone }}
+              </div>
+              <div class="mt-3 d-flex gap-2">
+                <a href="{% url 'accounts:edit_address' addr.id %}" class="btn btn-sm btn-outline-primary"><i data-lucide="pencil" style="width:14px;height:14px;"></i> Edit</a>
+                <a href="{% url 'accounts:delete_address' addr.id %}" class="btn btn-sm btn-outline-danger"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Delete</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i data-lucide="map-pin"></i></div>
+        <h3>No saved addresses</h3>
+        <p>Add an address for faster checkout.</p>
+        <a href="{% url 'accounts:add_address' %}" class="app-btn-primary mt-3">Add Address</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

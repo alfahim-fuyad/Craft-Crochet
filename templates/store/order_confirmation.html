@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Order Confirmed — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="order-success">
+          <div class="success-icon"><i data-lucide="check"></i></div>
+          <h1>Order Confirmed!</h1>
+          <p class="lead">Thank you for your order. We've received it and will start processing right away.</p>
+        </div>
+
+        <div class="app-card mt-4">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+              <div class="small text-muted">Order Number</div>
+              <div class="fw-bold fs-5">{{ order.order_number }}</div>
+            </div>
+            <div>
+              <div class="small text-muted">Order Date</div>
+              <div class="fw-bold">{{ order.created_at|date:"M d, Y H:i" }}</div>
+            </div>
+            <div>
+              <div class="small text-muted">Payment Method</div>
+              <div class="fw-bold">{{ order.get_payment_method_display }}</div>
+            </div>
+            <div>
+              <div class="small text-muted">Status</div>
+              <span class="status-badge warning">{{ order.status|title }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card mt-3">
+          <h5 class="mb-3">Order Items</h5>
+          {% for item in order.items.all %}
+            <div class="d-flex gap-3 py-2 border-bottom">
+              <div class="small">×{{ item.quantity }}</div>
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{ item.product_name }}</div>
+                <div class="small text-muted">৳{{ item.unit_price|floatformat:0 }} each</div>
+              </div>
+              <div class="fw-bold">৳{{ item.line_total|floatformat:0 }}</div>
+            </div>
+          {% endfor %}
+          <div class="cart-summary-row mt-2"><span>Subtotal</span><span>৳{{ order.subtotal|floatformat:0 }}</span></div>
+          {% if order.discount %}<div class="cart-summary-row text-success"><span>Discount</span><span>−৳{{ order.discount|floatformat:0 }}</span></div>{% endif %}
+          <div class="cart-summary-row"><span>Shipping</span><span>৳{{ order.shipping_charge|floatformat:0 }}</span></div>
+          <div class="cart-summary-row total"><span>Total Paid</span><span>৳{{ order.total|floatformat:0 }}</span></div>
+        </div>
+
+        <div class="app-card mt-3">
+          <h5 class="mb-2">Shipping To</h5>
+          <p class="mb-1"><strong>{{ order.full_name }}</strong></p>
+          <p class="mb-1 text-muted">{{ order.address }}, {{ order.city }}, {{ order.district }}</p>
+          <p class="mb-0 text-muted">{{ order.phone }} · {{ order.email }}</p>
+          {% if order.notes %}<p class="mt-2 small"><strong>Notes:</strong> {{ order.notes }}</p>{% endif %}
+        </div>
+
+        {% if order.payment_method != 'cod' %}
+          <div class="app-card mt-3" style="background:var(--warning-soft)">
+            <h5 class="mb-2"><i data-lucide="info" style="width:18px;height:18px;"></i> Payment Instructions</h5>
+            <p class="mb-1">For <strong>{{ order.get_payment_method_display }}</strong>, please send ৳{{ order.total|floatformat:0 }} to:</p>
+            <p class="mb-0"><strong>Number:</strong> {{ site_phone|cut:" " }}<br><strong>Reference:</strong> {{ order.order_number }}</p>
+            <p class="mt-2 small text-muted">After payment, send the transaction ID to our WhatsApp or email. We'll confirm within 1-2 hours.</p>
+          </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+          <a href="{% url 'store:product_list' %}" class="app-btn-primary">Continue Shopping</a>
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'store:my_orders' %}" class="app-btn-outline ms-2">View My Orders</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

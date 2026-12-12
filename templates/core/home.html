@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ store_name }} — Handmade Goods, Made with Love{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container-xl">
+    <div class="hero-banner" data-hero-slider>
+      <!-- Slide 1 -->
+      <div class="hero-slide is-active">
+        <div class="hero-copy">
+          <span class="hero-badge">
+            Handmade with Love
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.3C6.5 16.2 3 12.9 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 3.6-3.5 6.9-9 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <h1 class="hero-title">Craft and Crochet</h1>
+          <p class="hero-subtitle">Handmade Goods, Made with
+            <span class="hero-love">Love.
+              <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            </span>
+          </p>
+          <p class="hero-lead">Explore our beautiful crochet collection for a more creative and cozy life.</p>
+          <a href="{% url 'store:product_list' %}" class="hero-cta">
+            <i data-lucide="shopping-bag"></i>
+            Shop Now
+            <i data-lucide="arrow-right"></i>
+          </a>
+        </div>
+        <div class="hero-media">
+          <img src="{% static 'images/shoe.jpg' %}" class="hero-photo-wide" alt="Handmade crochet baby shoes with white strap detail" fetchpriority="high">
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="hero-slide">
+        <div class="hero-copy">
+          <span class="hero-badge">
+            Fresh Arrivals
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.1 5.3L20 9l-4.4 3.6L17 19l-5-3.2L7 19l1.4-6.4L4 9l5.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <h2 class="hero-title">New Treasures</h2>
+          <p class="hero-subtitle">Fresh Crochet Picks, <span class="hero-love">Weekly.
+            <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </span></p>
+          <p class="hero-lead">Discover the latest handmade pieces — flowers, bags, keychains and cozy decor.</p>
+          <a href="{% url 'store:new_arrivals' %}" class="hero-cta">
+            <i data-lucide="sparkles"></i>
+            View New Arrivals
+            <i data-lucide="arrow-right"></i>
+          </a>
+        </div>
+        <div class="hero-media">
+          <img src="{% static 'images/new_trasures.jpg' %}" class="hero-photo-wide" alt="Handmade crochet coaster with red rose cluster stitch and ceramic mug" loading="lazy">
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="hero-slide">
+        <div class="hero-copy">
+          <span class="hero-badge">
+            Gifts from the Heart
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7c-2 0-5-1-5-3.5C7 1.8 8.5 1 9.7 1c1.8 0 2.3 2.6 2.3 6zm0 0c2 0 5-1 5-3.5C17 1.8 15.5 1 14.3 1 12.5 1 12 3.6 12 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <h2 class="hero-title">Gifted by Hand</h2>
+          <p class="hero-subtitle">Made with Care, Given with <span class="hero-love">Joy.
+            <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </span></p>
+          <p class="hero-lead">Thoughtfully crafted crochet gifts for birthdays, weddings and every little moment.</p>
+          <a href="{% url 'store:best_sellers' %}" class="hero-cta">
+            <i data-lucide="gift"></i>
+            Find a Gift
+            <i data-lucide="arrow-right"></i>
+          </a>
+        </div>
+        <div class="hero-media">
+          <img src="{% static 'images/gifts-from-the-heart.jpg' %}" class="hero-photo" alt="Handmade crochet red carnation bouquet, wrapped in white paper with a red satin ribbon" loading="lazy">
+        </div>
+      </div>
+
+      <!-- Decorations -->
+      <span class="hero-leaf hero-leaf-top" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none"><path d="M50 95C50 60 30 40 8 36c0 26 18 50 42 59z" fill="currentColor"/><path d="M50 95C50 62 68 44 92 38c2 24-16 48-42 57z" fill="currentColor" opacity="0.55"/><path d="M50 92V45" stroke="#ffffff" stroke-width="2" opacity="0.4"/></svg>
+      </span>
+      <span class="hero-leaf hero-leaf-bottom" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none"><path d="M50 95C50 60 30 40 8 36c0 26 18 50 42 59z" fill="currentColor"/><path d="M50 95C50 62 68 44 92 38c2 24-16 48-42 57z" fill="currentColor" opacity="0.55"/><path d="M50 92V45" stroke="#ffffff" stroke-width="2" opacity="0.4"/></svg>
+      </span>
+      <span class="hero-dashed-heart" aria-hidden="true">
+        <svg viewBox="0 0 220 60" fill="none" preserveAspectRatio="xMidYMax meet"><path d="M4 50 Q 60 54 110 50" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 8"/><path d="M116 34c0-6 4.4-9.5 8.7-9.5 3.4 0 6 1.8 7.3 4.2 1.3-2.4 3.9-4.2 7.3-4.2 4.3 0 8.7 3.5 8.7 9.5 0 8.4-9 14.5-23.3 21.5C110.5 48.5 116 42.4 116 34z" transform="translate(-2 -8) scale(0.92)" stroke="currentColor" stroke-width="2.5"/><path d="M150 50 Q 185 46 216 50" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 8"/></svg>
+      </span>
+
+      <!-- Slider controls -->
+      <button class="hero-arrow hero-arrow-prev" type="button" data-hero-prev aria-label="Previous slide">
+        <i data-lucide="chevron-left"></i>
+      </button>
+      <button class="hero-arrow hero-arrow-next" type="button" data-hero-next aria-label="Next slide">
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <div class="hero-dots" data-hero-dots>
+        <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Go to slide 1"></button>
+        <button class="hero-dot" type="button" data-hero-dot="1" aria-label="Go to slide 2"></button>
+        <button class="hero-dot" type="button" data-hero-dot="2" aria-label="Go to slide 3"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if popular_categories %}
+<section class="section-tight">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="grid-2x2" style="width:14px;height:14px;"></i> Browse</span>
+      <h2 class="title">Popular Categories</h2>
+      <p class="subtitle">Find exactly what you're looking for across our handmade collection.</p>
+    </div>
+    <div class="row g-3">
+      {% for cat in popular_categories %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{% url 'store:category_detail' cat.slug %}" class="category-card">
+            {% if cat.image %}
+              <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
+            {% else %}
+              <img src="{% static 'images/cat-placeholder.svg' %}" alt="{{ cat.name }}" loading="lazy">
+            {% endif %}
+            <div class="category-card-overlay">
+              <div class="cat-name">{{ cat.name }}</div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section bg-soft">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="star" style="width:14px;height:14px;"></i> Curated</span>
+      <h2 class="title">Featured Products</h2>
+      <p class="subtitle">Handpicked favourites loved by our customers.</p>
+    </div>
+    <div class="product-grid">
+      {% for product in featured %}
+        <div>{% include "includes/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_arrivals %}
+<section class="section">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">Fresh</span>
+        <h2 class="mb-0">New Arrivals</h2>
+      </div>
+      <a href="{% url 'store:new_arrivals' %}" class="app-btn-outline">View All</a>
+    </div>
+    <div class="product-grid">
+      {% for product in new_arrivals %}
+        <div>{% include "includes/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if best_sellers %}
+<section class="section bg-cream">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">Top Rated</span>
+        <h2 class="mb-0">Best Sellers</h2>
+      </div>
+      <a href="{% url 'store:best_sellers' %}" class="app-btn-outline">View All</a>
+    </div>
+    <div class="product-grid">
+      {% for product in best_sellers %}
+        <div>{% include "includes/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- All products — full collection on the home page -->
+<section class="section bg-soft" id="collection">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> Our Collection</span>
+      <h2 class="title">All Handmade Products</h2>
+      <p class="subtitle">Browse the full collection — {{ total_products }} handcrafted pieces, made with love in Bangladesh.</p>
+    </div>
+    <div class="product-grid">
+      {% for product in products_page %}
+        <div>{% include "includes/product_card.html" %}</div>
+      {% empty %}
+        <p class="text-muted">No products yet — check back soon!</p>
+      {% endfor %}
+    </div>
+    {% if products_page.has_other_pages %}
+    <nav class="mt-4 d-flex justify-content-center" aria-label="Products pagination">
+      <ul class="pagination">
+        {% if products_page.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ products_page.previous_page_number }}">&laquo;</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+        {% endif %}
+        {% for p in products_page.paginator.page_range %}
+          {% if p <= products_page.number|add:2 and p >= products_page.number|add:-2 %}
+            <li class="page-item {% if p == products_page.number %}active{% endif %}">
+              <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+        {% if products_page.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ products_page.next_page_number }}">&raquo;</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container-xl">
+    <div class="newsletter-section">
+      <div class="row align-items-center g-4">
+        <div class="col-md-7 text-md-start">
+          <h2>Special Offer — 15% Off</h2>
+          <p>Use code <strong>CRAFT15</strong> at checkout. Valid on all orders above ৳500. Limited time only!</p>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <a href="{% url 'store:product_list' %}" class="btn btn-light fw-bold px-4">Shop the Sale</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if trending %}
+<section class="section bg-soft">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="trending-up" style="width:14px;height:14px;"></i> Hot</span>
+      <h2 class="title">Trending Now</h2>
+      <p class="subtitle">The products everyone is talking about this season.</p>
+    </div>
+    <div class="product-grid">
+      {% for product in trending %}
+        <div>{% include "includes/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section">
+  <div class="container-xl">
+    <div class="section-head">
+      <span class="eyebrow"><i data-lucide="quote" style="width:14px;height:14px;"></i> Reviews</span>
+      <h2 class="title">What Our Customers Say</h2>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+        <div class="col-md-6 col-lg-3">
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              {% for i in "12345"|make_list %}{% if forloop.counter <= t.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </div>
+            <p class="testimonial-body">"{{ t.message }}"</p>
+            <div class="testimonial-author">
+              <div class="testimonial-avatar">
+                {% if t.avatar %}<img src="{{ t.avatar.url }}" alt="{{ t.name }}">{% else %}{{ t.name|slice:":1"|upper }}{% endif %}
+              </div>
+              <div>
+                <div class="testimonial-name">{{ t.name }}</div>
+                <div class="testimonial-location">{{ t.location }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section bg-cream">
+  <div class="container-xl">
+    <div class="newsletter-section">
+      <h2>Join Our Craft Community</h2>
+      <p>Subscribe for crochet tips, new arrivals, and exclusive offers straight to your inbox.</p>
+      <form class="newsletter-form" method="post" action="{% url 'core:newsletter' %}">
+        {% csrf_token %}
+        <input type="email" name="email" class="form-control" placeholder="Your email address" required>
+        <button type="submit" class="btn">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

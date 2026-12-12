@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+{% block dash_title %}Products{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <h1 class="mb-0">Products</h1>
+  <a href="{% url 'dashboard:product_add' %}" class="app-btn-primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> Add Product</a>
+</div>
+<div class="app-card">
+  <div class="table-responsive"><table class="admin-table">
+    <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for p in products %}
+        <tr>
+          <td>
+            {% if p.main_image %}<img src="{{ p.main_image.url }}" class="product-thumb-sm" alt="">{% endif %}
+          </td>
+          <td><strong>{{ p.name|truncatechars:40 }}</strong></td>
+          <td>{{ p.category.name }}</td>
+          <td>৳{{ p.effective_price|floatformat:0 }}</td>
+          <td>
+            {% if p.stock < 5 %}<span class="text-danger fw-bold">{{ p.stock }}</span>{% else %}{{ p.stock }}{% endif %}
+          </td>
+          <td>
+            {% if p.is_active %}<span class="status-badge success">Active</span>{% else %}<span class="status-badge danger">Hidden</span>{% endif %}
+          </td>
+          <td class="text-nowrap">
+            <a href="{% url 'dashboard:product_edit' p.id %}" class="app-btn-outline app-btn-sm">Edit</a>
+            <a href="{% url 'admin:store_product_change' p.id %}" class="app-btn-outline app-btn-sm" title="Open in Django Admin"><i data-lucide="settings" style="width:14px;height:14px;"></i></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No products yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% if products.has_other_pages %}
+    <nav class="mt-3 d-flex justify-content-center">
+      <ul class="pagination pagination-sm">
+        {% if products.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">&laquo;</a></li>{% endif %}
+        {% for p in products.paginator.page_range %}
+          {% if p <= products.number|add:2 and p >= products.number|add:-2 %}
+            <li class="page-item {% if p == products.number %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+          {% endif %}
+        {% endfor %}
+        {% if products.has_next %}<li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">&raquo;</a></li>{% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

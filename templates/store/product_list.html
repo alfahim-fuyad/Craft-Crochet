@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if title %}{{ title }} — {% endif %}Shop — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="mb-0">{% if title %}{{ title }}{% else %}All Products{% endif %}</h1>
+        <p class="text-muted mb-0">{{ total_count|default:products.count|default:0 }} products found</p>
+      </div>
+      <form method="get" class="d-flex gap-2 align-items-center">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <select name="sort" class="form-select" onchange="this.form.submit()" style="width:auto">
+          <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+          <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+          <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Popularity</option>
+          <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+        </select>
+      </form>
+    </div>
+
+    <div class="row g-4">
+      <!-- Filter sidebar -->
+      <div class="col-lg-3 d-none d-lg-block">
+        <div class="filter-sidebar">
+          <form method="get">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            <div class="filter-group">
+              <div class="filter-title">Categories</div>
+              {% for cat in categories %}
+                <label class="filter-option">
+                  <input type="radio" name="category" value="{{ cat.slug }}" {% if selected_category == cat.slug %}checked{% endif %} onchange="this.form.submit()">
+                  {{ cat.name }}
+                </label>
+              {% endfor %}
+              <label class="filter-option">
+                <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %} onchange="this.form.submit()">
+                All Categories
+              </label>
+            </div>
+            <div class="filter-group">
+              <div class="filter-title">Price Range</div>
+              <div class="d-flex gap-2">
+                <input type="number" name="min" class="form-control form-control-sm" placeholder="Min" value="{{ request.GET.min }}">
+                <input type="number" name="max" class="form-control form-control-sm" placeholder="Max" value="{{ request.GET.max }}">
+              </div>
+            </div>
+            <div class="filter-group">
+              <div class="filter-title">Availability</div>
+              <label class="filter-option">
+                <input type="checkbox" name="in_stock" value="1" {% if request.GET.in_stock == '1' %}checked{% endif %}>
+                In Stock Only
+              </label>
+            </div>
+            <div class="filter-group">
+              <div class="filter-title">Badges</div>
+              <label class="filter-option"><input type="checkbox" name="best_sellers" value="1" {% if request.GET.best_sellers == '1' %}checked{% endif %}> Best Sellers</label>
+              <label class="filter-option"><input type="checkbox" name="new_arrivals" value="1" {% if request.GET.new_arrivals == '1' %}checked{% endif %}> New Arrivals</label>
+              <label class="filter-option"><input type="checkbox" name="trending" value="1" {% if request.GET.trending == '1' %}checked{% endif %}> Trending</label>
+            </div>
+            <button type="submit" class="app-btn-primary w-100">Apply Filters</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <div class="col-lg-9">
+        {% if products %}
+          {% if products.paginator %}
+            <div class="product-grid">
+              {% for product in products %}
+                <div>{% include "includes/product_card.html" %}</div>
+              {% endfor %}
+            </div>
+            {% if products.has_other_pages %}
+              <nav class="mt-5 d-flex justify-content-center">
+                <ul class="pagination">
+                  {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">&laquo;</a></li>
+                  {% endif %}
+                  {% for p in products.paginator.page_range %}
+                    {% if p <= products.number|add:2 and p >= products.number|add:-2 %}
+                      <li class="page-item {% if p == products.number %}active{% endif %}"><a class="page-link" href="?page={{ p }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{ p }}</a></li>
+                    {% endif %}
+                  {% endfor %}
+                  {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">&raquo;</a></li>
+                  {% endif %}
+                </ul>
+              </nav>
+            {% endif %}
+          {% else %}
+            <div class="product-grid">
+              {% for product in products %}
+                <div>{% include "includes/product_card.html" %}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><i data-lucide="search-x"></i></div>
+            <h3>No products found</h3>
+            <p>Try adjusting your filters or search terms.</p>
+            <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">Clear Filters</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

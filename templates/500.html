@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Server Error — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl text-center">
+    <div style="font-size:6rem;font-weight:800;color:var(--primary);font-family:var(--font-heading);line-height:1">500</div>
+    <h1 class="mb-3">Something Went Wrong</h1>
+    <p class="lead text-muted mb-4">We're experiencing a technical issue. Please try again in a moment.</p>
+    <a href="{% url 'core:home' %}" class="app-btn-primary"><i data-lucide="home" style="width:16px;height:16px;"></i> Back to Home</a>
+  </div>
+</section>
+{% endblock %}

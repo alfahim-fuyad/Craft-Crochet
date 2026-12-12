@@ -1,0 +1,64 @@
+{% load static %}
+<div class="product-card">
+  <div class="product-image">
+    {% if product.badge %}
+      <span class="product-badge {{ product.badge.1 }}">{{ product.badge.0 }}</span>
+    {% endif %}
+    <div class="product-actions">
+      {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:add_to_wishlist' product.id %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="action-btn" aria-label="Add to wishlist" title="Add to wishlist">
+            <i data-lucide="heart"></i>
+          </button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="action-btn" aria-label="Add to wishlist" title="Add to wishlist">
+          <i data-lucide="heart"></i>
+        </a>
+      {% endif %}
+      <a href="{% url 'store:product_detail' product.slug %}" class="action-btn" aria-label="Quick view" title="Quick view">
+        <i data-lucide="eye"></i>
+      </a>
+    </div>
+    <a href="{% url 'store:product_detail' product.slug %}">
+      {% if product.main_image %}
+        <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+        <img src="{% static 'images/placeholder.svg' %}" alt="{{ product.name }}" loading="lazy">
+      {% endif %}
+    </a>
+  </div>
+  <div class="product-body">
+    {% if product.category %}
+      <div class="product-category">{{ product.category.name }}</div>
+    {% endif %}
+    <h3 class="product-name">
+      <a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a>
+    </h3>
+    <div class="product-rating">
+      {% if product.rating_count %}
+        <span class="stars">
+          {% for i in "12345"|make_list %}{% if forloop.counter <= product.rating_avg|floatformat:0 %}★{% else %}☆{% endif %}{% endfor %}
+        </span>
+        <span>({{ product.rating_count }})</span>
+      {% else %}
+        <span class="text-muted small">No reviews yet</span>
+      {% endif %}
+    </div>
+    <div class="product-price-row">
+      <span class="product-price">৳{{ product.effective_price|floatformat:0 }}</span>
+      {% if product.discount_percent %}
+        <span class="product-old-price">৳{{ product.price|floatformat:0 }}</span>
+      {% endif %}
+    </div>
+    <form method="post" action="{% url 'store:add_to_cart' product.id %}" class="mt-auto">
+      {% csrf_token %}
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="add-cart-btn" {% if not product.in_stock %}disabled{% endif %}>
+        <i data-lucide="shopping-bag"></i>
+        {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+      </button>
+    </form>
+  </div>
+</div>

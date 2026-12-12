@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block dash_title %}Customers{% endblock %}
+{% block nav_customers %}active{% endblock %}
+{% block dashboard_content %}
+<h1 class="mb-4">Customers</h1>
+<div class="app-card">
+  <div class="table-responsive"><table class="admin-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+        <tr>
+          <td><strong>{{ c.full_name }}</strong></td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.order_count }}</td>
+          <td class="fw-bold text-primary">৳{{ c.spent|floatformat:0 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No customers yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

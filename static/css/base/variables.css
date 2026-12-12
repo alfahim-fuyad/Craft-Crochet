@@ -1,0 +1,100 @@
+/* Craft and Crochet — design tokens.
+   Green & white palette inspired by fresh handmade crochet aesthetics:
+   deep forest green primary, mint-green soft surfaces, bright leaf-green accents. */
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f3f9f4;
+  --bg-cream: #eef6ef;
+  --bg-card: #ffffff;
+  --primary: #17603c;
+  --primary-soft: #e3f2e7;
+  --primary-dark: #0f4a2d;
+  --primary-light: #bce0c8;
+  --secondary: #2f9e5c;
+  --secondary-soft: #dcf2e3;
+  --accent: #2f9e5c;
+  --accent-soft: #e3f2e7;
+  --accent-dark: #1d7a45;
+  --warning: #f59e0b;
+  --warning-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --info: #0ea5e9;
+  --info-soft: #e0f2fe;
+
+  --nav-green: #17603c;
+  --nav-green-deep: #114e31;
+  --nav-pill: #2e8558;
+  --mint: #e9f3ea;
+  --mint-strong: #dcebdd;
+
+  --text: #17251c;
+  --text-muted: #5f6f64;
+  --text-light: #93a29a;
+  --border: #e2eee5;
+  --border-strong: #d3e5d8;
+
+  --shadow-sm: 0 1px 2px rgba(23, 37, 28, 0.05), 0 1px 3px rgba(23, 96, 60, 0.06);
+  --shadow-md: 0 4px 12px rgba(23, 96, 60, 0.08), 0 2px 4px rgba(23, 37, 28, 0.04);
+  --shadow-lg: 0 18px 36px rgba(23, 96, 60, 0.12), 0 4px 8px rgba(23, 37, 28, 0.04);
+  --shadow-xl: 0 28px 60px rgba(23, 96, 60, 0.16);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --duration: 200ms;
+  --duration-slow: 400ms;
+  --transition: var(--duration) cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font-body: 'Quicksand', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-heading: 'Quicksand', 'Noto Sans Bengali', 'Inter', sans-serif;
+  --font-script: 'Dancing Script', 'Segoe Script', cursive;
+  --font-bangla: 'Noto Sans Bengali', 'Quicksand', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.4;
+  --lh-base: 1.6;
+  --lh-relaxed: 1.7;
+}
+
+/* Dark mode */
+[data-theme="dark"] {
+  --bg: #101c14;
+  --bg-soft: #16241a;
+  --bg-cream: #1a2b1f;
+  --bg-card: #152219;
+  --primary: #4cc47f;
+  --primary-soft: #1d3a28;
+  --primary-dark: #3aab6c;
+  --primary-light: #24523a;
+  --secondary: #5dd894;
+  --secondary-soft: #1d3a28;
+  --accent: #5dd894;
+  --accent-soft: #1d3a28;
+  --text: #eaf4ec;
+  --text-muted: #a9bfb0;
+  --text-light: #7e948a;
+  --border: #24382b;
+  --border-strong: #31473a;
+  --nav-green: #0f2b1c;
+  --nav-green-deep: #0b2216;
+  --nav-pill: #1d4a30;
+  --mint: #1a2b1f;
+  --mint-strong: #223626;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 18px 36px rgba(0,0,0,0.4);
+}

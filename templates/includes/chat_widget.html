@@ -1,0 +1,75 @@
+{% load static %}
+<!-- Floating chat widget -->
+<div class="chat-widget" data-chat-widget
+     data-phone="{{ site_phone }}"
+     data-free-ship="{{ free_shipping_threshold }}">
+  <button class="chat-bubble" type="button" data-chat-toggle aria-label="Chat with us">
+    <span class="chat-bubble-icon chat-bubble-icon-chat" aria-hidden="true">
+      <i data-lucide="message-circle"></i>
+    </span>
+    <span class="chat-bubble-icon chat-bubble-icon-close" aria-hidden="true">
+      <i data-lucide="x"></i>
+    </span>
+    <span class="chat-unread" aria-hidden="true">1</span>
+    <span class="chat-pulse" aria-hidden="true"></span>
+  </button>
+
+  <div class="chat-panel" data-chat-panel role="dialog" aria-label="Customer support chat">
+    <div class="chat-head">
+      <span class="chat-head-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="28" r="13" stroke="currentColor" stroke-width="2.6"/>
+          <path d="M8.5 24C14 26 26 26 31.5 24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M8 30.5C14.5 32.5 27 32.3 31.8 30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M17 15.8C20 19 21.5 25 21 35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M34 36c4.5-8 5-17 2.8-26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M36 8.6c1-2.4 4.2-2.6 5.4-.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="chat-head-meta">
+        <strong>{{ store_name }}</strong>
+        <span><span class="chat-online-dot" aria-hidden="true"></span> Online · replies in minutes</span>
+      </div>
+      <button class="chat-head-btn" type="button" data-chat-clear aria-label="Clear conversation" title="Clear conversation">
+        <i data-lucide="trash-2"></i>
+      </button>
+      <button class="chat-close" type="button" data-chat-toggle aria-label="Close chat">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="chat-body" data-chat-body>
+      <div class="chat-row chat-row-bot" data-chat-welcome>
+        <div class="chat-bubble-text">
+          Hi there 👋 Welcome to {{ store_name }}! Ask me about shipping, orders,
+          payments or our handmade products.
+        </div>
+      </div>
+      <div class="chat-quick" data-chat-quick>
+        <button type="button" data-chat-quick-q="shipping">🚚 Shipping Info</button>
+        <button type="button" data-chat-quick-q="track">📦 Track My Order</button>
+        <button type="button" data-chat-quick-q="cod">💵 Cash on Delivery</button>
+        <button type="button" data-chat-quick-q="human">💬 Talk to a Human</button>
+      </div>
+    </div>
+
+    <form class="chat-foot" data-chat-form autocomplete="off">
+      <input type="text" data-chat-input placeholder="Type your message..." aria-label="Chat message">
+      <button type="submit" aria-label="Send message">
+        <i data-lucide="send"></i>
+      </button>
+    </form>
+
+    <div class="chat-channels">
+      <a href="{{ messenger_url }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.15.26.35.27.57l.05 1.78c.02.57.5.96 1.05.78l1.98-.64c.17-.05.35-.06.52-.02C10.27 21.44 11.11 21.6 12 21.6c5.64 0 10-4.13 10-9.7S17.64 2 12 2zm5.5 7.4l-2.9 4.6c-.46.73-1.44.92-2.13.39l-2.31-1.73a.55.55 0 0 0-.66 0l-3.12 2.37c-.42.32-.96-.18-.68-.63l2.9-4.6c.46-.73 1.44-.92 2.13-.39l2.31 1.73c.2.15.46.15.66 0l3.12-2.37c.42-.32.96.18.68.63z"/></svg>
+        Continue on Messenger
+      </a>
+      <span class="chat-channels-sep" aria-hidden="true"></span>
+      <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.51 14.94L2 22l5.19-1.48A9.9 9.9 0 1 0 12.04 2zm5.77 14.06c-.24.68-1.4 1.3-1.93 1.35-.52.05-1.01.24-3.4-.71-2.87-1.14-4.67-4.06-4.82-4.25-.14-.19-1.15-1.55-1.15-2.95 0-1.4.73-2.09 1-2.38.26-.28.57-.35.76-.35h.55c.18 0 .42-.07.66.5.24.57.82 1.98.9 2.12.07.14.11.31.02.5-.09.19-.14.31-.28.47l-.42.5c-.14.14-.29.3-.12.58.16.28.72 1.2 1.55 1.94 1.07.96 1.97 1.26 2.25 1.4.28.14.44.12.6-.07.17-.2.71-.83.9-1.11.19-.28.38-.24.64-.14.26.09 1.65.78 1.94.92.28.14.47.21.54.33.07.12.07.68-.17 1.36z"/></svg>
+        WhatsApp
+      </a>
+    </div>
+  </div>
+</div>

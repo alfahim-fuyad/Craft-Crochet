@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Wishlist — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <h1 class="mb-4">My Wishlist</h1>
+    {% if items %}
+      <div class="row g-3">
+        {% for w in items %}
+          <div class="col-md-6 col-lg-4">
+            <div class="wishlist-item">
+              <a href="{% url 'store:product_detail' w.product.slug %}">
+                {% if w.product.main_image %}<img src="{{ w.product.main_image.url }}" class="product-thumb-sm" alt="">{% endif %}
+              </a>
+              <div>
+                <div class="cart-item-name"><a href="{% url 'store:product_detail' w.product.slug %}">{{ w.product.name }}</a></div>
+                <div class="cart-item-price">৳{{ w.product.effective_price|floatformat:0 }}</div>
+                <form method="post" action="{% url 'store:add_to_cart' w.product.id %}" class="mt-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-sm btn-outline-primary"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> Add to Cart</button>
+                </form>
+              </div>
+              <form method="post" action="{% url 'accounts:remove_from_wishlist' w.product.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm text-danger"><i data-lucide="x"></i></button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i data-lucide="heart"></i></div>
+        <h3>Your wishlist is empty</h3>
+        <p>Save items you love to find them quickly later.</p>
+        <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">Browse Products</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

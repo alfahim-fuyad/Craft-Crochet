@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3f2e7"/>
+      <stop offset="100%" stop-color="#e6efd8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#abg)"/>
+  <!-- Crochet hook and yarn -->
+  <g transform="translate(300,225)">
+    <circle r="70" fill="#17603c" opacity="0.15"/>
+    <!-- Yarn ball -->
+    <circle cx="-40" cy="20" r="50" fill="#2f9e5c"/>
+    <path d="M-80,10 Q-40,0 0,15 M-85,25 Q-40,15 5,30 M-75,40 Q-40,30 0,45" stroke="#0f4a2d" stroke-width="2" fill="none" opacity="0.5"/>
+    <!-- Crochet hook -->
+    <line x1="20" y1="-40" x2="80" y2="-60" stroke="#6b8e23" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80,-60 Q90,-65 85,-55" stroke="#6b8e23" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Small flower -->
+    <g transform="translate(60,30)">
+      <circle r="20" fill="#17603c"/>
+      <circle r="14" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.4"/>
+      <circle r="8" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+      <circle r="4" fill="#e3f2e7"/>
+    </g>
+  </g>
+  <text x="300" y="400" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" fill="#0f4a2d" text-anchor="middle" font-weight="700">Crafted by Hand</text>
+</svg>
