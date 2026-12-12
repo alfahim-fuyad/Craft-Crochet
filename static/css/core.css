@@ -122,7 +122,7 @@
 .hero-cta svg { width: 18px; height: 18px; }
 
 /* Hero media (right side) */
-.hero-media { position: relative; align-self: stretch; display: flex; align-items: center; }
+.hero-media { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; }
 .hero-media img {
   width: 100%;
   max-height: 360px;
@@ -140,9 +140,27 @@
   box-shadow: 0 24px 34px rgba(15, 74, 45, 0.18);
   filter: none;
 }
+/* Real portrait photos (3:4, e.g. gifts-from-the-heart.jpg) — soft rounded
+   card shaped to the photo's own ratio so the FULL image is visible with no
+   cropping. Same white border + shadow + radius language as .hero-photo-wide,
+   so the slider stays visually consistent across slides. */
+.hero-media .hero-photo-portrait {
+  width: auto;
+  height: 360px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-xl);
+  border: 6px solid #ffffff;
+  box-shadow: 0 24px 34px rgba(15, 74, 45, 0.18);
+  filter: none;
+}
+@media (max-width: 575.98px) {
+  .hero-media .hero-photo-portrait { height: 320px; border-width: 4px; }
+}
+
 /* Real landscape photos (4:3) — soft rounded card, same white border + shadow
    as the arch frame, so the slider visuals stay consistent without cropping
-   the subject. Used by the "Handmade with Love" and "Fresh Arrivals" slides. */
+   the subject. Used by the "Fresh Arrivals" and "Handmade with Love" slides. */
 .hero-media .hero-photo-wide {
   width: 100%;
   aspect-ratio: 4 / 3;
