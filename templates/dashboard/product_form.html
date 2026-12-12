@@ -1,113 +1,174 @@
 {% extends "dashboard/base.html" %}
-{% block dash_title %}{% if product %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
-{% block nav_products %}active{% endblock %}
 {% block dashboard_content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-  <h1 class="mb-0">{% if product %}Edit: {{ product.name|truncatechars:40 }}{% else %}Add Product{% endif %}</h1>
-  <a href="{% url 'dashboard:products' %}" class="app-btn-outline"><i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back to Products</a>
+
+<div class="db-toolbar">
+  <a href="{% url 'dashboard:products' %}" class="db-btn db-btn-outline"><i data-lucide="arrow-left"></i> All products</a>
+  {% if product %}
+    <a href="{% url 'store:product_detail' product.slug %}" target="_blank" rel="noopener" class="db-btn db-btn-soft ms-auto">
+      <i data-lucide="external-link"></i> View on store
+    </a>
+  {% endif %}
 </div>
 
-<form method="post" enctype="multipart/form-data" class="app-card p-4">
-  {% csrf_token %}
-
-  {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
-
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <h6 class="text-uppercase text-muted small fw-bold mb-3">Basic Info</h6>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Product Name *</label>
-        {{ form.name }}
-        {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-      </div>
-      <div class="row g-3">
-        <div class="col-md-6 mb-3">
-          <label class="form-label fw-semibold">Category</label>
-          {{ form.category }}
-          {% for e in form.category.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="db-card">
+      <div class="db-card-head"><h5>{{ product|yesno:"Edit Product,Add Product" }}</h5></div>
+      <form method="post" enctype="multipart/form-data" class="db-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row">
+          <div class="col-md-8 mb-3">
+            <label class="form-label" for="{{ form.name.id_for_label }}">Name *</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+            {{ form.category }}
+            {{ form.category.errors }}
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label" for="{{ form.short_description.id_for_label }}">Short description</label>
+            {{ form.short_description }}
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label" for="{{ form.description.id_for_label }}">Description *</label>
+            {{ form.description }}
+            {{ form.description.errors }}
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <label class="form-label" for="{{ form.price.id_for_label }}">Price (৳) *</label>
+            {{ form.price }}{{ form.price.errors }}
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <label class="form-label" for="{{ form.discount_price.id_for_label }}">Discount price</label>
+            {{ form.discount_price }}{{ form.discount_price.errors }}
+            <span class="stat-note">{{ form.discount_price.help_text }}</span>
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <label class="form-label" for="{{ form.stock.id_for_label }}">Stock</label>
+            {{ form.stock }}{{ form.stock.errors }}
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <label class="form-label" for="{{ form.tags.id_for_label }}">Tags</label>
+            {{ form.tags }}
+          </div>
         </div>
-        <div class="col-md-6 mb-3">
-          <label class="form-label fw-semibold">Stock Quantity</label>
-          {{ form.stock }}
-          {% for e in form.stock.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-        </div>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Short Description</label>
-        {{ form.short_description }}
-        {% for e in form.short_description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Full Description *</label>
-        {{ form.description }}
-        {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Tags <span class="text-muted fw-normal">(comma separated)</span></label>
-        {{ form.tags }}
-      </div>
-    </div>
 
-    <div class="col-lg-5">
-      <h6 class="text-uppercase text-muted small fw-bold mb-3">Pricing & Stock</h6>
-      <div class="row g-3 mb-1">
-        <div class="col-6">
-          <label class="form-label fw-semibold">Price (৳) *</label>
-          {{ form.price }}
-          {% for e in form.price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        <div class="row align-items-end">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.main_image.id_for_label }}">Main image</label>
+            {{ form.main_image }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="d-flex gap-3 flex-wrap pt-2">
+              {% for field in form %}
+                {% if field.name|slice:":3" == "is_" %}
+                  <div class="form-check">
+                    {{ field }} <label class="form-check-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
         </div>
-        <div class="col-6">
-          <label class="form-label fw-semibold">Discount Price (৳)</label>
-          {{ form.discount_price }}
-          <div class="form-text">{{ form.discount_price.help_text }}</div>
-          {% for e in form.discount_price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-        </div>
-      </div>
 
-      <h6 class="text-uppercase text-muted small fw-bold mb-3 mt-4">Product Image</h6>
+        <div class="d-flex gap-2">
+          <button class="db-btn db-btn-primary" type="submit"><i data-lucide="save"></i> {{ product|yesno:"Save changes,Create product" }}</button>
+          {% if product and product.main_image %}
+            <button class="db-btn db-btn-danger" type="submit" form="delImageForm" data-confirm="Remove the main image?">
+              <i data-lucide="image-off"></i> Remove image
+            </button>
+          {% endif %}
+        </div>
+      </form>
       {% if product and product.main_image %}
-        <div class="d-flex align-items-center gap-3 mb-2">
-          <img src="{{ product.main_image.url }}" alt="" class="product-thumb-sm" style="width:72px;height:72px;border-radius:10px;object-fit:cover;">
-          <div class="small text-muted">Current image</div>
+        <form id="delImageForm" method="post" action="{% url 'dashboard:product_image_delete' product.pk %}" data-confirm="Remove the main image?" class="d-none"></form>
+        <div class="mt-3">
+          <span class="stat-note me-2">Current image:</span>
+          <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="db-thumb" style="width:70px;height:70px">
         </div>
       {% endif %}
-      <div class="mb-2">
-        <label class="form-label fw-semibold">{% if product and product.main_image %}Replace Image{% else %}Upload Image{% endif %}</label>
-        {{ form.main_image }}
-        {% for e in form.main_image.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-      </div>
-      {% if product and product.main_image %}
-        <button type="submit" formaction="{% url 'dashboard:product_image_delete' product.id %}" formnovalidate
-                class="app-btn-outline-danger app-btn-sm"
-                onclick="return confirm('Delete the current image?');">
-          <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Delete Image
-        </button>
-      {% endif %}
-
-      <h6 class="text-uppercase text-muted small fw-bold mb-3 mt-4">Status & Badges</h6>
-      <div class="form-check mb-2">
-        {{ form.is_active }} <label class="form-check-label fw-semibold">Active (visible in store)</label>
-      </div>
-      <div class="row">
-        <div class="col-6">
-          <div class="form-check mb-2">{{ form.is_featured }} <label class="form-check-label">Featured</label></div>
-          <div class="form-check mb-2">{{ form.is_best_seller }} <label class="form-check-label">Best Seller</label></div>
-        </div>
-        <div class="col-6">
-          <div class="form-check mb-2">{{ form.is_new_arrival }} <label class="form-check-label">New Arrival</label></div>
-          <div class="form-check mb-2">{{ form.is_trending }} <label class="form-check-label">Trending</label></div>
-        </div>
-      </div>
     </div>
   </div>
 
-  <hr class="my-4">
-  <div class="d-flex gap-2 flex-wrap">
-    <button type="submit" class="app-btn-primary"><i data-lucide="save" style="width:16px;height:16px;"></i> {% if product %}Save Changes{% else %}Create Product{% endif %}</button>
-    <a href="{% url 'dashboard:products' %}" class="app-btn-outline">Cancel</a>
+  <div class="col-lg-4">
     {% if product %}
-      <a href="{% url 'store:product_detail' product.slug %}" class="app-btn-outline ms-auto" target="_blank"><i data-lucide="external-link" style="width:15px;height:15px;"></i> View in Store</a>
+      <div class="db-card">
+        <div class="db-card-head"><h5>Gallery Images ({{ gallery|length }})</h5></div>
+        <form method="post" action="{% url 'dashboard:product_gallery_add' product.pk %}" enctype="multipart/form-data" class="db-form">
+          {% csrf_token %}
+          <input type="file" name="images" multiple accept="image/*" class="form-control form-control-sm mb-2">
+          <button class="db-btn db-btn-soft db-btn-sm w-100 justify-content-center" type="submit"><i data-lucide="upload"></i> Upload images</button>
+        </form>
+        {% if gallery %}
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            {% for img in gallery %}
+              <div class="position-relative">
+                <img src="{{ img.image.url }}" alt="gallery" class="db-thumb" style="width:64px;height:64px">
+                <form method="post" action="{% url 'dashboard:product_gallery_delete' product.pk img.pk %}" data-confirm="Delete this image?" class="position-absolute" style="top:-6px;right:-6px">
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-danger db-btn-sm" style="padding:2px 6px" title="Delete"><i data-lucide="x" style="width:12px;height:12px"></i></button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-head"><h5>Variations ({{ variations|length }})</h5></div>
+        {% for v in variations %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+              <span class="fw-semibold small d-block">{{ v.name }}: {{ v.value }}</span>
+              <span class="stat-note">+৳{{ v.price_adjustment|floatformat:0 }} · stock {{ v.stock }}</span>
+            </div>
+            <form method="post" action="{% url 'dashboard:variation_delete' product.pk v.pk %}" data-confirm='Delete variation "{{ v.name }}: {{ v.value }}"?'>
+              {% csrf_token %}
+              <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i></button>
+            </form>
+          </div>
+        {% empty %}
+          <div class="db-empty py-2">No variations yet.</div>
+        {% endfor %}
+        <form method="post" action="{% url 'dashboard:variation_add' product.pk %}" class="db-form mt-3">
+          {% csrf_token %}
+          <div class="row g-2">
+            <div class="col-6">{{ variation_form.name }}</div>
+            <div class="col-6">{{ variation_form.value }}</div>
+            <div class="col-6">{{ variation_form.price_adjustment }}</div>
+            <div class="col-6">{{ variation_form.stock }}</div>
+          </div>
+          <button class="db-btn db-btn-soft db-btn-sm w-100 justify-content-center mt-2" type="submit"><i data-lucide="plus"></i> Add variation</button>
+        </form>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-head"><h5>Danger Zone</h5></div>
+        <p class="stat-note">Deactivating hides the product from the store without breaking past orders.</p>
+        <form method="post" action="{% url 'dashboard:product_toggle' product.pk %}" class="mb-2">
+          {% csrf_token %}
+          <button class="db-btn db-btn-outline w-100 justify-content-center" type="submit">
+            <i data-lucide="{% if product.is_active %}eye-off{% else %}eye{% endif %}"></i>
+            {% if product.is_active %}Deactivate product{% else %}Activate product{% endif %}
+          </button>
+        </form>
+        <form method="post" action="{% url 'dashboard:product_delete' product.pk %}" data-confirm='Delete "{{ product.name }}" permanently? Products used in orders cannot be deleted.'>
+          {% csrf_token %}
+          <button class="db-btn db-btn-danger w-100 justify-content-center" type="submit"><i data-lucide="trash-2"></i> Delete product</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="db-card">
+        <div class="db-card-head"><h5>Tips</h5></div>
+        <p class="small text-db-muted mb-0">
+          After creating the product you can upload gallery images, add size/color
+          variations and preview it live on the store — all from this page.
+        </p>
+      </div>
     {% endif %}
   </div>
-</form>
+</div>
 {% endblock %}

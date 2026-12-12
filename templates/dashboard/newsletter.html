@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <span class="stat-note d-block">{{ subs|length }} subscribers · {{ active_count }} active</span>
+  <a href="{% url 'dashboard:newsletter_export' %}" class="db-btn db-btn-soft ms-auto"><i data-lucide="download"></i> Export CSV</a>
+</div>
+
+<div class="db-card">
+  <div class="table-wrap">
+    <table class="db-table">
+      <thead><tr><th>Email</th><th>Subscribed</th><th>Status</th><th style="width:150px">Actions</th></tr></thead>
+      <tbody>
+        {% for s in subs %}
+          <tr>
+            <td class="fw-semibold">{{ s.email }}</td>
+            <td class="text-db-muted">{{ s.created_at|date:"M d, Y" }}</td>
+            <td><span class="badge-soft {% if s.is_active %}success{% else %}secondary{% endif %}">{% if s.is_active %}Active{% else %}Unsubscribed{% endif %}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <form method="post" action="{% url 'dashboard:subscriber_toggle' s.pk %}">
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-outline db-btn-sm"><i data-lucide="{% if s.is_active %}eye-off{% else %}eye{% endif %}"></i> {% if s.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+                <form method="post" action="{% url 'dashboard:subscriber_delete' s.pk %}" data-confirm="Remove {{ s.email }}?">
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="db-empty">No subscribers yet — the footer signup form feeds this list.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

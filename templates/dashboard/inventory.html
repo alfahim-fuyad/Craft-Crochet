@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <a href="?view=all" class="db-filter-pill {% if view == 'all' %}active{% endif %}">All ({{ counts.all }})</a>
+  <a href="?view=low" class="db-filter-pill {% if view == 'low' %}active{% endif %}">Low stock ({{ counts.low }})</a>
+  <a href="?view=out" class="db-filter-pill {% if view == 'out' %}active{% endif %}">Out of stock ({{ counts.out }})</a>
+  <form method="get" class="d-flex gap-2 ms-auto">
+    <input type="hidden" name="view" value="{{ view }}">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search name, SKU…" class="form-control">
+    </div>
+    <button class="db-btn db-btn-primary" type="submit"><i data-lucide="search"></i></button>
+  </form>
+</div>
+
+<div class="db-kpi-grid">
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e3f2e7;color:var(--db-primary)"><i data-lucide="boxes"></i></div>
+    <div><div class="k-value">{{ total_units }}</div><div class="k-label">Units in stock (active)</div></div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e0f2fe;color:var(--db-info)"><i data-lucide="wallet"></i></div>
+    <div><div class="k-value">৳{{ stock_value|floatformat:0 }}</div><div class="k-label">Inventory value</div></div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:var(--db-warning-soft);color:var(--db-warning)"><i data-lucide="alert-triangle"></i></div>
+    <div><div class="k-value">{{ counts.low }}</div><div class="k-label">Low stock (&lt;5)</div></div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:var(--db-danger-soft);color:var(--db-danger)"><i data-lucide="x-circle"></i></div>
+    <div><div class="k-value">{{ counts.out }}</div><div class="k-label">Out of stock</div></div>
+  </div>
+</div>
+
+<div class="db-card">
+  <div class="table-wrap">
+    <table class="db-table">
+      <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Stock</th><th>Sold</th><th style="width:210px">Set stock</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+          <tr>
+            <td>
+              <a class="t-title" href="{% url 'dashboard:product_edit' p.pk %}">{{ p.name|truncatechars:42 }}</a>
+              <span class="badge-soft {% if p.is_active %}success{% else %}secondary{% endif %} ms-1">{% if p.is_active %}Active{% else %}Hidden{% endif %}</span>
+            </td>
+            <td class="stat-note">{{ p.sku }}</td>
+            <td class="text-db-muted">{{ p.category.name|default:"—" }}</td>
+            <td>
+              <span class="badge-soft {% if p.stock == 0 %}danger{% elif p.stock < 5 %}warning{% else %}success{% endif %}">{{ p.stock }}</span>
+            </td>
+            <td>{{ p.sold_count }}</td>
+            <td>
+              <form method="post" action="{% url 'dashboard:inventory_stock' p.pk %}" class="d-flex gap-1">
+                {% csrf_token %}
+                <input type="number" name="stock" min="0" value="{{ p.stock }}" class="form-control form-control-sm" style="width:90px">
+                <button class="db-btn db-btn-soft db-btn-sm" type="submit" title="Save stock"><i data-lucide="check"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="db-empty">Nothing here — inventory is healthy. 🎉</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "dashboard/_pagination.html" with page_obj=products %}
+</div>
+{% endblock %}

@@ -1,46 +1,67 @@
 {% extends "dashboard/base.html" %}
-{% block dash_title %}Orders{% endblock %}
-{% block nav_orders %}active{% endblock %}
 {% block dashboard_content %}
-<h1 class="mb-4">Orders</h1>
-<div class="d-flex gap-2 mb-3 flex-wrap">
-  <a href="{% url 'dashboard:orders' %}" class="chip {% if not status_filter %}is-active{% endif %}">All</a>
-  {% for code, label in status_choices %}
-    <a href="?status={{ code }}" class="chip {% if status_filter == code %}is-active{% endif %}">{{ label }}</a>
-  {% endfor %}
-</div>
-<div class="app-card">
-  <div class="table-responsive"><table class="admin-table">
-    <thead><tr><th>Order #</th><th>Customer</th><th>Phone</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr></thead>
-    <tbody>
-      {% for o in orders %}
-        <tr>
-          <td><strong>{{ o.order_number }}</strong></td>
-          <td>{{ o.full_name }}</td>
-          <td>{{ o.phone }}</td>
-          <td>৳{{ o.total|floatformat:0 }}</td>
-          <td>{{ o.get_payment_method_display }}</td>
-          <td><span class="status-badge {{ o.status_color }}">{{ o.status|title }}</span></td>
-          <td>{{ o.created_at|date:"M d, H:i" }}</td>
-          <td><a href="{% url 'dashboard:order_detail' o.order_number %}" class="app-btn-outline app-btn-sm">Manage</a></td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="8" class="text-center text-muted py-4">No orders found.</td></tr>
+
+<div class="db-toolbar">
+  <form method="get" class="d-flex gap-2 flex-grow-1 flex-wrap">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search order #, name, email, phone…" class="form-control">
+    </div>
+    <select name="status" class="form-select" style="max-width:180px" onchange="this.form.submit()">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
-    </tbody>
-  </table></div>
-  {% if orders.has_other_pages %}
-    <nav class="mt-3 d-flex justify-content-center">
-      <ul class="pagination pagination-sm">
-        {% if orders.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ orders.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">&laquo;</a></li>{% endif %}
-        {% for p in orders.paginator.page_range %}
-          {% if p <= orders.number|add:2 and p >= orders.number|add:-2 %}
-            <li class="page-item {% if p == orders.number %}active{% endif %}"><a class="page-link" href="?page={{ p }}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ p }}</a></li>
-          {% endif %}
+    </select>
+    <button class="db-btn db-btn-primary" type="submit"><i data-lucide="search"></i> Filter</button>
+  </form>
+  <a href="{% url 'dashboard:orders_export' %}{% if status_filter or q %}?{% if status_filter %}status={{ status_filter }}{% endif %}{% if q %}&amp;q={{ q }}{% endif %}{% endif %}" class="db-btn db-btn-soft">
+    <i data-lucide="download"></i> CSV
+  </a>
+</div>
+
+<div class="db-card">
+  <div class="table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>Order #</th><th>Customer</th><th>Date</th><th>Total</th>
+          <th>Payment</th><th>Status</th><th style="width:170px">Quick update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td><a class="t-title" href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a></td>
+            <td>
+              <span class="fw-semibold d-block">{{ o.full_name|truncatechars:24 }}</span>
+              <span class="stat-note">{{ o.phone }}</span>
+            </td>
+            <td class="text-db-muted">{{ o.created_at|date:"M d, H:i" }}</td>
+            <td class="fw-bold">৳{{ o.total|floatformat:0 }}</td>
+            <td>
+              <span class="stat-note d-block">{{ o.get_payment_method_display }}</span>
+              <span class="badge-soft {% if o.payment_status == 'paid' %}success{% elif o.payment_status == 'unpaid' %}warning{% else %}info{% endif %}">{{ o.payment_status }}</span>
+            </td>
+            <td><span class="badge-soft {{ o.status_color }}">{{ o.get_status_display }}</span></td>
+            <td>
+              <form method="post" action="{% url 'dashboard:order_quick_status' o.order_number %}" class="d-flex gap-1">
+                {% csrf_token %}
+                <select name="status" class="form-select form-select-sm" style="min-width:110px">
+                  {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if o.status == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button class="db-btn db-btn-soft db-btn-sm" type="submit" title="Update status"><i data-lucide="check"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="db-empty">No orders found{% if q or status_filter %} for this filter{% endif %}.</td></tr>
         {% endfor %}
-        {% if orders.has_next %}<li class="page-item"><a class="page-link" href="?page={{ orders.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">&raquo;</a></li>{% endif %}
-      </ul>
-    </nav>
-  {% endif %}
+      </tbody>
+    </table>
+  </div>
+  {% include "dashboard/_pagination.html" with page_obj=orders %}
 </div>
 {% endblock %}

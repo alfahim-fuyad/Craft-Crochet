@@ -1,0 +1,82 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="db-card">
+      <div class="db-card-head">
+        <h5>Site Settings</h5>
+        <span class="stat-note">Changes go live on the store immediately</span>
+      </div>
+      <form method="post" class="db-form">
+        {% csrf_token %}
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.store_name.id_for_label }}">Store name</label>
+            {{ form.store_name }}{{ form.store_name.errors }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.tagline.id_for_label }}">Tagline</label>
+            {{ form.tagline }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label" for="{{ form.address.id_for_label }}">Address</label>
+            {{ form.address }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.facebook_url.id_for_label }}">Facebook URL</label>
+            {{ form.facebook_url }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.instagram_url.id_for_label }}">Instagram URL</label>
+            {{ form.instagram_url }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.free_shipping_threshold.id_for_label }}">Free shipping threshold (৳)</label>
+            {{ form.free_shipping_threshold }}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ form.default_shipping_charge.id_for_label }}">Default shipping charge (৳)</label>
+            {{ form.default_shipping_charge }}
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label" for="{{ form.announcement_text.id_for_label }}">Announcement bar</label>
+            {{ form.announcement_text }}
+            {% if form.announcement_text.help_text %}<span class="stat-note">{{ form.announcement_text.help_text }}</span>{% endif %}
+          </div>
+        </div>
+        <button class="db-btn db-btn-primary" type="submit"><i data-lucide="save"></i> Save settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="db-card">
+      <div class="db-card-head"><h5>What this controls</h5></div>
+      <ul class="small text-db-muted mb-0 ps-3">
+        <li class="mb-1"><strong>Store name &amp; tagline</strong> — navbar, footer, page titles</li>
+        <li class="mb-1"><strong>Phone / email / address</strong> — footer, contact page, chat widget</li>
+        <li class="mb-1"><strong>Facebook / Instagram</strong> — footer social icons + Messenger link</li>
+        <li class="mb-1"><strong>Shipping rules</strong> — checkout shipping charge &amp; free-shipping limit</li>
+        <li class="mb-0"><strong>Announcement bar</strong> — rotating messages above the navbar (separate with |)</li>
+      </ul>
+    </div>
+    <div class="db-card">
+      <div class="db-card-head"><h5>Admin account</h5></div>
+      <p class="small text-db-muted mb-2">Password, email and username for your own admin account are managed in Django Admin or the profile page.</p>
+      <div class="d-flex gap-2">
+        <a href="{% url 'admin:index' %}" class="db-btn db-btn-outline db-btn-sm"><i data-lucide="shield-check"></i> Django Admin</a>
+        <a href="{% url 'accounts:edit_profile' %}" class="db-btn db-btn-outline db-btn-sm"><i data-lucide="user"></i> My profile</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

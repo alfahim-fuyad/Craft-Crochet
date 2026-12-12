@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Add Category</h5></div>
+      <form method="post" class="db-form">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.name.id_for_label }}">Name *</label>
+          {{ form.name }}{{ form.name.errors }}
+        </div>
+        <button class="db-btn db-btn-primary" type="submit"><i data-lucide="plus"></i> Create</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Blog Categories ({{ categories|length }})</h5></div>
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead><tr><th>Name</th><th>Posts</th><th style="width:90px">Action</th></tr></thead>
+          <tbody>
+            {% for c in categories %}
+              <tr>
+                <td class="fw-semibold">{{ c.name }}</td>
+                <td>{{ c.n_posts }}</td>
+                <td>
+                  <form method="post" action="{% url 'dashboard:blog_category_delete' c.pk %}" data-confirm='Delete "{{ c.name }}"? Blocked if posts still use it.'>
+                    {% csrf_token %}
+                    <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i></button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="db-empty">No blog categories yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

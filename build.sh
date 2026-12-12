@@ -4,5 +4,7 @@
 set -e
 pip install -r requirements.txt
 python manage.py migrate --no-input
-python manage.py ensure_superuser
+# --reset-password: if the superuser already exists, sync its password from
+# DJANGO_SUPERUSER_PASSWORD so the Render env stays the source of truth.
+python manage.py ensure_superuser --reset-password
 python manage.py collectstatic --no-input

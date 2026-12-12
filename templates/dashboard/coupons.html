@@ -1,28 +1,49 @@
 {% extends "dashboard/base.html" %}
-{% block dash_title %}Coupons{% endblock %}
-{% block nav_coupons %}active{% endblock %}
 {% block dashboard_content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-  <h1 class="mb-0">Coupons</h1>
-  <a href="{% url 'admin:store_coupon_add' %}" class="app-btn-primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> Add Coupon</a>
+
+<div class="db-toolbar">
+  <span class="text-db-muted small">{{ coupons|length }} coupons</span>
+  <a href="{% url 'dashboard:coupon_add' %}" class="db-btn db-btn-primary ms-auto"><i data-lucide="plus"></i> Add Coupon</a>
 </div>
-<div class="app-card">
-  <div class="table-responsive"><table class="admin-table">
-    <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Used / Max</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-      {% for c in coupons %}
-        <tr>
-          <td><strong>{{ c.code }}</strong></td>
-          <td>{{ c.discount_percent }}%</td>
-          <td>৳{{ c.min_order|floatformat:0 }}</td>
-          <td>{{ c.used_count }} / {{ c.max_uses }}</td>
-          <td>{% if c.is_active %}<span class="status-badge success">Active</span>{% else %}<span class="status-badge danger">Inactive</span>{% endif %}</td>
-          <td><a href="{% url 'admin:store_coupon_change' c.id %}" class="app-btn-outline app-btn-sm">Edit</a></td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="6" class="text-center text-muted py-4">No coupons yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table></div>
+
+<div class="db-card">
+  <div class="table-wrap">
+    <table class="db-table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Usage</th><th>Valid window</th><th>Status</th><th style="width:130px">Actions</th></tr></thead>
+      <tbody>
+        {% for c in coupons %}
+          <tr>
+            <td><span class="badge-soft primary">{{ c.code }}</span></td>
+            <td><strong>-{{ c.discount_percent }}%</strong></td>
+            <td>{% if c.min_order %}৳{{ c.min_order|floatformat:0 }}{% else %}<span class="text-db-muted">any</span>{% endif %}</td>
+            <td>{{ c.used_count }} / {{ c.max_uses }}</td>
+            <td class="stat-note">
+              {% if c.valid_from %}from {{ c.valid_from|date:"M d, Y" }}{% endif %}
+              {% if c.valid_to %}<br>until {{ c.valid_to|date:"M d, Y" }}{% endif %}
+              {% if not c.valid_from and not c.valid_to %}always{% endif %}
+            </td>
+            <td><span class="badge-soft {% if c.is_active %}success{% else %}secondary{% endif %}">{% if c.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'dashboard:coupon_edit' c.pk %}" class="db-btn db-btn-outline db-btn-sm" title="Edit"><i data-lucide="pencil"></i></a>
+                <form method="post" action="{% url 'dashboard:coupon_toggle' c.pk %}">
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-soft db-btn-sm" title="{% if c.is_active %}Disable{% else %}Enable{% endif %}">
+                    <i data-lucide="{% if c.is_active %}eye-off{% else %}eye{% endif %}"></i>
+                  </button>
+                </form>
+                <form method="post" action="{% url 'dashboard:coupon_delete' c.pk %}" data-confirm='Delete coupon "{{ c.code }}"?'>
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-danger db-btn-sm" title="Delete"><i data-lucide="trash-2"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="db-empty">No coupons yet. <a href="{% url 'dashboard:coupon_add' %}">Create one</a> to run discounts.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

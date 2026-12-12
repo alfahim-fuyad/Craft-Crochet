@@ -1,26 +1,141 @@
-{% extends "base.html" %}
-{% load static %}
-{% block title %}{% block dash_title %}Dashboard{% endblock %} — {{ store_name }}{% endblock %}
-{% block content %}
-<section class="section">
-  <div class="container-xl">
-    <div class="dashboard-layout">
-      <aside class="dashboard-sidebar">
-        <a href="{% url 'dashboard:overview' %}" class="{% block nav_overview %}{% endblock %}"><i data-lucide="layout-dashboard"></i> Overview</a>
-        <a href="{% url 'dashboard:orders' %}" class="{% block nav_orders %}{% endblock %}"><i data-lucide="package"></i> Orders</a>
-        <a href="{% url 'dashboard:products' %}" class="{% block nav_products %}{% endblock %}"><i data-lucide="shopping-bag"></i> Products</a>
-        <a href="{% url 'dashboard:categories' %}" class="{% block nav_categories %}{% endblock %}"><i data-lucide="folder-tree"></i> Categories</a>
-        <a href="{% url 'dashboard:customers' %}" class="{% block nav_customers %}{% endblock %}"><i data-lucide="users"></i> Customers</a>
-        <a href="{% url 'dashboard:coupons' %}" class="{% block nav_coupons %}{% endblock %}"><i data-lucide="tag"></i> Coupons</a>
-        <a href="{% url 'dashboard:sales_report' %}" class="{% block nav_sales %}{% endblock %}"><i data-lucide="bar-chart-3"></i> Sales Report</a>
-        <a href="{% url 'dashboard:messages' %}" class="{% block nav_messages %}{% endblock %}"><i data-lucide="mail"></i> Messages</a>
-        <hr>
-        <a href="{% url 'admin:index' %}"><i data-lucide="settings"></i> Django Admin</a>
-        <a href="{% url 'core:home' %}"><i data-lucide="home"></i> View Store</a>
-        <a href="{% url 'accounts:logout' %}"><i data-lucide="log-out"></i> Sign Out</a>
-      </aside>
-      <div>{% block dashboard_content %}{% endblock %}</div>
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} — {{ store_name }} Admin</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <style>[data-lucide]{stroke-width:2}</style>
+</head>
+<body class="db-body">
+{% with dm=request.resolver_match.url_name %}
+<div class="db-wrapper">
+
+  <!-- ======== Sidebar ======== -->
+  <nav class="db-sidebar" id="dbSidebar" aria-label="Admin navigation">
+    <a href="{% url 'dashboard:overview' %}" class="db-brand">
+      <span class="db-brand-logo">C&amp;C</span>
+      <span>
+        <span class="db-brand-name d-block">{{ store_name }}</span>
+        <span class="db-brand-sub">Admin Dashboard</span>
+      </span>
+    </a>
+
+    <div class="db-nav">
+      <div class="db-nav-label">Main</div>
+      <a href="{% url 'dashboard:overview' %}" class="{% if dm == 'overview' %}active{% endif %}"><i data-lucide="layout-dashboard"></i> Overview</a>
+      <a href="{% url 'dashboard:analytics' %}" class="{% if dm == 'analytics' %}active{% endif %}"><i data-lucide="activity"></i> Analytics &amp; Reports</a>
+
+      <div class="db-nav-label">Catalog</div>
+      <a href="{% url 'dashboard:products' %}" class="{% if dm == 'products' or dm == 'product_add' or dm == 'product_edit' %}active{% endif %}"><i data-lucide="shopping-bag"></i> Products</a>
+      <a href="{% url 'dashboard:categories' %}" class="{% if dm == 'categories' or dm == 'category_add' or dm == 'category_edit' %}active{% endif %}"><i data-lucide="folder-tree"></i> Categories</a>
+      <a href="{% url 'dashboard:inventory' %}" class="{% if dm == 'inventory' %}active{% endif %}"><i data-lucide="boxes"></i> Inventory</a>
+
+      <div class="db-nav-label">Sales</div>
+      <a href="{% url 'dashboard:orders' %}" class="{% if dm == 'orders' or dm == 'order_detail' %}active{% endif %}"><i data-lucide="package"></i> Orders
+        {% if dash_pending_orders %}<span class="db-nav-badge">{{ dash_pending_orders }}</span>{% endif %}
+      </a>
+      <a href="{% url 'dashboard:coupons' %}" class="{% if dm == 'coupons' or dm == 'coupon_add' or dm == 'coupon_edit' %}active{% endif %}"><i data-lucide="tag"></i> Coupons</a>
+
+      <div class="db-nav-label">People</div>
+      <a href="{% url 'dashboard:customers' %}" class="{% if dm == 'customers' or dm == 'customer_detail' %}active{% endif %}"><i data-lucide="users"></i> Customers</a>
+
+      <div class="db-nav-label">Content</div>
+      <a href="{% url 'dashboard:banners' %}" class="{% if dm == 'banners' or dm == 'banner_add' or dm == 'banner_edit' %}active{% endif %}"><i data-lucide="megaphone"></i> Banners</a>
+      <a href="{% url 'dashboard:showcases' %}" class="{% if dm == 'showcases' or dm == 'showcase_add' or dm == 'showcase_edit' %}active{% endif %}"><i data-lucide="sparkles"></i> Showcases</a>
+      <a href="{% url 'dashboard:testimonials' %}" class="{% if dm == 'testimonials' or dm == 'testimonial_add' or dm == 'testimonial_edit' %}active{% endif %}"><i data-lucide="quote"></i> Testimonials</a>
+      <a href="{% url 'dashboard:blog_posts' %}" class="{% if dm == 'blog_posts' or dm == 'blog_post_add' or dm == 'blog_post_edit' %}active{% endif %}"><i data-lucide="newspaper"></i> Blog Posts</a>
+      <a href="{% url 'dashboard:reviews' %}" class="{% if dm == 'reviews' %}active{% endif %}"><i data-lucide="star"></i> Reviews
+        {% if dash_pending_reviews %}<span class="db-nav-badge">{{ dash_pending_reviews }}</span>{% endif %}
+      </a>
+      <a href="{% url 'dashboard:blog_comments' %}" class="{% if dm == 'blog_comments' %}active{% endif %}"><i data-lucide="message-square"></i> Comments
+        {% if dash_pending_comments %}<span class="db-nav-badge">{{ dash_pending_comments }}</span>{% endif %}
+      </a>
+
+      <div class="db-nav-label">Inbox</div>
+      <a href="{% url 'dashboard:messages' %}" class="{% if dm == 'messages' %}active{% endif %}"><i data-lucide="mail"></i> Messages
+        {% if dash_unread_messages %}<span class="db-nav-badge">{{ dash_unread_messages }}</span>{% endif %}
+      </a>
+      <a href="{% url 'dashboard:newsletter' %}" class="{% if dm == 'newsletter' %}active{% endif %}"><i data-lucide="send"></i> Newsletter</a>
+
+      <div class="db-nav-label">System</div>
+      <a href="{% url 'dashboard:site_settings' %}" class="{% if dm == 'site_settings' %}active{% endif %}"><i data-lucide="settings"></i> Site Settings</a>
     </div>
+
+    <div class="db-sidebar-foot db-nav">
+      <a href="{% url 'core:home' %}" target="_blank" rel="noopener"><i data-lucide="store"></i> View Store</a>
+      <a href="{% url 'admin:index' %}"><i data-lucide="shield-check"></i> Django Admin</a>
+      <a href="{% url 'accounts:logout' %}"><i data-lucide="log-out"></i> Sign Out</a>
+    </div>
+  </nav>
+  <div class="db-backdrop d-lg-none" id="dbBackdrop"></div>
+
+  <!-- ======== Main ======== -->
+  <div class="db-main">
+    <header class="db-topbar">
+      <button class="db-burger" id="dbBurger" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+      <h1>{% block topbar_title %}{{ page_title|default:"Dashboard" }}{% endblock %}</h1>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a href="{% url 'dashboard:product_add' %}" class="db-btn db-btn-primary d-none d-sm-inline-flex"><i data-lucide="plus"></i> Product</a>
+        <div class="db-user-chip">
+          <span class="db-avatar">{{ request.user.username|first }}</span>
+          <span class="u-meta">
+            <span class="u-name d-block">{{ request.user.username }}</span>
+            <span class="u-role">Administrator</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="db-content">
+      {% block dashboard_content %}{% endblock %}
+    </main>
   </div>
-</section>
-{% endblock %}
+</div>
+{% endwith %}
+
+{# ----- Flash messages as toasts ----- #}
+{% if messages %}
+  <div class="db-alert-toast">
+    {% for m in messages %}
+      <div class="toast align-items-center text-bg-{% if m.tags == 'success' %}success{% elif m.tags == 'error' %}danger{% else %}primary{% endif %} border-0 mb-2 show" role="alert">
+        <div class="d-flex">
+          <div class="toast-body">{{ m }}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script>
+  // Sidebar toggle (mobile)
+  const sidebar = document.getElementById("dbSidebar");
+  const backdrop = document.getElementById("dbBackdrop");
+  const closeNav = () => { sidebar.classList.remove("db-open"); backdrop.classList.remove("db-open"); };
+  document.getElementById("dbBurger").addEventListener("click", () => {
+    sidebar.classList.toggle("db-open");
+    backdrop.classList.toggle("db-open");
+  });
+  backdrop.addEventListener("click", closeNav);
+  // Confirm destructive actions
+  document.querySelectorAll("form[data-confirm]").forEach(f => {
+    f.addEventListener("submit", e => {
+      if (!confirm(f.dataset.confirm || "Are you sure?")) e.preventDefault();
+    });
+  });
+  // Auto-hide toasts
+  setTimeout(() => document.querySelectorAll(".db-alert-toast .toast").forEach(t => bootstrap.Toast.getOrCreateInstance(t).hide()), 4000);
+</script>
+<script>document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

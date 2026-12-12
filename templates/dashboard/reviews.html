@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <a href="?state=all" class="db-filter-pill {% if state == 'all' %}active{% endif %}">All ({{ counts.all }})</a>
+  <a href="?state=approved" class="db-filter-pill {% if state == 'approved' %}active{% endif %}">Approved ({{ counts.approved }})</a>
+  <a href="?state=pending" class="db-filter-pill {% if state == 'pending' %}active{% endif %}">Hidden / pending ({{ counts.pending }})</a>
+</div>
+
+<div class="db-card">
+  {% for r in reviews %}
+    <div class="py-3 border-bottom d-flex gap-3">
+      <div class="flex-grow-1">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <span class="fw-semibold">{{ r.product.name|truncatechars:40 }}</span>
+          <span class="badge-soft warning">{{ r.rating }}★</span>
+          <span class="badge-soft {% if r.is_approved %}success{% else %}secondary{% endif %}">
+            {% if r.is_approved %}Approved{% else %}Hidden{% endif %}
+          </span>
+        </div>
+        <div class="fw-semibold small">{{ r.title }}</div>
+        <p class="mb-1 small">{{ r.body }}</p>
+        <span class="stat-note">by {{ r.user.username }} · {{ r.created_at|date:"M d, Y H:i" }}</span>
+      </div>
+      <div class="d-flex flex-column gap-1">
+        {% if r.is_approved %}
+          <form method="post" action="{% url 'dashboard:review_unapprove' r.pk %}">
+            {% csrf_token %}
+            <button class="db-btn db-btn-outline db-btn-sm"><i data-lucide="eye-off"></i> Hide</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'dashboard:review_approve' r.pk %}">
+            {% csrf_token %}
+            <button class="db-btn db-btn-soft db-btn-sm"><i data-lucide="check"></i> Approve</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'dashboard:review_delete' r.pk %}" data-confirm="Delete this review permanently?">
+          {% csrf_token %}
+          <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i> Delete</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <div class="db-empty">No reviews in this view. Reviews appear here as customers rate products.</div>
+  {% endfor %}
+  {% include "dashboard/_pagination.html" with page_obj=reviews %}
+</div>
+{% endblock %}

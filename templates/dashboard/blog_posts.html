@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <form method="get" class="d-flex gap-2 flex-grow-1 flex-wrap">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search posts…" class="form-control">
+    </div>
+    <select name="status" class="form-select" style="max-width:150px" onchange="this.form.submit()">
+      <option value="">All</option>
+      <option value="published" {% if status_filter == 'published' %}selected{% endif %}>Published</option>
+      <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+    </select>
+    <button class="db-btn db-btn-primary" type="submit"><i data-lucide="search"></i> Filter</button>
+  </form>
+  <a href="{% url 'dashboard:blog_post_add' %}" class="db-btn db-btn-primary"><i data-lucide="plus"></i> New Post</a>
+</div>
+
+<div class="db-card">
+  <div class="table-wrap">
+    <table class="db-table">
+      <thead><tr><th>Post</th><th>Category</th><th>Author</th><th>Views</th><th>Status</th><th>Date</th><th style="width:120px">Actions</th></tr></thead>
+      <tbody>
+        {% for p in posts %}
+          <tr>
+            <td>
+              <a class="t-title d-block" href="{% url 'dashboard:blog_post_edit' p.pk %}">{{ p.title|truncatechars:52 }}</a>
+              {% if p.is_tutorial %}<span class="badge-soft info">Tutorial</span>{% endif %}
+            </td>
+            <td class="text-db-muted">{{ p.category.name|default:"—" }}</td>
+            <td class="text-db-muted">{{ p.author.username|default:"—" }}</td>
+            <td>{{ p.views }}</td>
+            <td><span class="badge-soft {% if p.status == 'published' %}success{% else %}warning{% endif %}">{{ p.status|title }}</span></td>
+            <td class="text-db-muted">{{ p.created_at|date:"M d, Y" }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'dashboard:blog_post_edit' p.pk %}" class="db-btn db-btn-outline db-btn-sm" title="Edit"><i data-lucide="pencil"></i></a>
+                <form method="post" action="{% url 'dashboard:blog_post_delete' p.pk %}" data-confirm='Delete post "{{ p.title }}"?'>
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-danger db-btn-sm" title="Delete"><i data-lucide="trash-2"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="db-empty">No blog posts yet. <a href="{% url 'dashboard:blog_post_add' %}">Write the first one</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "dashboard/_pagination.html" with page_obj=posts %}
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <div>
+    {% for d in days_list %}
+      <a class="db-filter-pill {% if days == d %}active{% endif %}"
+         href="?days={{ d }}">{{ d }} days</a>
+    {% endfor %}
+  </div>
+  <div class="ms-auto">
+    <a href="{% url 'dashboard:orders_export' %}" class="db-btn db-btn-soft"><i data-lucide="download"></i> Export orders CSV</a>
+  </div>
+</div>
+
+<!-- Range KPIs -->
+<div class="db-kpi-grid">
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e3f2e7;color:var(--db-primary)"><i data-lucide="wallet"></i></div>
+    <div><div class="k-value">৳{{ range_revenue|floatformat:0 }}</div><div class="k-label">Revenue ({{ days }}d)</div></div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e0f2fe;color:var(--db-info)"><i data-lucide="package"></i></div>
+    <div><div class="k-value">{{ range_count }}</div><div class="k-label">Orders ({{ days }}d)</div></div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#dcfce7;color:var(--db-success)"><i data-lucide="receipt"></i></div>
+    <div><div class="k-value">৳{{ aov|floatformat:0 }}</div><div class="k-label">Avg. Order Value</div></div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:var(--db-warning-soft);color:var(--db-warning)"><i data-lucide="user-plus"></i></div>
+    <div><div class="k-value">{{ new_users }}</div><div class="k-label">New Customers ({{ days }}d)</div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Revenue Trend</h5></div>
+      <div class="chart-box">
+        <canvas id="revChart" aria-label="Revenue trend"></canvas>
+      </div>
+      {{ rev_series|json_script:"revData" }}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Orders per Day</h5></div>
+      <div class="chart-box">
+        <canvas id="ordChart" aria-label="Orders per day"></canvas>
+      </div>
+      {{ order_series|json_script:"ordData" }}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Order Status Split</h5></div>
+      <div class="chart-box-sm"><canvas id="statusChart"></canvas></div>
+      {{ status_split|json_script:"statusData" }}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Payment Methods</h5></div>
+      <div class="chart-box-sm"><canvas id="payChart"></canvas></div>
+      {{ payment_split|json_script:"payData" }}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Top Coupons Used</h5></div>
+      {% for c in top_coupons %}
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span><span class="badge-soft primary">{{ c.code }}</span> <span class="stat-note">-{{ c.discount_percent }}%</span></span>
+          <span class="text-db-muted small">{{ c.used_count }} uses</span>
+        </div>
+      {% empty %}
+        <div class="db-empty">No coupons used yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Top Products by Revenue ({{ days }}d)</h5></div>
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for p in top_by_revenue %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td class="fw-semibold">{{ p.product_name|truncatechars:38 }}</td>
+                <td>{{ p.qty }}</td>
+                <td>৳{{ p.revenue|floatformat:0 }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="db-empty">No sales in this range.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Sales by Category ({{ days }}d)</h5></div>
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead><tr><th>Category</th><th>Qty</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for c in by_category %}
+              <tr>
+                <td class="fw-semibold">{{ c.product__category__name|default:"Uncategorized" }}</td>
+                <td>{{ c.qty }}</td>
+                <td>৳{{ c.revenue|floatformat:0 }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="db-empty">No sales in this range.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const GREEN = "#17603c", ACCENT = "#2f9e5c", BLUE = "#0ea5e9",
+        AMBER = "#f59e0b", RED = "#dc2626", SLATE = "#94a3b8";
+  const baseOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: "#eef4ef" } },
+      x: { grid: { display: false }, ticks: { maxTicksLimit: 10, autoSkip: true } }
+    }
+  };
+
+  const rev = JSON.parse(document.getElementById("revData").textContent);
+  new Chart(document.getElementById("revChart"), {
+    type: "line",
+    data: {
+      labels: rev.map(d => d.label),
+      datasets: [{ label: "Revenue (৳)", data: rev.map(d => d.value),
+                   borderColor: GREEN, backgroundColor: "rgba(23,96,60,.12)",
+                   fill: true, tension: .35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 }]
+    },
+    options: { ...baseOpts, scales: { ...baseOpts.scales,
+      y: { ...baseOpts.scales.y, ticks: { callback: v => "৳" + v } } } }
+  });
+
+  const ord = JSON.parse(document.getElementById("ordData").textContent);
+  new Chart(document.getElementById("ordChart"), {
+    type: "bar",
+    data: {
+      labels: ord.map(d => d.label),
+      datasets: [{ label: "Orders", data: ord.map(d => d.value),
+                   backgroundColor: ACCENT, borderRadius: 4, maxBarThickness: 22 }]
+    },
+    options: baseOpts
+  });
+
+  const statusColors = { Pending: AMBER, Processing: BLUE, Shipped: ACCENT,
+                         Delivered: "#16a34a", Cancelled: RED };
+  const st = JSON.parse(document.getElementById("statusData").textContent);
+  new Chart(document.getElementById("statusChart"), {
+    type: "doughnut",
+    data: { labels: st.map(d => d.label),
+            datasets: [{ data: st.map(d => d.value),
+                         backgroundColor: st.map(d => statusColors[d.label] || SLATE),
+                         borderWidth: 2, borderColor: "#fff" }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%",
+               plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+  });
+
+  const payColors = { "Cash On Delivery": ACCENT, Bkash: "#e2136e",
+                      Nagad: "#f6921e", Sslcommerz: BLUE };
+  const pay = JSON.parse(document.getElementById("payData").textContent);
+  new Chart(document.getElementById("payChart"), {
+    type: "doughnut",
+    data: { labels: pay.map(d => d.label),
+            datasets: [{ data: pay.map(d => d.value),
+                         backgroundColor: pay.map(d => payColors[d.label] || SLATE),
+                         borderWidth: 2, borderColor: "#fff" }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%",
+               plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+  });
+</script>
+{% endblock %}

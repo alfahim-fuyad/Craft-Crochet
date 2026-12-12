@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <a href="{% url 'dashboard:testimonials' %}" class="db-btn db-btn-outline"><i data-lucide="arrow-left"></i> All testimonials</a>
+</div>
+
+<div class="db-card" style="max-width:640px">
+  <div class="db-card-head"><h5>{{ object|yesno:"Edit Testimonial,Add Testimonial" }}</h5></div>
+  <form method="post" enctype="multipart/form-data" class="db-form">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="{{ form.name.id_for_label }}">Customer name *</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="{{ form.location.id_for_label }}">Location</label>
+        {{ form.location }}
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.message.id_for_label }}">Message *</label>
+      {{ form.message }}{{ form.message.errors }}
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="{{ form.rating.id_for_label }}">Rating (1–5)</label>
+        {{ form.rating }}{{ form.rating.errors }}
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="{{ form.avatar.id_for_label }}">Photo</label>
+        {{ form.avatar }}
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label d-block">Live</label>
+        <div class="form-check form-switch ms-1 pt-1">{{ form.is_active }}</div>
+      </div>
+    </div>
+    <button class="db-btn db-btn-primary" type="submit"><i data-lucide="save"></i> {{ object|yesno:"Save changes,Add testimonial" }}</button>
+  </form>
+</div>
+{% endblock %}

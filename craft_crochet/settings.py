@@ -80,6 +80,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site_context",
                 "store.context_processors.cart_context",
+                "dashboard.context_processors.dashboard_badges",
             ],
         },
     },

@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <a href="{% url 'dashboard:blog_posts' %}" class="db-btn db-btn-outline"><i data-lucide="arrow-left"></i> All posts</a>
+  {% if post and post.status == "published" %}
+    <a href="{% url 'blog:post_detail' post.slug %}" target="_blank" rel="noopener" class="db-btn db-btn-soft ms-auto">
+      <i data-lucide="external-link"></i> View live
+    </a>
+  {% endif %}
+</div>
+
+<div class="db-card" style="max-width:820px">
+  <div class="db-card-head"><h5>{{ post|yesno:"Edit Post,New Post" }}</h5></div>
+  <form method="post" enctype="multipart/form-data" class="db-form">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.title.id_for_label }}">Title *</label>
+      {{ form.title }}{{ form.title.errors }}
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.excerpt.id_for_label }}">Excerpt</label>
+      {{ form.excerpt }}
+      <span class="stat-note">Short teaser shown on the blog list.</span>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.body.id_for_label }}">Body *</label>
+      {{ form.body }}{{ form.body.errors }}
+    </div>
+    <div class="row align-items-end mb-3">
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.cover_image.id_for_label }}">Cover image</label>
+        {{ form.cover_image }}
+        {% if post and post.cover_image %}
+          <div class="mt-2"><img src="{{ post.cover_image.url }}" alt="cover" class="db-thumb" style="width:90px;height:60px"></div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <div class="form-check">{{ form.is_tutorial }} <label class="form-check-label small fw-semibold" for="{{ form.is_tutorial.id_for_label }}">Mark as tutorial</label></div>
+      </div>
+    </div>
+    <button class="db-btn db-btn-primary" type="submit"><i data-lucide="save"></i> {{ post|yesno:"Save changes,Create post" }}</button>
+  </form>
+</div>
+{% endblock %}

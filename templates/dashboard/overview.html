@@ -1,120 +1,204 @@
-{% extends "base.html" %}
-{% load static %}
-{% block title %}Dashboard — {{ store_name }}{% endblock %}
-{% block content %}
-<section class="section">
-  <div class="container-xl">
-    <div class="dashboard-layout">
-      <aside class="dashboard-sidebar">
-        <a href="{% url 'dashboard:overview' %}" class="active"><i data-lucide="layout-dashboard"></i> Overview</a>
-        <a href="{% url 'dashboard:orders' %}"><i data-lucide="package"></i> Orders</a>
-        <a href="{% url 'dashboard:products' %}"><i data-lucide="shopping-bag"></i> Products</a>
-        <a href="{% url 'dashboard:customers' %}"><i data-lucide="users"></i> Customers</a>
-        <a href="{% url 'dashboard:coupons' %}"><i data-lucide="tag"></i> Coupons</a>
-        <a href="{% url 'dashboard:sales' %}"><i data-lucide="bar-chart-3"></i> Sales Report</a>
-        <a href="{% url 'dashboard:messages' %}"><i data-lucide="mail"></i> Messages {% if unread_messages %}<span class="nav-icon-badge">{{ unread_messages }}{% endif %}</span></a>
-        <hr>
-        <a href="{% url 'admin:index' %}"><i data-lucide="settings"></i> Django Admin</a>
-        <a href="{% url 'core:home' %}"><i data-lucide="home"></i> View Store</a>
-        <a href="{% url 'accounts:logout' %}"><i data-lucide="log-out"></i> Sign Out</a>
-      </aside>
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
 
-      <div>
-        <h1 class="mb-4">Dashboard Overview</h1>
+<!-- KPI cards -->
+<div class="db-kpi-grid">
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e3f2e7;color:var(--db-primary)"><i data-lucide="wallet"></i></div>
+    <div>
+      <div class="k-value">৳{{ k.revenue|floatformat:0 }}</div>
+      <div class="k-label">Total Revenue</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e0f2fe;color:var(--db-info)"><i data-lucide="package"></i></div>
+    <div>
+      <div class="k-value">{{ k.orders }}</div>
+      <div class="k-label">Total Orders</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:var(--db-warning-soft);color:var(--db-warning)"><i data-lucide="clock"></i></div>
+    <div>
+      <div class="k-value">{{ k.pending }}</div>
+      <div class="k-label">Pending Orders</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#dcfce7;color:var(--db-success)"><i data-lucide="users"></i></div>
+    <div>
+      <div class="k-value">{{ k.customers }}</div>
+      <div class="k-label">Customers</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e3f2e7;color:var(--db-accent)"><i data-lucide="shopping-bag"></i></div>
+    <div>
+      <div class="k-value">{{ k.active_products }}<span class="stat-note">/{{ k.products }}</span></div>
+      <div class="k-label">Active Products</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:var(--db-danger-soft);color:var(--db-danger)"><i data-lucide="alert-triangle"></i></div>
+    <div>
+      <div class="k-value">{{ k.out_of_stock }}<span class="stat-note">/{{ k.low_stock }}</span></div>
+      <div class="k-label">Out / Low Stock</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:#e3f2e7;color:var(--db-primary)"><i data-lucide="star"></i></div>
+    <div>
+      <div class="k-value">{{ k.reviews }}<span class="stat-note">/{{ k.pending_reviews }} hidden</span></div>
+      <div class="k-label">Reviews</div>
+    </div>
+  </div>
+  <div class="db-kpi">
+    <div class="k-icon" style="background:var(--db-warning-soft);color:var(--db-warning)"><i data-lucide="mail"></i></div>
+    <div>
+      <div class="k-value">{{ k.unread_messages }}</div>
+      <div class="k-label">Unread Messages</div>
+    </div>
+  </div>
+</div>
 
-        <div class="dashboard-stat-grid mb-4">
-          <div class="dashboard-stat">
-            <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="trending-up"></i></div>
-            <div class="stat-value">৳{{ total_sales|floatformat:0 }}</div>
-            <div class="stat-label">Total Sales</div>
-          </div>
-          <div class="dashboard-stat">
-            <div class="stat-icon" style="background:var(--info-soft);color:var(--info)"><i data-lucide="package"></i></div>
-            <div class="stat-value">{{ total_orders }}</div>
-            <div class="stat-label">Total Orders</div>
-          </div>
-          <div class="dashboard-stat">
-            <div class="stat-icon" style="background:var(--warning-soft);color:var(--warning)"><i data-lucide="clock"></i></div>
-            <div class="stat-value">{{ pending_orders }}</div>
-            <div class="stat-label">Pending Orders</div>
-          </div>
-          <div class="dashboard-stat">
-            <div class="stat-icon" style="background:var(--accent-soft);color:var(--accent-dark)"><i data-lucide="users"></i></div>
-            <div class="stat-value">{{ total_customers }}</div>
-            <div class="stat-label">Customers</div>
-          </div>
-          <div class="dashboard-stat">
-            <div class="stat-icon" style="background:var(--success-soft);color:var(--success)"><i data-lucide="shopping-bag"></i></div>
-            <div class="stat-value">{{ total_products }}</div>
-            <div class="stat-label">Products</div>
-          </div>
-          <div class="dashboard-stat">
-            <div class="stat-icon" style="background:var(--danger-soft);color:var(--danger)"><i data-lucide="alert-triangle"></i></div>
-            <div class="stat-value">{{ low_stock }}</div>
-            <div class="stat-label">Low Stock</div>
-          </div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="db-card">
+      <div class="db-card-head">
+        <h5><i data-lucide="trending-up" style="width:16px;height:16px;vertical-align:-2px"></i> Revenue — Last 30 Days</h5>
+        <span class="stat-note">30 days: ৳{{ k.revenue_30|floatformat:0 }} · {{ k.orders_30 }} orders</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="revenueChart" aria-label="Revenue chart"></canvas>
+      </div>
+      {{ revenue_30|json_script:"revenueData" }}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Orders by Status</h5></div>
+      <div class="chart-box-sm">
+        <canvas id="statusChart" aria-label="Order status chart"></canvas>
+      </div>
+      {{ status_split|json_script:"statusData" }}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="db-card">
+      <div class="db-card-head">
+        <h5>Top Selling Products</h5>
+        <a href="{% url 'dashboard:products' %}" class="db-btn db-btn-outline db-btn-sm">All products</a>
+      </div>
+      {% for p in top_products %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="fw-semibold">{{ p.name|truncatechars:42 }}</span>
+          <span class="text-db-muted small">{{ p.sold_count }} sold · ৳{{ p.price|floatformat:0 }}</span>
         </div>
+      {% empty %}
+        <div class="db-empty">No sales yet — revenue will appear after the first order.</div>
+      {% endfor %}
+    </div>
 
-        <div class="row g-4">
-          <div class="col-lg-7">
-            <div class="app-card">
-              <h5 class="mb-3">Sales — Last 7 Days</h5>
-              <div class="mini-chart">
-                {% for d in last_7 %}
-                  <div class="bar-col">
-                    <div class="bar" style="height:{% if d.total > 0 %}{{ d.total|floatformat:0 }}{% else %}2{% endif %}px" title="৳{{ d.total|floatformat:0 }}"></div>
-                    <div class="bar-label">{{ d.day }}</div>
-                  </div>
-                {% endfor %}
-              </div>
-              <div class="mt-3 text-muted small">
-                <i data-lucide="info" style="width:14px;height:14px;"></i>
-                Chart is proportional to the highest day's value.
-              </div>
-              <div class="mt-2">
-                <strong>Monthly Revenue (30 days):</strong> ৳{{ monthly_revenue|floatformat:0 }}
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-5">
-            <div class="app-card">
-              <h5 class="mb-3">Top Products</h5>
-              {% for p in top_products %}
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                  <span>{{ p.name|truncatechars:30 }}</span>
-                  <span class="text-muted small">{{ p.sold_count }} sold · ৳{{ p.price|floatformat:0 }}</span>
-                </div>
-              {% empty %}
-                <p class="text-muted small">No sales yet.</p>
-              {% endfor %}
-            </div>
-          </div>
+    <div class="db-card">
+      <div class="db-card-head">
+        <h5>Low Stock Alerts</h5>
+        <a href="{% url 'dashboard:inventory' %}?view=low" class="db-btn db-btn-outline db-btn-sm">Inventory</a>
+      </div>
+      {% for p in low_stock_list %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="fw-semibold">{{ p.name|truncatechars:42 }}</span>
+          <span><span class="badge-soft {% if p.stock == 0 %}danger{% else %}warning{% endif %}">{{ p.stock }} left</span></span>
         </div>
+      {% empty %}
+        <div class="db-empty">All products are well stocked. 🎉</div>
+      {% endfor %}
+    </div>
+  </div>
 
-        <div class="app-card mt-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="mb-0">Recent Orders</h5>
-            <a href="{% url 'dashboard:orders' %}" class="small">View All</a>
-          </div>
-          <div class="table-responsive"><table class="admin-table">
-            <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
-            <tbody>
-              {% for o in recent_orders %}
-                <tr>
-                  <td><a href="{% url 'dashboard:order_detail' o.order_number %}"><strong>{{ o.order_number }}</strong></a></td>
-                  <td>{{ o.full_name }}</td>
-                  <td>৳{{ o.total|floatformat:0 }}</td>
-                  <td><span class="status-badge {{ o.status_color }}">{{ o.status|title }}</span></td>
-                  <td>{{ o.created_at|date:"M d, H:i" }}</td>
-                </tr>
-              {% empty %}
-                <tr><td colspan="5" class="text-center text-muted">No orders yet.</td></tr>
-              {% endfor %}
-            </tbody>
-          </table></div>
-        </div>
+  <div class="col-lg-6">
+    <div class="db-card">
+      <div class="db-card-head">
+        <h5>Recent Orders</h5>
+        <a href="{% url 'dashboard:orders' %}" class="db-btn db-btn-outline db-btn-sm">View all</a>
+      </div>
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for o in recent_orders %}
+              <tr>
+                <td><a class="t-title" href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a></td>
+                <td>{{ o.full_name|truncatechars:22 }}</td>
+                <td>৳{{ o.total|floatformat:0 }}</td>
+                <td><span class="badge-soft {{ o.status_color }}">{{ o.get_status_display }}</span></td>
+                <td class="text-db-muted">{{ o.created_at|date:"M d, H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="db-empty">No orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-2 stat-note">
+        Avg. order value: ৳{{ aov|floatformat:0 }} · Newsletter subscribers: {{ k.subscribers }} ·
+        Published posts: {{ k.posts }}
       </div>
     </div>
   </div>
-</section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const GREEN = "#17603c", ACCENT = "#2f9e5c", BLUE = "#0ea5e9",
+        AMBER = "#f59e0b", RED = "#dc2626", SLATE = "#94a3b8";
+
+  // Revenue area chart
+  const revData = JSON.parse(document.getElementById("revenueData").textContent);
+  new Chart(document.getElementById("revenueChart"), {
+    type: "line",
+    data: {
+      labels: revData.map(d => d.label),
+      datasets: [{
+        label: "Revenue (৳)",
+        data: revData.map(d => d.value),
+        borderColor: GREEN, backgroundColor: "rgba(23,96,60,.12)",
+        fill: true, tension: .35, borderWidth: 2,
+        pointRadius: 0, pointHoverRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: "#eef4ef" }, ticks: { callback: v => "৳" + v } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10, autoSkip: true } }
+      }
+    }
+  });
+
+  // Status doughnut
+  const statusData = JSON.parse(document.getElementById("statusData").textContent);
+  const statusColors = { Pending: AMBER, Processing: BLUE, Shipped: ACCENT,
+                         Delivered: "#16a34a", Cancelled: RED };
+  new Chart(document.getElementById("statusChart"), {
+    type: "doughnut",
+    data: {
+      labels: statusData.map(d => d.label),
+      datasets: [{
+        data: statusData.map(d => d.value),
+        backgroundColor: statusData.map(d => statusColors[d.label] || SLATE),
+        borderWidth: 2, borderColor: "#fff"
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: "62%",
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
+</script>
 {% endblock %}

@@ -130,16 +130,32 @@ craft_and_crochet/
 - Add comment (authed users)
 
 ### Dashboard (staff-only)
-- Overview: sales/orders/customers/products stats, 7-day mini chart, top products, recent orders
-- Orders: filter by status, manage order (update status), order detail
-- Products: list + full in-dashboard editing — add product, edit name/price/discount/stock/
-  status/description/category/tags/badges, image upload & replace & delete (with preview)
-- Categories: add / edit / delete with image; delete is blocked while a category still has products
-- Django admin: price, discount, stock, status and badges are inline-editable in the product changelist
-- Customers: derived from orders, total spent
-- Coupons: list + edit links
-- Sales report: by status, by payment method, 30-day revenue
-- Messages: contact message inbox, mark as read
+- Dedicated admin panel at `/dashboard/` with its own modern shell (dark-green
+  sidebar, topbar, responsive down to phones) — the storefront theme untouched
+- Overview: KPI cards, 30-day revenue chart (Chart.js), order-status doughnut,
+  top products, low-stock alerts, recent orders
+- Analytics & Reports: selectable 7/30/90/365-day range, revenue & order
+  trends, status/payment breakdowns, top products by revenue, sales by
+  category, coupon usage, avg. order value, CSV export
+- Orders: search + status filter, quick status dropdown per row, order detail
+  with status & payment-status management
+- Products: full add/edit/delete, gallery image upload & delete, size/color
+  variations, activate/deactivate, SKU-safe delete guard (order-referenced
+  products are protected)
+- Categories: add / edit / delete with image; delete is blocked while a
+  category still has products
+- Inventory: stock levels, low-stock/out-of-stock filters, inventory value,
+  inline stock adjustment
+- Customers: registered accounts (orders/spent/reviews/wishlist) + guest
+  checkouts, full customer profile page
+- Coupons: full add / edit / delete / enable-disable with usage stats
+- Reviews: approve / hide / delete moderation with automatic rating recompute
+- Blog: post add / edit / delete, blog categories, comment moderation
+- Content: home banners, homepage showcases, testimonials — full CRUD with
+  live/hidden toggles; contact message inbox (read/unread/delete); newsletter
+  subscribers (toggle/delete/CSV export)
+- Site Settings: store identity, contact info, socials, shipping rules,
+  announcement bar — editable from the dashboard, live immediately
 
 ### Security
 - CSRF protection on all forms

@@ -1,0 +1,91 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <a href="{% url 'dashboard:customers' %}" class="db-btn db-btn-outline"><i data-lucide="arrow-left"></i> All customers</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="db-card">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="db-avatar" style="width:56px;height:56px;font-size:1.3rem">{{ customer.username|first }}</span>
+        <div>
+          <h5 class="mb-0 fw-bold">{{ customer.get_full_name|default:customer.username }}</h5>
+          <span class="stat-note">@{{ customer.username }}</span>
+        </div>
+      </div>
+      <p class="mb-1 stat-note"><i data-lucide="mail" style="width:13px;height:13px"></i> {{ customer.email|default:"—" }}</p>
+      {% if customer.profile.phone %}<p class="mb-1 stat-note"><i data-lucide="phone" style="width:13px;height:13px"></i> {{ customer.profile.phone }}</p>{% endif %}
+      <p class="mb-1 stat-note"><i data-lucide="calendar" style="width:13px;height:13px"></i> Joined {{ customer.date_joined|date:"M d, Y" }}</p>
+      <p class="mb-0 stat-note"><i data-lucide="clock" style="width:13px;height:13px"></i> Last login {{ customer.last_login|date:"M d, Y H:i" }}</p>
+      {% if customer.profile.bio %}<p class="mt-2 mb-0 small">{{ customer.profile.bio }}</p>{% endif %}
+    </div>
+
+    <div class="db-kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="db-kpi"><div><div class="k-value">{{ orders_count }}</div><div class="k-label">Orders</div></div></div>
+      <div class="db-kpi"><div><div class="k-value">৳{{ spent|floatformat:0 }}</div><div class="k-label">Lifetime spent</div></div></div>
+    </div>
+
+    <div class="db-card">
+      <div class="db-card-head"><h5>Saved Addresses ({{ addresses|length }})</h5></div>
+      {% for a in addresses %}
+        <div class="py-2 border-bottom">
+          <span class="badge-soft secondary">{{ a.label }}</span>
+          <span class="small d-block mt-1">{{ a.full_name }} · {{ a.phone }}</span>
+          <span class="stat-note">{{ a.address }}, {{ a.city }}, {{ a.district }}</span>
+        </div>
+      {% empty %}
+        <div class="db-empty py-2">No saved addresses.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="db-card">
+      <div class="db-card-head"><h5>Order History</h5></div>
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+              <tr>
+                <td><a class="t-title" href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a></td>
+                <td class="text-db-muted">{{ o.created_at|date:"M d, Y" }}</td>
+                <td class="fw-bold">৳{{ o.total|floatformat:0 }}</td>
+                <td><span class="badge-soft {{ o.status_color }}">{{ o.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="db-empty">No orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="db-card">
+      <div class="db-card-head"><h5>Recent Reviews</h5></div>
+      {% for r in reviews %}
+        <div class="py-2 border-bottom">
+          <span class="fw-semibold small">{{ r.product.name|truncatechars:36 }}</span>
+          <span class="badge-soft warning ms-2">{{ r.rating }}★</span>
+          <p class="mb-0 stat-note">{{ r.title }} — {{ r.body|truncatechars:90 }}</p>
+        </div>
+      {% empty %}
+        <div class="db-empty py-2">No reviews written.</div>
+      {% endfor %}
+    </div>
+
+    <div class="db-card">
+      <div class="db-card-head"><h5>Wishlist</h5></div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for w in wishlist %}
+          <span class="badge-soft primary">{{ w.product.name|truncatechars:30 }}</span>
+        {% empty %}
+          <span class="stat-note">Wishlist is empty.</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

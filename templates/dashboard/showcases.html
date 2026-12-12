@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <span class="text-db-muted small">"Popular Categories" tiles shown on the home page</span>
+  <a href="{% url 'dashboard:showcase_add' %}" class="db-btn db-btn-primary ms-auto"><i data-lucide="plus"></i> Add Showcase</a>
+</div>
+
+<div class="row g-3">
+  {% for s in items %}
+    <div class="col-md-6 col-xl-3">
+      <div class="db-card h-100 d-flex flex-column">
+        {% if s.image %}
+          <img src="{{ s.image.url }}" alt="{{ s.name }}" class="db-thumb mb-2" style="width:100%;height:90px">
+        {% endif %}
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="fw-bold">{{ s.name }}</span>
+          <span class="badge-soft {% if s.is_active %}success{% else %}secondary{% endif %} ms-auto">{% if s.is_active %}Live{% else %}Hidden{% endif %}</span>
+        </div>
+        <p class="stat-note mb-3">icon: {{ s.icon|default:"—" }} · order {{ s.order }}</p>
+        <div class="d-flex gap-1 mt-auto">
+          <a href="{% url 'dashboard:showcase_edit' s.pk %}" class="db-btn db-btn-outline db-btn-sm"><i data-lucide="pencil"></i> Edit</a>
+          <form method="post" action="{% url 'dashboard:showcase_delete' s.pk %}" data-confirm='Delete showcase "{{ s.name }}"?' class="ms-auto">
+            {% csrf_token %}
+            <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="db-card db-empty">No showcases yet. <a href="{% url 'dashboard:showcase_add' %}">Add one</a> to fill the home page tiles.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

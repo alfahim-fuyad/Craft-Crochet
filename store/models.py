@@ -90,7 +90,11 @@ class Product(Timestamped):
         if not self.slug:
             self.slug = slugify(self.name)
         if not self.sku:
-            self.sku = f"CC-{self.pk or ''}-{slugify(self.name)[:8]}".upper()
+            # slug[:8] alone collides for similar names (pk is still empty on
+            # first save), so append a short random suffix for uniqueness.
+            import uuid
+            base = slugify(self.name)[:8].upper() or "ITEM"
+            self.sku = f"CC-{base}-{uuid.uuid4().hex[:4].upper()}"
         super().save(*args, **kwargs)
 
     def __str__(self):

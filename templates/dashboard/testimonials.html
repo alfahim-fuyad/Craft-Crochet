@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <span class="text-db-muted small">{{ items|length }} testimonials shown on the home page</span>
+  <a href="{% url 'dashboard:testimonial_add' %}" class="db-btn db-btn-primary ms-auto"><i data-lucide="plus"></i> Add Testimonial</a>
+</div>
+
+<div class="row g-3">
+  {% for t in items %}
+    <div class="col-md-6 col-xl-4">
+      <div class="db-card h-100 d-flex flex-column">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          {% if t.avatar %}<img src="{{ t.avatar.url }}" alt="{{ t.name }}" class="db-thumb">{% endif %}
+          <div>
+            <span class="fw-bold d-block">{{ t.name }}</span>
+            <span class="stat-note">{{ t.location|default:"—" }} · {{ t.rating }}★</span>
+          </div>
+          <span class="badge-soft {% if t.is_active %}success{% else %}secondary{% endif %} ms-auto">{% if t.is_active %}Live{% else %}Hidden{% endif %}</span>
+        </div>
+        <p class="small mb-3 flex-grow-1">"{{ t.message }}"</p>
+        <div class="d-flex gap-1">
+          <a href="{% url 'dashboard:testimonial_edit' t.pk %}" class="db-btn db-btn-outline db-btn-sm"><i data-lucide="pencil"></i> Edit</a>
+          <form method="post" action="{% url 'dashboard:testimonial_delete' t.pk %}" data-confirm="Delete this testimonial?" class="ms-auto">
+            {% csrf_token %}
+            <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="db-card db-empty">No testimonials yet. <a href="{% url 'dashboard:testimonial_add' %}">Add one</a> to build social proof.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

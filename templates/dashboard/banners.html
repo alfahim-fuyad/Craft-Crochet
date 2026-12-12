@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+
+<div class="db-toolbar">
+  <span class="text-db-muted small">{{ items|length }} banners — these rotate on the home page hero</span>
+  <a href="{% url 'dashboard:banner_add' %}" class="db-btn db-btn-primary ms-auto"><i data-lucide="plus"></i> Add Banner</a>
+</div>
+
+<div class="row g-3">
+  {% for b in items %}
+    <div class="col-md-6 col-xl-4">
+      <div class="db-card h-100">
+        {% if b.image %}
+          <img src="{{ b.image.url }}" alt="{{ b.title }}" class="w-100 rounded mb-3" style="height:120px;object-fit:cover">
+        {% else %}
+          <div class="w-100 rounded mb-3 d-grid" style="height:120px;background:#eef4ef;place-items:center;color:var(--db-muted)">
+            <i data-lucide="image" style="width:26px;height:26px"></i>
+          </div>
+        {% endif %}
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="fw-bold">{{ b.title }}</span>
+          <span class="badge-soft {% if b.is_active %}success{% else %}secondary{% endif %}">{% if b.is_active %}Live{% else %}Hidden{% endif %}</span>
+        </div>
+        <p class="stat-note mb-2">{{ b.subtitle|default:"No subtitle" }} · button: "{{ b.button_text }}" → {{ b.button_url|default:"—" }} · order {{ b.order }}</p>
+        <div class="d-flex gap-1 mt-auto">
+          <a href="{% url 'dashboard:banner_edit' b.pk %}" class="db-btn db-btn-outline db-btn-sm"><i data-lucide="pencil"></i> Edit</a>
+          <form method="post" action="{% url 'dashboard:banner_toggle' b.pk %}">
+            {% csrf_token %}
+            <button class="db-btn db-btn-soft db-btn-sm"><i data-lucide="{% if b.is_active %}eye-off{% else %}eye{% endif %}"></i> {% if b.is_active %}Hide{% else %}Show{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'dashboard:banner_delete' b.pk %}" data-confirm='Delete banner "{{ b.title }}"?' class="ms-auto">
+            {% csrf_token %}
+            <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="db-card db-empty">No banners yet — the home page hero is empty. <a href="{% url 'dashboard:banner_add' %}">Add the first banner</a>.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

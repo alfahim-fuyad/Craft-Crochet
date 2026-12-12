@@ -1,30 +1,41 @@
 {% extends "dashboard/base.html" %}
-{% block dash_title %}Messages{% endblock %}
-{% block nav_messages %}active{% endblock %}
 {% block dashboard_content %}
-<h1 class="mb-4">Contact Messages</h1>
-<div class="app-card">
-  {% for m in messages %}
-    <div class="border-bottom py-3 {% if not m.is_read %}fw-semibold{% endif %}">
-      <div class="d-flex justify-content-between flex-wrap gap-2">
-        <div>
-          <strong>{{ m.subject }}</strong>
-          <span class="small text-muted">— from {{ m.name }} ({{ m.email }})</span>
-          {% if not m.is_read %}<span class="app-badge ms-2">New</span>{% endif %}
-        </div>
-        <div class="small text-muted">{{ m.created_at|date:"M d, Y H:i" }}</div>
+
+<div class="db-toolbar">
+  <span class="text-db-muted small">{{ msgs|length }} contact messages</span>
+</div>
+
+<div class="db-card">
+  {% for m in msgs %}
+    <div class="py-3 border-bottom {% if not m.is_read %}bg-light rounded px-2{% endif %}">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <span class="fw-bold">{{ m.subject|truncatechars:60 }}</span>
+        {% if not m.is_read %}<span class="badge-soft danger">New</span>{% endif %}
+        <span class="stat-note ms-auto">{{ m.created_at|date:"M d, Y H:i" }}</span>
       </div>
-      <p class="mt-2 mb-2">{{ m.message }}</p>
-      {% if not m.is_read %}
-        <form method="post" class="d-inline">
+      <span class="stat-note d-block mb-1">{{ m.name }} · {{ m.email }}</span>
+      <p class="small mb-2">{{ m.message }}</p>
+      <div class="d-flex gap-1 flex-wrap">
+        <a href="mailto:{{ m.email }}?subject=Re: {{ m.subject }}" class="db-btn db-btn-soft db-btn-sm"><i data-lucide="reply"></i> Reply</a>
+        {% if m.is_read %}
+          <form method="post" action="{% url 'dashboard:message_unread' m.pk %}">
+            {% csrf_token %}
+            <button class="db-btn db-btn-outline db-btn-sm"><i data-lucide="mail-open"></i> Mark unread</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'dashboard:message_read' m.pk %}">
+            {% csrf_token %}
+            <button class="db-btn db-btn-outline db-btn-sm"><i data-lucide="check"></i> Mark read</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'dashboard:message_delete' m.pk %}" data-confirm="Delete this message?">
           {% csrf_token %}
-          <input type="hidden" name="pk" value="{{ m.id }}">
-          <button type="submit" class="app-btn-outline app-btn-sm">Mark as Read</button>
+          <button class="db-btn db-btn-danger db-btn-sm"><i data-lucide="trash-2"></i> Delete</button>
         </form>
-      {% endif %}
+      </div>
     </div>
   {% empty %}
-    <div class="empty-state"><div class="empty-icon"><i data-lucide="mail"></i></div><p>No messages yet.</p></div>
+    <div class="db-empty">No messages yet — the contact form submissions will appear here.</div>
   {% endfor %}
 </div>
 {% endblock %}

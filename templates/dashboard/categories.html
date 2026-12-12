@@ -1,45 +1,43 @@
 {% extends "dashboard/base.html" %}
-{% block dash_title %}Categories{% endblock %}
-{% block nav_categories %}active{% endblock %}
 {% block dashboard_content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-  <h1 class="mb-0">Categories</h1>
-  <a href="{% url 'dashboard:category_add' %}" class="app-btn-primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> Add Category</a>
+
+<div class="db-toolbar">
+  <span class="text-db-muted small">{{ categories|length }} categories</span>
+  <a href="{% url 'dashboard:category_add' %}" class="db-btn db-btn-primary ms-auto"><i data-lucide="plus"></i> Add Category</a>
 </div>
-<div class="app-card">
-  <div class="table-responsive"><table class="admin-table">
-    <thead><tr><th>Image</th><th>Name</th><th>Parent</th><th>Products</th><th>Order</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-      {% for c in categories %}
-        <tr>
-          <td>
-            {% if c.image %}<img src="{{ c.image.url }}" class="product-thumb-sm" alt="">{% else %}<span class="text-muted small">—</span>{% endif %}
-          </td>
-          <td><strong>{{ c.name }}</strong></td>
-          <td>{{ c.parent.name|default:"—" }}</td>
-          <td>{{ c.n_products }}</td>
-          <td>{{ c.order }}</td>
-          <td>
-            {% if c.is_active %}<span class="status-badge success">Active</span>{% else %}<span class="status-badge danger">Hidden</span>{% endif %}
-          </td>
-          <td class="text-nowrap">
-            <a href="{% url 'dashboard:category_edit' c.id %}" class="app-btn-outline app-btn-sm">Edit</a>
-            {% if c.n_products == 0 %}
-              <form method="post" action="{% url 'dashboard:category_delete' c.id %}" class="d-inline"
-                    onsubmit="return confirm('Delete category &quot;{{ c.name|escapejs }}&quot;?');">
-                {% csrf_token %}
-                <button type="submit" class="app-btn-outline-danger app-btn-sm">Delete</button>
-              </form>
-            {% else %}
-              <button type="button" class="app-btn-outline-danger app-btn-sm" disabled title="Move or delete its {{ c.n_products }} products first">Delete</button>
-            {% endif %}
-            <a href="{% url 'admin:store_category_change' c.id %}" class="app-btn-outline app-btn-sm" title="Open in Django Admin"><i data-lucide="settings" style="width:14px;height:14px;"></i></a>
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="7" class="text-center text-muted py-4">No categories yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table></div>
+
+<div class="db-card">
+  <div class="table-wrap">
+    <table class="db-table">
+      <thead><tr><th>Category</th><th>Parent</th><th>Products</th><th>Order</th><th>Status</th><th style="width:130px">Actions</th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                {% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.name }}" class="db-thumb">{% endif %}
+                <a class="t-title" href="{% url 'dashboard:category_edit' c.pk %}">{{ c.name }}</a>
+              </div>
+            </td>
+            <td class="text-db-muted">{{ c.parent.name|default:"—" }}</td>
+            <td>{{ c.n_products }}</td>
+            <td>{{ c.order }}</td>
+            <td><span class="badge-soft {% if c.is_active %}success{% else %}secondary{% endif %}">{% if c.is_active %}Active{% else %}Hidden{% endif %}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'dashboard:category_edit' c.pk %}" class="db-btn db-btn-outline db-btn-sm" title="Edit"><i data-lucide="pencil"></i></a>
+                <form method="post" action="{% url 'dashboard:category_delete' c.pk %}" data-confirm='Delete "{{ c.name }}"? Blocked if it still has products.'>
+                  {% csrf_token %}
+                  <button class="db-btn db-btn-danger db-btn-sm" title="Delete"><i data-lucide="trash-2"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="db-empty">No categories yet. <a href="{% url 'dashboard:category_add' %}">Create one</a> before adding products.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

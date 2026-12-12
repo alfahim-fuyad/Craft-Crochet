@@ -1,24 +1,79 @@
 {% extends "dashboard/base.html" %}
-{% block dash_title %}Customers{% endblock %}
-{% block nav_customers %}active{% endblock %}
 {% block dashboard_content %}
-<h1 class="mb-4">Customers</h1>
-<div class="app-card">
-  <div class="table-responsive"><table class="admin-table">
-    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th></tr></thead>
-    <tbody>
-      {% for c in customers %}
-        <tr>
-          <td><strong>{{ c.full_name }}</strong></td>
-          <td>{{ c.email }}</td>
-          <td>{{ c.phone }}</td>
-          <td>{{ c.order_count }}</td>
-          <td class="fw-bold text-primary">৳{{ c.spent|floatformat:0 }}</td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">No customers yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table></div>
+
+<div class="db-toolbar">
+  <a href="?tab=registered" class="db-filter-pill {% if tab == 'registered' %}active{% endif %}">
+    <i data-lucide="users" style="width:14px;height:14px"></i> Registered ({{ n_registered }})
+  </a>
+  <a href="?tab=guests" class="db-filter-pill {% if tab == 'guests' %}active{% endif %}">
+    <i data-lucide="user" style="width:14px;height:14px"></i> Guest checkouts ({{ n_guests }})
+  </a>
+  <form method="get" class="d-flex gap-2 ms-auto">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search name, email…" class="form-control">
+    </div>
+    <button class="db-btn db-btn-primary" type="submit"><i data-lucide="search"></i></button>
+  </form>
 </div>
+
+{% if tab == "guests" %}
+  <div class="db-card">
+    <div class="table-wrap">
+      <table class="db-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total spent</th></tr></thead>
+        <tbody>
+          {% for g in guests %}
+            <tr>
+              <td class="fw-semibold">{{ g.full_name }}</td>
+              <td>{{ g.email }}</td>
+              <td>{{ g.phone }}</td>
+              <td>{{ g.order_count }}</td>
+              <td class="fw-bold">৳{{ g.spent|floatformat:0 }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="db-empty">No guest orders yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="stat-note mt-2 mb-0">Guests are customers who checked out without an account.</p>
+  </div>
+{% else %}
+  <div class="db-card">
+    <div class="table-wrap">
+      <table class="db-table">
+        <thead><tr><th>Customer</th><th>Joined</th><th>Last login</th><th>Orders</th><th>Spent</th><th>Activity</th><th style="width:90px"></th></tr></thead>
+        <tbody>
+          {% for c in customers %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="db-avatar">{{ c.username|first }}</span>
+                  <div>
+                    <span class="fw-semibold d-block">{{ c.get_full_name|default:c.username }}</span>
+                    <span class="stat-note">{{ c.email|default:"no email" }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-db-muted">{{ c.date_joined|date:"M d, Y" }}</td>
+              <td class="text-db-muted">{{ c.last_login|date:"M d, Y" }}</td>
+              <td>{{ c.order_count }}</td>
+              <td class="fw-bold">{% if c.spent %}৳{{ c.spent|floatformat:0 }}{% else %}<span class="text-db-muted">—</span>{% endif %}</td>
+              <td>
+                <span class="stat-note d-block">{{ c.reviews }} reviews</span>
+                <span class="stat-note">{{ c.wish_count }} wishlist</span>
+              </td>
+              <td><a href="{% url 'dashboard:customer_detail' c.pk %}" class="db-btn db-btn-outline db-btn-sm">Details</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="db-empty">No registered customers yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "dashboard/_pagination.html" with page_obj=customers %}
+  </div>
+{% endif %}
 {% endblock %}
