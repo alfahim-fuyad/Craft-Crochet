@@ -84,6 +84,25 @@
 
 **ভেরিফিকেশন:** ২৫টা ড্যাশবোর্ড পেজ 200 · gallery-তে ভ্যালিড ছবি সেভ, html/fake রিজেক্ট ✔ · mark-all-read ✔ · এনকোডেড CSV export ✔ · referer redirect ✔ · numbered pagination ✔ · review approve-এ rating আপডেট ✔ · agent-browser দিয়ে overview/products/edit/banner/messages স্ক্রিনশট যাচাই + 375px মোবাইল ভিউ ✔
 
+## ৯. স্টোরফ্রন্ট মোবাইল + স্মুথনেস + রিভিউ + টোস্ট (৪র্থ ধাপ)
+
+**স্মুথ AJAX ফ্লো (পেজ রিলোড নেই):** Add to Cart আর Wishlist এখন fetch দিয়ে POST → নেভবারের cart badge/total আর wishlist badge লাইভ আপডেট হয়, স্ক্রিন ঝিলিক করে রিলোড হয় না। JS না চললে আগের মতো classic POST কাজ করে (fallback), স্টক ছাড়িয়ে গেলে JSON error।
+
+**৩-সেকেন্ড টোস্ট:** নতুন `CC.toast()` — dark pill, টাইপ অনুযায়ী আইকন (cart/heart/success/error), bottom-center, ঠিক ৩ সেকেন্ডে fade-out। Django flash messages-ও এখন এই টোস্টেই আসে (আগের ৬-সেকেন্ড Bootstrap toast বদলে)। "X added to wishlist" / "Added to cart" — সব এভাবে দেখায়।
+
+**Wishlist হার্ট:** প্রোডাক্ট কার্ডে AJAX টগল + wishlisted হলে লাল filled heart (context processor থেকে `wishlist_ids` — ১টা কোয়েরি)। প্রোডাক্ট পেজের বাটনেও একই অবস্থা + "In Your Wishlist" লেবেল। Wishlist পেজে remove → আইটেম fade-out।
+
+**মোবাইল ফিক্স (মূল টার্গেট):**
+- প্রোডাক্ট কার্ডের heart/quick-view বাটন আগে `:hover`-only ছিল — টাচ ডিভাইসে অদৃশ্য! এখন `@media (hover: none)`-এ সবসময় দৃশ্যমান।
+- Product detail-এ nested `<form>` বৈধ HTML নয় — wishlist ফর্ম আলাদা করা হয়েছে (বাটন `form="id"` দিয়ে যুক্ত)।
+- main.js-এ `?v=` ক্যাশ-বাস্টার (deploy-পরবর্তী পুরনো JS সমস্যা এড়াতে)।
+
+**প্রফেশনাল রিভিউ সিস্টেম:** সামারি কার্ড (বড় গড় + স্টার + ৫→১ distribution bars — live aggregate থেকে, denormalized ফিল্ডের সাথে অসামঞ্জস্য নেই) · রিভিউ তালিকায় **Verified Buyer** ব্যাজ (রিভিউয়ারের এই প্রোডাক্টের delivered অর্ডার আছে কিনা — ১টা কোয়েরি) · ইন্টারঅ্যাকটিভ star picker (pure CSS, ডিফল্ট ৫★, hover effect) · টাইটল/বডি/অপশনাল ছবি · "already reviewed" অবস্থা · গেস্টের জন্য sign-in প্রম্পট (`?next=` সহ)। রিভিউয়ের ছবি এখন আপলোডের সময় resize হয় (আগে ৫MB ফোন-ফটো full-size সার্ভ হতো)।
+
+**পারফ:** প্রোডাক্ট ডিটেইল মেইন ইমেজে `fetchpriority="high"`, wishlist পেজে `smart_img` resize + lazy load, related ছবিতে lazy।
+
+**ভেরিফিকেশন:** ৯-পয়েন্ট UX স্মোক টেস্ট (AJAX JSON, fallback redirect, verified badge, ছবি resize <400KB, rating recompute 4.5, ডুপ্লিকেট ব্লক, filled heart) + আগের ৩টা সুইট সব পাস · ব্রাউজারে মোবাইল (375px) চালিয়ে toast/cart/wishlist/review স্ক্রিনশট যাচাই · toast ঠিক ৩ সেকেন্ডে removed · cart badge+total লাইভ আপডেট ✔
+
 ## ডিপ্লয়
 
 আগের মতোই: জিপ আপলোড → `bash build.sh` / Render deploy. `.env`/Render-এ এই দুটো ভেরিয়েবল রাখুন —

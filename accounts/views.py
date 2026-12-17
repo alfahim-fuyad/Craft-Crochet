@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, authenticate, update_session_auth_hash, get_user_model
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -186,10 +187,18 @@ def wishlist(request):
 def add_to_wishlist(request, product_id):
     product = get_object_or_404(Product, pk=product_id, is_active=True)
     _, created = Wishlist.objects.get_or_create(user=request.user, product=product)
+    message = f"{product.name} added to wishlist." if created else "Already in your wishlist."
     if created:
-        messages.success(request, f"{product.name} added to wishlist.")
+        messages.success(request, message)
     else:
-        messages.info(request, "Already in your wishlist.")
+        messages.info(request, message)
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({
+            "ok": True,
+            "added": True,
+            "count": request.user.wishlist.count(),
+            "message": message,
+        })
     return redirect(request.META.get("HTTP_REFERER", "store:product_list"))
 
 
@@ -198,6 +207,13 @@ def remove_from_wishlist(request, product_id):
     item = get_object_or_404(Wishlist, user=request.user, product_id=product_id)
     item.delete()
     messages.success(request, "Removed from wishlist.")
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({
+            "ok": True,
+            "added": False,
+            "count": request.user.wishlist.count(),
+            "message": "Removed from wishlist.",
+        })
     return redirect("accounts:wishlist")
 
 

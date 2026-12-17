@@ -34,4 +34,17 @@ def cart_context(request):
             cart = Cart(id=cart_id)
             cart_count = cart.item_count
             cart_total = float(cart.subtotal)
-    return {"cart_count": cart_count, "cart_total": cart_total}
+
+    # Product ids in the wishlist — lets every product card render a filled
+    # heart without extra per-card queries (ONE indexed query, authed only).
+    wishlist_ids = []
+    if request.user.is_authenticated:
+        try:
+            wishlist_ids = list(request.user.wishlist.values_list("product_id", flat=True))
+        except Exception:
+            wishlist_ids = []
+    return {
+        "cart_count": cart_count,
+        "cart_total": cart_total,
+        "wishlist_ids": wishlist_ids,
+    }

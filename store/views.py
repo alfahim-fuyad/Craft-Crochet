@@ -141,6 +141,29 @@ def product_detail(request, slug):
     )
     reviews = product.reviews.filter(is_approved=True).select_related("user")
 
+    # Live summary numbers — the bars are computed from the same queryset,
+    # so average/count must come from it too (the denormalized fields update
+    # on submit; direct ORM/db edits would otherwise contradict the bars).
+    summary_agg = reviews.aggregate(avg=Avg("rating"), count=Count("pk"))
+    summary_avg = summary_agg["avg"] or 0
+    summary_count = summary_agg["count"] or 0
+
+    # Rating distribution for the summary bars — one grouped query, rows
+    # pre-built (5→1) because templates can't look dict keys up dynamically.
+    rating_dist = dict(
+        reviews.values_list("rating").annotate(n=Count("pk")).values_list("rating", "n")
+    )
+    dist_rows = [(star, rating_dist.get(star, 0)) for star in (5, 4, 3, 2, 1)]
+
+    # "Verified buyer" = reviewer has a delivered order containing this product.
+    verified_ids = set(
+        OrderItem.objects.filter(
+            product=product,
+            order__status="delivered",
+            order__user__isnull=False,
+        ).values_list("order__user_id", flat=True)
+    )
+
     # Review form (for authed users)
     review_form = None
     user_reviewed = False
@@ -157,6 +180,11 @@ def product_detail(request, slug):
         "reviews": reviews,
         "review_form": review_form,
         "user_reviewed": user_reviewed,
+        "summary_avg": summary_avg,
+        "summary_count": summary_count,
+        "rating_dist": rating_dist,
+        "dist_rows": dist_rows,
+        "verified_ids": verified_ids,
     }
     return render(request, "store/product_detail.html", context)
 
@@ -241,7 +269,10 @@ def add_to_cart(request, product_id):
     if quantity < 1:
         quantity = 1
     if quantity > product.stock:
-        messages.error(request, f"Only {product.stock} in stock.")
+        note = f"Only {product.stock} in stock."
+        messages.error(request, note)
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse({"ok": False, "message": note, "count": None})
         return redirect("store:product_detail", slug=product.slug)
 
     variation = None
@@ -261,7 +292,12 @@ def add_to_cart(request, product_id):
 
     messages.success(request, f"{product.name} added to cart.")
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
-        return JsonResponse({"ok": True, "count": cart.item_count})
+        return JsonResponse({
+            "ok": True,
+            "count": cart.item_count,
+            "total": float(cart.subtotal),
+            "message": f"{product.name} added to cart.",
+        })
     return redirect("store:cart_detail")
 
 
@@ -521,6 +557,12 @@ def add_review(request, product_id):
         review.product = product
         review.user = request.user
         review.save()
+        # Resize the uploaded photo — a 5 MB phone camera shot would otherwise
+        # be served full-size on the (mobile-heavy) product page.
+        if review.image:
+            from store.image_utils import resize_upload
+
+            resize_upload(review.image)
         # Recompute rating avg/count — single aggregate query (the old code
         # loaded every review row into memory to average ratings in Python).
         stats = product.reviews.filter(is_approved=True).aggregate(

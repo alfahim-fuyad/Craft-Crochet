@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static store_extras %}
 {% block title %}My Wishlist — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
@@ -9,22 +9,22 @@
       <div class="row g-3">
         {% for w in items %}
           <div class="col-md-6 col-lg-4">
-            <div class="wishlist-item">
+            <div class="wishlist-item" data-wishlist-item="{{ w.product.id }}">
               <a href="{% url 'store:product_detail' w.product.slug %}">
-                {% if w.product.main_image %}<img src="{{ w.product.main_image.url }}" class="product-thumb-sm" alt="">{% endif %}
+                {% if w.product.main_image %}<img src="{{ w.product.main_image.url|smart_img:200 }}" class="product-thumb-sm" alt="{{ w.product.name }}" loading="lazy" decoding="async">{% endif %}
               </a>
               <div>
                 <div class="cart-item-name"><a href="{% url 'store:product_detail' w.product.slug %}">{{ w.product.name }}</a></div>
                 <div class="cart-item-price">৳{{ w.product.effective_price|floatformat:0 }}</div>
-                <form method="post" action="{% url 'store:add_to_cart' w.product.id %}" class="mt-1">
+                <form method="post" action="{% url 'store:add_to_cart' w.product.id %}" class="mt-1" data-cart-form>
                   {% csrf_token %}
                   <input type="hidden" name="quantity" value="1">
                   <button type="submit" class="btn btn-sm btn-outline-primary"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> Add to Cart</button>
                 </form>
               </div>
-              <form method="post" action="{% url 'accounts:remove_from_wishlist' w.product.id %}">
+              <form method="post" action="{% url 'accounts:remove_from_wishlist' w.product.id %}" data-wishlist-remove>
                 {% csrf_token %}
-                <button type="submit" class="btn btn-sm text-danger"><i data-lucide="x"></i></button>
+                <button type="submit" class="btn btn-sm text-danger" aria-label="Remove from wishlist"><i data-lucide="x"></i></button>
               </form>
             </div>
           </div>

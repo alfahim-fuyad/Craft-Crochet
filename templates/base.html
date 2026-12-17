@@ -51,7 +51,7 @@
   {% include "includes/chat_widget.html" %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-  <script src="{% static 'js/main.js' %}" defer></script>
+  <script src="{% static 'js/main.js' %}?v=3" defer></script>
   <script>
     window.CC = {
       csrf: "{{ csrf_token }}",
@@ -62,19 +62,12 @@
   {% block extra_scripts %}{% endblock %}
 
   {% if messages %}
-    <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 1090;">
-      {% for m in messages %}
-        <div class="toast align-items-center text-bg-{{ m.tags|default:'secondary' }} border-0" role="alert" data-bs-delay="6000">
-          <div class="d-flex">
-            <div class="toast-body">{{ m }}</div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
     <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.toast').forEach(t => bootstrap.Toast.getOrCreateInstance(t).show());
+      /* Django flash messages → smooth 3s toast (icons + auto-dismiss) */
+      document.addEventListener("DOMContentLoaded", function () {
+        {% for m in messages %}
+          CC.toast({ message: "{{ m|escapejs }}", type: "{{ m.tags|default:'info'|escapejs }}" });
+        {% endfor %}
       });
     </script>
   {% endif %}

@@ -6,14 +6,16 @@
     {% endif %}
     <div class="product-actions">
       {% if request.user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:add_to_wishlist' product.id %}" style="display:inline">
+        <form method="post" action="{% url 'accounts:add_to_wishlist' product.id %}" data-wishlist-form style="display:inline">
           {% csrf_token %}
-          <button type="submit" class="action-btn" aria-label="Add to wishlist" title="Add to wishlist">
+          <button type="submit" class="action-btn {% if product.id in wishlist_ids %}is-active{% endif %}"
+                  data-wishlist-toggle="{{ product.id }}"
+                  aria-label="Add to wishlist" title="Add to wishlist">
             <i data-lucide="heart"></i>
           </button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}" class="action-btn" aria-label="Add to wishlist" title="Add to wishlist">
+        <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="action-btn" aria-label="Add to wishlist" title="Sign in to add to wishlist">
           <i data-lucide="heart"></i>
         </a>
       {% endif %}
@@ -52,7 +54,7 @@
         <span class="product-old-price">৳{{ product.price|floatformat:0 }}</span>
       {% endif %}
     </div>
-    <form method="post" action="{% url 'store:add_to_cart' product.id %}" class="mt-auto">
+    <form method="post" action="{% url 'store:add_to_cart' product.id %}" class="mt-auto" data-cart-form>
       {% csrf_token %}
       <input type="hidden" name="quantity" value="1">
       <button type="submit" class="add-cart-btn" {% if not product.in_stock %}disabled{% endif %}>

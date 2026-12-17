@@ -466,6 +466,162 @@
     });
   }
 
+  // ===== Toast notifications — smooth, icon-labeled, auto-dismiss (3s) =====
+  // Used by Django flash messages (base.html) AND the AJAX cart/wishlist flows.
+  var TOAST_ICONS = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v4"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35C6.5 17.36 3 14.1 3 10.6 3 8 5.2 6 7.7 6c1.7 0 3.3.9 4.3 2.4C13 6.9 14.6 6 16.3 6 18.8 6 21 8 21 10.6c0 3.5-3.5 6.76-9 10.75z"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2 3h3l2.6 12.6A2 2 0 0 0 9.6 17h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg>'
+  };
+  var toastWrap = null;
+  function getToastWrap() {
+    if (!toastWrap) {
+      toastWrap = document.createElement("div");
+      toastWrap.className = "cc-toast-wrap";
+      document.body.appendChild(toastWrap);
+    }
+    return toastWrap;
+  }
+
+  window.CC = window.CC || {};
+  /**
+   * CC.toast({ message, type, duration }) — type: success|error|info|warning|heart|cart
+   * duration defaults to 3000ms to match the flash-message UX.
+   */
+  window.CC.toast = function (opts) {
+    var o = typeof opts === "string" ? { message: opts } : (opts || {});
+    var type = TOAST_ICONS[o.type] ? o.type : "info";
+    var el = document.createElement("div");
+    el.className = "cc-toast cc-toast-" + type;
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.innerHTML = '<span class="cc-toast-icon">' + (TOAST_ICONS[type] || TOAST_ICONS.info) + "</span>"
+      + "<span>" + escapeHtml(o.message || "") + "</span>";
+    getToastWrap().appendChild(el);
+    var ttl = o.duration || 3000;
+    setTimeout(function () { el.classList.add("is-out"); }, ttl);
+    el.addEventListener("transitionend", function (e) {
+      if (el.classList.contains("is-out") && e.propertyName === "opacity") el.remove();
+    });
+    setTimeout(function () { if (el.isConnected) el.remove(); }, ttl + 800); // safety net
+  };
+
+  // ===== AJAX cart / wishlist — no page reloads, live badges, 3s toasts =====
+  function updateCartHud(count, total) {
+    if (count !== null && count !== undefined) {
+      document.querySelectorAll("[data-cart-count]").forEach(function (b) {
+        b.textContent = count;
+        b.hidden = !count;
+      });
+    }
+    if (total !== null && total !== undefined) {
+      document.querySelectorAll("[data-cart-total]").forEach(function (t) {
+        t.textContent = "৳" + Number(total).toFixed(2);
+      });
+    }
+  }
+  function updateWishlistHud(count) {
+    document.querySelectorAll("[data-wishlist-count]").forEach(function (b) {
+      b.textContent = count;
+      b.hidden = !count;
+    });
+  }
+  function setHeartState(productId, active) {
+    document.querySelectorAll('[data-wishlist-toggle="' + productId + '"]').forEach(function (btn) {
+      btn.classList.toggle("is-active", active);
+      var label = btn.querySelector("[data-wishlist-label]");
+      if (label) label.textContent = active ? "In Your Wishlist" : "Add to Wishlist";
+    });
+  }
+  function postAjax(form) {
+    return fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+      credentials: "same-origin"
+    }).then(function (r) { return r.json(); });
+  }
+
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!(form instanceof HTMLFormElement)) return;
+
+    // --- Add to cart ---
+    if (form.hasAttribute("data-cart-form")) {
+      e.preventDefault();
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      postAjax(form).then(function (data) {
+        if (data && data.ok) {
+          updateCartHud(data.count, data.total);
+          CC.toast({ message: data.message || "Added to cart.", type: "cart" });
+        } else {
+          CC.toast({ message: (data && data.message) || "Could not add to cart.", type: "error" });
+        }
+      }).catch(function () {
+        form.submit(); // network hiccup → classic POST still works
+      }).finally(function () { if (btn) btn.disabled = false; });
+      return;
+    }
+
+    // --- Wishlist toggle (add) ---
+    if (form.hasAttribute("data-wishlist-form")) {
+      e.preventDefault();
+      var productId = (form.querySelector("[data-wishlist-toggle]") || {}).value || null;
+      postAjax(form).then(function (data) {
+        if (data && data.ok) {
+          updateWishlistHud(data.count);
+          if (productId) setHeartState(productId, data.added);
+          CC.toast({ message: data.message || "Added to wishlist.", type: "heart" });
+        }
+      }).catch(function () {
+        form.submit();
+      });
+      return;
+    }
+
+    // --- Wishlist remove (wishlist page) ---
+    if (form.hasAttribute("data-wishlist-remove")) {
+      e.preventDefault();
+      var box = form.closest("[data-wishlist-item]");
+      postAjax(form).then(function (data) {
+        if (data && data.ok) {
+          updateWishlistHud(data.count);
+          if (box) {
+            box.style.transition = "opacity .3s ease, transform .3s ease";
+            box.style.opacity = "0";
+            box.style.transform = "scale(.96)";
+            setTimeout(function () {
+              box.remove();
+              if (!document.querySelector("[data-wishlist-item]")) window.location.reload();
+            }, 320);
+          }
+          CC.toast({ message: data.message || "Removed from wishlist.", type: "success" });
+        }
+      }).catch(function () {
+        form.submit();
+      });
+    }
+  });
+
+  // ===== Review form: live star value =====
+  function initStarPicker() {
+    document.querySelectorAll(".star-picker").forEach(function (picker) {
+      var out = picker.querySelector("[data-star-value]");
+      if (!out) return;
+      function sync() {
+        var checked = picker.querySelector("input:checked");
+        out.textContent = checked ? checked.value + "/5" : "";
+      }
+      picker.addEventListener("change", sync);
+      sync();
+    });
+  }
+  document.addEventListener("DOMContentLoaded", initStarPicker);
+
   document.addEventListener("DOMContentLoaded", function () {
     initTheme();
     initAnnouncement();

@@ -149,9 +149,7 @@
         </a>
         <a class="nav-round-btn" href="{% url 'accounts:wishlist' %}" aria-label="Wishlist">
           <i data-lucide="heart"></i>
-          {% if request.user.wishlist.count %}
-            <span class="nav-round-badge">{{ request.user.wishlist.count }}</span>
-          {% endif %}
+          <span class="nav-round-badge" data-wishlist-count {% if not request.user.wishlist.count %}hidden{% endif %}>{{ request.user.wishlist.count }}</span>
         </a>
       {% else %}
         <a class="nav-round-btn" href="{% url 'accounts:login' %}" aria-label="Sign In">
@@ -164,11 +162,9 @@
       <a class="nav-cart-group" href="{% url 'store:cart_detail' %}" aria-label="Cart">
         <span class="nav-round-btn nav-cart-btn">
           <i data-lucide="shopping-cart"></i>
-          {% if cart_count %}
-            <span class="nav-round-badge">{{ cart_count }}</span>
-          {% endif %}
+          <span class="nav-round-badge" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
         </span>
-        <span class="nav-cart-total">৳{{ cart_total|floatformat:2 }}</span>
+        <span class="nav-cart-total" data-cart-total>৳{{ cart_total|floatformat:2 }}</span>
       </a>
     </div>
   </div>
