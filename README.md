@@ -1,11 +1,11 @@
-# Craft and Crochet — Handmade E-commerce Website
+# Crafts with Emma — Handmade E-commerce Website
 
 A complete Django e-commerce platform for handmade crochet goods, following a clean,
-modular, low-RAM, storage-efficient architecture. Built for **Craft and Crochet** in Bangladesh.
+modular, low-RAM, storage-efficient architecture. Built for **Crafts with Emma** in Bangladesh.
 
 ## Store Info
 
-- **Name:** Craft and Crochet
+- **Name:** Crafts with Emma
 - **Tagline:** Handmade Goods, Made with Love
 - **Phone:** +880 1338136424
 - **Email:** md.alfahim.fuyad@gmail.com
@@ -45,7 +45,7 @@ Visit `http://localhost:8000/`.
 ## Project Structure
 
 ```
-craft_and_crochet/
+crafts_with_emma/
 ├── manage.py
 ├── requirements.txt
 ├── Procfile / runtime.txt / .env.example
@@ -213,4 +213,4 @@ Run `python scripts/seed_data.py` (after migrations) to create:
 
 ## License
 
-Built for Craft and Crochet. All rights reserved.
+Built for Crafts with Emma. All rights reserved.

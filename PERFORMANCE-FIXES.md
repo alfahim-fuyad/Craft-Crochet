@@ -1,4 +1,4 @@
-# Craft & Crochet — Performance Optimization (স্লো সাইট ফিক্স)
+# Crafts with Emma — Performance Optimization (স্লো সাইট ফিক্স)
 
 **তারিখ:** ২০২৬-১২-১৭ · **স্কোপ:** সাইট স্লো হওয়া + RAM ব্যবহার কমানো
 
@@ -126,3 +126,19 @@
 **My Wishlist redesign:** uniform প্রোডাক্ট কার্ড — 185px fixed-height image (cover), category label, ২-লাইন name, price (+ strike old price), নিচে Add to Cart + remove বাটন সমান লাইনে। AJAX হার্ট/remove/cart সব আগের মতো কাজ করে।
 
 **ভেরিফিকেশন:** ৪টা স্মোক সুইট পাস · ব্রাউজারে যাচাই: KPI click → `orders?status=pending` ✓, toolbar সব 38px ✓, wishlist/my-orders কার্ড সমান সাইজ (স্ক্রিনশট) ✓, announcement "৳500" ✓।
+
+## ১১. ব্র্যান্ড রিনেম + প্রোডাক্ট ডিটেইলস মোবাইল ফিক্স (৬ষ্ঠ ধাপ)
+
+**সাইটের নাম "Crafts with Emma":** settings (SITE_NAME), SiteSettings model default + migration, সব টেমপ্লেট (navbar/footer/hero/meta description), seed স্ক্রিপ্ট, README/ডকুমেন্টেশন, CSS/JS হেডার কমেন্ট — মোট ২২+ স্পট বদলানো হয়েছে। ড্যাশবোর্ড sidebar ব্র্যান্ডও স্বয়ংক্রিয়ভাবে নতুন নাম দেখায় (store_name এক সেটিং থেকে আসে)। পুরনো নাম কোথাও নেই (grep ভেরিফাইড)।
+
+**Product details মোবাইল ফিক্স (375px):**
+- **Gallery**: এখন মেইন ইমেজ উপরে full-width, নিচে হরাইজন্টাল স্ক্রলিং থাম্বনেইল স্ট্রিপ (৫৪px) — আগে ৮০px সাইড কলাম মোবাইলে জায়গা নষ্ট করত
+- **Horizontal overflow ফিক্স**: `g-5` gutter container padding ছাড়িয়ে ১২px পেজ-স্ক্রল তৈরি করছিল → `g-4` (যাচাই: docW 375 = winW 375)
+- **Trust badges**: inline style-এর বদলে `.trust-card` ক্লাস — ৩টা কার্ড সমান উচ্চতা, compact padding, ছোট icon/text; মোবাইলে আরও টাইট
+- **Type scale**: title 1.32rem, price 1.6rem — ৩৭৫px-এ ফিট
+- **Qty stepper**: compact 38px — Add to Cart বাটনের জায়গা বাড়ল
+- মোবাইলে গ্যালারি-ডিটেইলস ফাঁক কমানো (--bs-gutter-y), ট্যাব padding ছোট
+
+**Free Shipping ৳500 সম্পূর্ণ:** SiteSettings model default (500) + migration (core.0002), seed_data announcement — DB-configured সাইটেও এখন ৳500 দেখায় (আগে শুধু settings.py বদলেছিল; DB ফিল্ড 1000 থাকায় badge-এ পুরনো মান দেখাচ্ছিল — ধরা পড়েছে ভিজুয়াল চেকে)।
+
+**ভেরিফিকেশন:** ৪টা স্মোক সুইট পাস · 375px স্ক্রিনশটে গ্যালারি/ব্যাজ/টাইটেল সব ফিট, overflow শূন্য · dashboard + home-এ "Crafts with Emma" · badge "Over ৳500"।

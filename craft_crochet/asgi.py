@@ -1,4 +1,4 @@
-"""ASGI config for Craft and Crochet."""
+"""ASGI config for Crafts with Emma."""
 import os
 from django.core.asgi import get_asgi_application
 

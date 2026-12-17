@@ -1,9 +1,9 @@
-/* Craft and Crochet — main CSS (single flattened file for speed).
+/* Crafts with Emma — main CSS (single flattened file for speed).
    Generated from base/variables, base/reset, base/typography, base/global,
    core, store and extras by scripts/flatten_css.py — do not add @import here. */
 
 /* ===== base/variables.css ===== */
-/* Craft and Crochet — design tokens.
+/* Crafts with Emma — design tokens.
    Green & white palette inspired by fresh handmade crochet aesthetics:
    deep forest green primary, mint-green soft surfaces, bright leaf-green accents. */
 :root {
@@ -3046,3 +3046,60 @@ small { font-size: var(--text-sm); }
 }
 .wishlist-remove-btn:hover { background: #fdecec; border-color: var(--danger, #dc2626); }
 .wishlist-remove-btn svg, .wishlist-remove-btn i { width: 16px; height: 16px; }
+
+/* ==========================================================================
+   Product detail page — trust badges + mobile-friendly layout
+   ========================================================================== */
+
+/* ---- Trust badge cards (uniform height, compact) ---- */
+.product-trust-row .trust-card {
+  height: 100%;
+  padding: 0.9rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-bottom: 0;
+}
+.trust-icon { width: 22px; height: 22px; }
+.trust-icon-primary { color: var(--primary); }
+.trust-icon-accent { color: var(--accent); }
+.trust-icon-success { color: var(--success); }
+.trust-title { font-size: 0.82rem; font-weight: 700; line-height: 1.2; }
+.trust-sub { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; }
+
+/* ---- Mobile (≤575px): gallery, type scale, controls ---- */
+@media (max-width: 575.98px) {
+  /* Tighter gap between gallery and details when stacked */
+  .pd-hero-row { --bs-gutter-y: 1.1rem; }
+
+  /* Main image on top, thumbnails as a horizontal scroll strip below */
+  .product-gallery { display: flex; flex-direction: column; gap: 0.6rem; }
+  .product-main-image { order: -1; }
+  .product-thumbnails {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+    scrollbar-width: thin;
+  }
+  .product-thumbnail { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 8px; }
+
+  /* Type scale that fits a 375px viewport */
+  .product-meta .product-title { font-size: 1.32rem; line-height: 1.3; }
+  .product-meta .price { font-size: 1.6rem; }
+  .product-meta .product-sku { line-height: 1.5; word-break: break-word; }
+
+  /* Compact qty stepper so the Add to Cart button keeps breathing room */
+  .qty-selector button { width: 38px; height: 38px; }
+  .qty-selector input { width: 44px; height: 38px; }
+
+  /* Trust badges: compact 3-up row */
+  .product-trust-row .trust-card { padding: 0.7rem 0.3rem; }
+  .product-trust-row .trust-card .trust-icon { width: 20px; height: 20px; }
+  .product-trust-row .trust-card .trust-title { font-size: 0.74rem; }
+  .product-trust-row .trust-card .trust-sub { font-size: 0.66rem; }
+
+  /* Tabs stay comfortable on narrow screens */
+  .nav-tabs .nav-link { padding: 0.45rem 0.7rem; font-size: 0.85rem; }
+}

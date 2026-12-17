@@ -1,4 +1,4 @@
-# Craft and Crochet — production dependencies
+# Crafts with Emma — production dependencies
 # Optimized for low RAM and fast performance.
 Django>=5.2.8,<5.3
 Pillow>=10.0

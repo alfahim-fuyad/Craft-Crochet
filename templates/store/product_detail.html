@@ -15,7 +15,7 @@
       </ol>
     </nav>
 
-    <div class="row g-5">
+    <div class="row g-4 pd-hero-row">
       <!-- Gallery -->
       <div class="col-lg-6">
         <div class="product-gallery">
@@ -113,26 +113,26 @@
           {% endif %}
 
           <!-- Trust badges -->
-          <div class="row g-2 mt-4 text-center">
+          <div class="row g-2 mt-4 product-trust-row text-center">
             <div class="col-4">
-              <div class="app-card" style="padding:1rem">
-                <i data-lucide="truck" style="width:24px;height:24px;color:var(--primary)"></i>
-                <div class="small fw-semibold mt-1">Free Shipping</div>
-                <div class="small text-muted">Over ৳{{ free_shipping_threshold }}</div>
+              <div class="app-card trust-card">
+                <i data-lucide="truck" class="trust-icon trust-icon-primary"></i>
+                <div class="trust-title">Free Shipping</div>
+                <div class="trust-sub">Over ৳{{ free_shipping_threshold }}</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="app-card" style="padding:1rem">
-                <i data-lucide="rotate-ccw" style="width:24px;height:24px;color:var(--accent)"></i>
-                <div class="small fw-semibold mt-1">7-Day Returns</div>
-                <div class="small text-muted">On damaged items</div>
+              <div class="app-card trust-card">
+                <i data-lucide="rotate-ccw" class="trust-icon trust-icon-accent"></i>
+                <div class="trust-title">7-Day Returns</div>
+                <div class="trust-sub">On damaged items</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="app-card" style="padding:1rem">
-                <i data-lucide="shield-check" style="width:24px;height:24px;color:var(--success)"></i>
-                <div class="small fw-semibold mt-1">Secure Pay</div>
-                <div class="small text-muted">COD · bKash · Nagad</div>
+              <div class="app-card trust-card">
+                <i data-lucide="shield-check" class="trust-icon trust-icon-success"></i>
+                <div class="trust-title">Secure Pay</div>
+                <div class="trust-sub">COD · bKash · Nagad</div>
               </div>
             </div>
           </div>

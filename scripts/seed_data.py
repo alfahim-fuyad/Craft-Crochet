@@ -1,4 +1,4 @@
-"""Seed demo data for Craft and Crochet — categories, products, blog posts, etc."""
+"""Seed demo data for Crafts with Emma — categories, products, blog posts, etc."""
 import os
 import django
 
@@ -35,7 +35,7 @@ def create_superuser():
 
 def create_settings():
     SiteSettings.objects.update_or_create(pk=1, defaults={
-        "store_name": "Craft and Crochet",
+        "store_name": "Crafts with Emma",
         "tagline": "Handmade Goods, Made with Love",
         "phone": "+880 1338136424",
         "email": "md.alfahim.fuyad@gmail.com",
@@ -43,7 +43,7 @@ def create_settings():
         "facebook_url": "https://www.facebook.com/profile.php?id=61586488530262",
         # Pipe-separated messages rotate in the announcement bar
         "announcement_text": " | ".join([
-            "Free Shipping on Orders Over ৳1000!",
+            "Free Shipping on Orders Over ৳500!",
             "Handmade Goods, Made with Love",
             "Cash on Delivery Available All Over Bangladesh",
             "New Handmade Arrivals Every Week",

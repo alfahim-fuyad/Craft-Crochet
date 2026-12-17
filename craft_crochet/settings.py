@@ -1,5 +1,5 @@
 """
-Django settings for Craft and Crochet — Handmade E-commerce.
+Django settings for Crafts with Emma — Handmade E-commerce.
 
 Optimized for low RAM, minimum storage and fast performance.
 Environment-driven: SQLite + local media in dev; Neon PostgreSQL +
@@ -170,7 +170,7 @@ LOGIN_REDIRECT_URL = "accounts:profile"
 LOGOUT_REDIRECT_URL = "core:home"
 
 # --- Site identity ---
-SITE_NAME = "Craft and Crochet"
+SITE_NAME = "Crafts with Emma"
 SITE_TAGLINE = "Handmade Goods, Made with Love"
 SITE_EMAIL = "md.alfahim.fuyad@gmail.com"
 SITE_PHONE = "+880 1338136424"

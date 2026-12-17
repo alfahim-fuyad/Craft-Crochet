@@ -89,16 +89,16 @@ class NewsletterSubscriber(Timestamped):
 
 class SiteSettings(models.Model):
     """Singleton site configuration."""
-    store_name = models.CharField(max_length=80, default="Craft and Crochet")
+    store_name = models.CharField(max_length=80, default="Crafts with Emma")
     tagline = models.CharField(max_length=120, default="Handmade Goods, Made with Love")
     phone = models.CharField(max_length=30, default="+880 1338136424")
     email = models.EmailField(default="md.alfahim.fuyad@gmail.com")
     address = models.CharField(max_length=200, blank=True, default="Dhaka, Bangladesh")
     facebook_url = models.URLField(blank=True, default="https://www.facebook.com/profile.php?id=61586488530262")
     instagram_url = models.URLField(blank=True)
-    free_shipping_threshold = models.PositiveIntegerField(default=1000)
+    free_shipping_threshold = models.PositiveIntegerField(default=500)
     default_shipping_charge = models.PositiveIntegerField(default=80)
-    announcement_text = models.CharField(max_length=200, blank=True, default="Free Shipping on Orders Over ৳1000!")
+    announcement_text = models.CharField(max_length=200, blank=True, default="Free Shipping on Orders Over ৳500!")
 
     def save(self, *args, **kwargs):
         self.pk = 1  # singleton
