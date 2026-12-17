@@ -8,6 +8,7 @@
     <div>
       <div class="k-value">৳{{ k.revenue|floatformat:0 }}</div>
       <div class="k-label">Total Revenue</div>
+      <div class="k-sub">৳{{ k.revenue_30|floatformat:0 }} in last 30d</div>
     </div>
   </div>
   <div class="db-kpi">
@@ -15,6 +16,7 @@
     <div>
       <div class="k-value">{{ k.orders }}</div>
       <div class="k-label">Total Orders</div>
+      <div class="k-sub">{{ k.orders_30 }} in last 30d</div>
     </div>
   </div>
   <div class="db-kpi">
@@ -22,6 +24,7 @@
     <div>
       <div class="k-value">{{ k.pending }}</div>
       <div class="k-label">Pending Orders</div>
+      <div class="k-sub">need action</div>
     </div>
   </div>
   <div class="db-kpi">
@@ -29,6 +32,7 @@
     <div>
       <div class="k-value">{{ k.customers }}</div>
       <div class="k-label">Customers</div>
+      <div class="k-sub">avg ৳{{ aov|floatformat:0 }}/order</div>
     </div>
   </div>
   <div class="db-kpi">
@@ -77,10 +81,18 @@
   <div class="col-lg-4">
     <div class="db-card">
       <div class="db-card-head"><h5>Orders by Status</h5></div>
-      <div class="chart-box-sm">
-        <canvas id="statusChart" aria-label="Order status chart"></canvas>
-      </div>
-      {{ status_split|json_script:"statusData" }}
+      {% if status_split %}
+        <div class="chart-box-sm">
+          <canvas id="statusChart" aria-label="Order status chart"></canvas>
+        </div>
+        {{ status_split|json_script:"statusData" }}
+      {% else %}
+        <div class="db-empty">
+          <i data-lucide="pie-chart" class="db-empty-icon"></i>
+          <span class="d-block">No orders yet.</span>
+          <span class="stat-note">The status breakdown appears with the first order.</span>
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>
@@ -98,13 +110,17 @@
           <span class="text-db-muted small">{{ p.sold_count }} sold · ৳{{ p.price|floatformat:0 }}</span>
         </div>
       {% empty %}
-        <div class="db-empty">No sales yet — revenue will appear after the first order.</div>
+        <div class="db-empty">
+          <i data-lucide="trending-up" class="db-empty-icon"></i>
+          <span class="d-block">No sales yet.</span>
+          <span class="stat-note">Revenue will appear after the first order.</span>
+        </div>
       {% endfor %}
     </div>
 
     <div class="db-card">
       <div class="db-card-head">
-        <h5>Low Stock Alerts</h5>
+        <h5>Low Stock Alerts <span class="db-count-chip">{{ low_stock_list|length }}</span></h5>
         <a href="{% url 'dashboard:inventory' %}?view=low" class="db-btn db-btn-outline db-btn-sm">Inventory</a>
       </div>
       {% for p in low_stock_list %}
@@ -113,7 +129,10 @@
           <span><span class="badge-soft {% if p.stock == 0 %}danger{% else %}warning{% endif %}">{{ p.stock }} left</span></span>
         </div>
       {% empty %}
-        <div class="db-empty">All products are well stocked. 🎉</div>
+        <div class="db-empty">
+          <i data-lucide="check-circle-2" class="db-empty-icon"></i>
+          <span class="d-block">All products are well stocked.</span>
+        </div>
       {% endfor %}
     </div>
   </div>

@@ -30,7 +30,7 @@ from core.models import (Banner, CategoryShowcase, ContactMessage,
                          NewsletterSubscriber, SiteSettings, Testimonial)
 from store.models import (Category, Coupon, Order, OrderItem, Product,
                           ProductImage, ProductVariation, Review)
-from store.image_utils import resize_upload
+from store.image_utils import resize_upload, validate_image_upload
 
 from .forms import (BannerForm, BlogCategoryForm, BlogPostForm, CategoryForm,
                     CouponForm, ProductForm, ProductVariationForm,
@@ -289,6 +289,9 @@ def orders(request):
         "orders": page,
         "status_filter": status,
         "q": request.GET.get("q", ""),
+        # URL-encoded for the CSV link — raw {{ q }} in an href breaks on
+        # spaces / Bangla characters.
+        "export_query": request.GET.urlencode(),
         "status_choices": Order.STATUS_CHOICES,
         "page_title": "Orders",
     })
@@ -302,6 +305,9 @@ def order_detail(request, order_number):
         new_status = request.POST.get("status")
         new_payment = request.POST.get("payment_status")
         changed = []
+        if new_status and new_status not in dict(Order.STATUS_CHOICES):
+            messages.error(request, "Unknown order status — nothing was changed.")
+            return redirect("dashboard:order_detail", order_number=order.order_number)
         if new_status in dict(Order.STATUS_CHOICES) and new_status != order.status:
             order.status = new_status
             changed.append(f"status → {new_status}")
@@ -400,6 +406,20 @@ def product_edit(request, pk):
     })
 
 
+def _back(request, fallback):
+    """Redirect to the page the user came from when it is a dashboard URL
+    (so toggling from the product edit page does NOT dump you on the list),
+    otherwise to the fallback route. Only the PATH of the referer is trusted —
+    the host is ignored, so this can never bounce off-site."""
+    referer = request.META.get("HTTP_REFERER", "")
+    if referer:
+        from urllib.parse import urlparse
+
+        if urlparse(referer).path.startswith("/dashboard"):
+            return redirect(referer)
+    return redirect(fallback)
+
+
 @staff_member_required
 @require_POST
 def product_delete(request, pk):
@@ -419,7 +439,7 @@ def product_delete(request, pk):
         product.main_image.delete(save=False)
     product.delete()
     messages.success(request, f'Product "{name}" deleted.')
-    return redirect("dashboard:products")
+    return _back(request, "dashboard:products")
 
 
 @staff_member_required
@@ -431,7 +451,7 @@ def product_toggle(request, pk):
     product.save(update_fields=["is_active", "updated_at"])
     state = "activated" if product.is_active else "deactivated"
     messages.success(request, f'"{product.name}" {state}.')
-    return redirect("dashboard:products")
+    return _back(request, "dashboard:products")
 
 
 @staff_member_required
@@ -450,17 +470,33 @@ def product_image_delete(request, pk):
 @staff_member_required
 @require_POST
 def product_gallery_add(request, pk):
-    """Upload one or more gallery images for a product."""
+    """Upload one or more gallery images for a product.
+
+    Every file is validated server-side (extension, content type, size and a
+    real Pillow decode) — `objects.create()` bypasses ImageField form checks,
+    so without this a renamed .html could be stored and served back.
+    """
     product = get_object_or_404(Product, pk=pk)
     files = request.FILES.getlist("images")
     if not files:
         messages.error(request, "Choose at least one image to upload.")
-    else:
-        start = product.images.count()
-        for i, f in enumerate(files):
-            img = ProductImage.objects.create(product=product, image=f, order=start + i)
-            resize_upload(img.image)
-        messages.success(request, f"{len(files)} gallery image(s) added.")
+        return redirect("dashboard:product_edit", pk=product.pk)
+
+    start = product.images.count()
+    added = rejected = 0
+    for i, f in enumerate(files):
+        ok, reason = validate_image_upload(f)
+        if not ok:
+            rejected += 1
+            messages.error(request, f"{f.name}: {reason}")
+            continue
+        img = ProductImage.objects.create(product=product, image=f, order=start + added)
+        resize_upload(img.image)
+        added += 1
+    if added:
+        messages.success(request, f"{added} gallery image(s) added.")
+    if rejected:
+        messages.warning(request, f"{rejected} file(s) were skipped as invalid.")
     return redirect("dashboard:product_edit", pk=product.pk)
 
 
@@ -941,24 +977,6 @@ def comment_delete(request, pk):
 # Home-page content: banners, showcases, testimonials
 # =====================================================================
 
-def _content_crud(request, model, form_class, list_tpl, form_tpl, url_name,
-                  item_name, page_title):
-    """Shared list/add/edit handlers for simple content models."""
-    if request.method == "POST" and not request.POST.get("pk"):
-        # add
-        form = form_class(request.POST, request.FILES)
-        if form.is_valid():
-            obj = form.save()
-            messages.success(request, f'{item_name} "{obj}" created.')
-            return redirect(f"dashboard:{url_name}")
-        return render(request, form_tpl, {"form": form, "object": None,
-                                          "page_title": f"Add {item_name}"})
-    # list
-    return render(request, list_tpl, {
-        "items": model.objects.all().order_by("order", "-created_at"),
-        "page_title": page_title,
-    })
-
 
 @staff_member_required
 def banners(request):
@@ -1112,11 +1130,31 @@ def testimonial_delete(request, pk):
 
 @staff_member_required
 def messages_view(request):
-    """Contact form inbox: mark read/unread, delete."""
+    """Contact form inbox: filter by read/unread, mark read/unread, delete."""
+    state = request.GET.get("state", "all")
     msgs = ContactMessage.objects.all().order_by("-created_at")
+    if state == "unread":
+        msgs = msgs.filter(is_read=False)
+    elif state == "read":
+        msgs = msgs.filter(is_read=True)
+    counts = {
+        "all": ContactMessage.objects.count(),
+        "unread": ContactMessage.objects.filter(is_read=False).count(),
+        "read": ContactMessage.objects.filter(is_read=True).count(),
+    }
     return render(request, "dashboard/messages.html", {
-        "msgs": msgs, "page_title": "Messages",
+        "msgs": msgs, "state": state, "counts": counts,
+        "page_title": "Messages",
     })
+
+
+@staff_member_required
+@require_POST
+def messages_read_all(request):
+    """Mark every contact message as read (inbox toolbar action)."""
+    n = ContactMessage.objects.filter(is_read=False).update(is_read=True)
+    messages.success(request, f"{n} message(s) marked as read.")
+    return redirect("dashboard:messages")
 
 
 @staff_member_required

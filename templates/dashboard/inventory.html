@@ -35,6 +35,10 @@
 </div>
 
 <div class="db-card">
+  <div class="db-card-head">
+    <h5>Stock Levels <span class="db-count-chip">{{ products.paginator.count }}</span></h5>
+    <span class="stat-note">Set stock inline — changes save instantly</span>
+  </div>
   <div class="table-wrap">
     <table class="db-table">
       <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Stock</th><th>Sold</th><th style="width:210px">Set stock</th></tr></thead>
@@ -60,7 +64,10 @@
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="6" class="db-empty">Nothing here — inventory is healthy. 🎉</td></tr>
+          <tr><td colspan="6" class="db-empty">
+            <i data-lucide="package-check" class="db-empty-icon"></i>
+            <span class="d-block">Nothing here — inventory is healthy.</span>
+          </td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -7,6 +7,16 @@ from core.models import Banner, CategoryShowcase, SiteSettings, Testimonial
 from store.models import Category, Coupon, Product, ProductVariation
 
 
+class CleanImageInput(forms.ClearableFileInput):
+    """Compact, professional rendering of Django's ClearableFileInput.
+
+    Default markup shows a long "Currently: products/xyz.jpg" blob; this
+    template renders a tidy one-line preview + Clear checkbox + file picker.
+    """
+
+    template_name = "dashboard/widgets/clean_image_input.html"
+
+
 # ---------- Catalog ----------
 
 class ProductForm(forms.ModelForm):
@@ -38,7 +48,11 @@ class ProductForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].widget.attrs.update({"class": "form-select"})
-        self.fields["main_image"].widget.attrs.update({"class": "form-control", "accept": "image/*"})
+        # Plain picker — the edit page shows the current image preview and a
+        # separate "Remove image" action, so the Clearable variant is noise.
+        self.fields["main_image"].widget = forms.FileInput(
+            attrs={"class": "form-control", "accept": "image/jpeg,image/png,image/webp"}
+        )
         self.fields["discount_price"].required = False
         self.fields["short_description"].required = False
         self.fields["tags"].required = False
@@ -69,7 +83,7 @@ class CategoryForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["parent"].widget.attrs.update({"class": "form-select"})
-        self.fields["image"].widget.attrs.update({"class": "form-control", "accept": "image/*"})
+        self.fields["image"].widget = CleanImageInput(attrs={"class": "form-control", "accept": "image/jpeg,image/png,image/webp"})
         self.fields["description"].required = False
         self.fields["image"].required = False
         self.fields["parent"].required = False
@@ -154,7 +168,7 @@ class BannerForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["subtitle"].required = False
         self.fields["image"].required = False
-        self.fields["image"].widget.attrs.update({"class": "form-control", "accept": "image/*"})
+        self.fields["image"].widget = CleanImageInput(attrs={"class": "form-control", "accept": "image/jpeg,image/png,image/webp"})
 
 
 class TestimonialForm(forms.ModelForm):
@@ -175,7 +189,7 @@ class TestimonialForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["location"].required = False
         self.fields["avatar"].required = False
-        self.fields["avatar"].widget.attrs.update({"class": "form-control", "accept": "image/*"})
+        self.fields["avatar"].widget = CleanImageInput(attrs={"class": "form-control", "accept": "image/jpeg,image/png,image/webp"})
 
 
 class ShowcaseForm(forms.ModelForm):
@@ -196,7 +210,7 @@ class ShowcaseForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["icon"].required = False
         self.fields["image"].required = False
-        self.fields["image"].widget.attrs.update({"class": "form-control", "accept": "image/*"})
+        self.fields["image"].widget = CleanImageInput(attrs={"class": "form-control", "accept": "image/jpeg,image/png,image/webp"})
 
 
 class SiteSettingsForm(forms.ModelForm):
@@ -256,7 +270,7 @@ class BlogPostForm(forms.ModelForm):
         self.fields["category"].widget.attrs.update({"class": "form-select"})
         self.fields["excerpt"].required = False
         self.fields["cover_image"].required = False
-        self.fields["cover_image"].widget.attrs.update({"class": "form-control", "accept": "image/*"})
+        self.fields["cover_image"].widget = CleanImageInput(attrs={"class": "form-control", "accept": "image/jpeg,image/png,image/webp"})
 
 
 class BlogCategoryForm(forms.ModelForm):

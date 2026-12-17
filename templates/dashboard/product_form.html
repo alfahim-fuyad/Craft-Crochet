@@ -85,9 +85,12 @@
       </form>
       {% if product and product.main_image %}
         <form id="delImageForm" method="post" action="{% url 'dashboard:product_image_delete' product.pk %}" data-confirm="Remove the main image?" class="d-none"></form>
-        <div class="mt-3">
-          <span class="stat-note me-2">Current image:</span>
-          <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="db-thumb" style="width:70px;height:70px">
+        <div class="db-img-preview mt-3">
+          <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+          <div>
+            <span class="small fw-semibold d-block">Current image</span>
+            <span class="stat-note">Upload a new file above to replace it.</span>
+          </div>
         </div>
       {% endif %}
     </div>
@@ -99,17 +102,18 @@
         <div class="db-card-head"><h5>Gallery Images ({{ gallery|length }})</h5></div>
         <form method="post" action="{% url 'dashboard:product_gallery_add' product.pk %}" enctype="multipart/form-data" class="db-form">
           {% csrf_token %}
-          <input type="file" name="images" multiple accept="image/*" class="form-control form-control-sm mb-2">
+          <input type="file" name="images" multiple accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm mb-2">
+          <span class="stat-note d-block mb-2">JPG / PNG / WebP — up to 10 MB each.</span>
           <button class="db-btn db-btn-soft db-btn-sm w-100 justify-content-center" type="submit"><i data-lucide="upload"></i> Upload images</button>
         </form>
         {% if gallery %}
-          <div class="d-flex flex-wrap gap-2 mt-3">
+          <div class="db-gallery-grid">
             {% for img in gallery %}
-              <div class="position-relative">
-                <img src="{{ img.image.url }}" alt="gallery" class="db-thumb" style="width:64px;height:64px">
-                <form method="post" action="{% url 'dashboard:product_gallery_delete' product.pk img.pk %}" data-confirm="Delete this image?" class="position-absolute" style="top:-6px;right:-6px">
+              <div class="db-gallery-item">
+                <img src="{{ img.image.url }}" alt="gallery">
+                <form method="post" action="{% url 'dashboard:product_gallery_delete' product.pk img.pk %}" data-confirm="Delete this image?">
                   {% csrf_token %}
-                  <button class="db-btn db-btn-danger db-btn-sm" style="padding:2px 6px" title="Delete"><i data-lucide="x" style="width:12px;height:12px"></i></button>
+                  <button class="db-btn db-btn-danger db-btn-sm db-gallery-del" title="Delete"><i data-lucide="x"></i></button>
                 </form>
               </div>
             {% endfor %}

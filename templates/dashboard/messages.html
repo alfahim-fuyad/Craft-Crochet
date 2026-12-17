@@ -2,12 +2,22 @@
 {% block dashboard_content %}
 
 <div class="db-toolbar">
-  <span class="text-db-muted small">{{ msgs|length }} contact messages</span>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="?state=all" class="db-filter-pill {% if state == 'all' %}active{% endif %}">All ({{ counts.all }})</a>
+    <a href="?state=unread" class="db-filter-pill {% if state == 'unread' %}active{% endif %}">Unread ({{ counts.unread }})</a>
+    <a href="?state=read" class="db-filter-pill {% if state == 'read' %}active{% endif %}">Read ({{ counts.read }})</a>
+  </div>
+  {% if counts.unread %}
+    <form method="post" action="{% url 'dashboard:messages_read_all' %}" class="ms-auto">
+      {% csrf_token %}
+      <button class="db-btn db-btn-soft" type="submit"><i data-lucide="check-check"></i> Mark all as read</button>
+    </form>
+  {% endif %}
 </div>
 
 <div class="db-card">
   {% for m in msgs %}
-    <div class="py-3 border-bottom {% if not m.is_read %}bg-light rounded px-2{% endif %}">
+    <div class="db-msg {% if not m.is_read %}db-msg-unread{% endif %}">
       <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
         <span class="fw-bold">{{ m.subject|truncatechars:60 }}</span>
         {% if not m.is_read %}<span class="badge-soft danger">New</span>{% endif %}
@@ -35,7 +45,11 @@
       </div>
     </div>
   {% empty %}
-    <div class="db-empty">No messages yet — the contact form submissions will appear here.</div>
+    <div class="db-empty">
+      <i data-lucide="mail" class="db-empty-icon"></i>
+      <span class="d-block">No messages{% if state != 'all' %} in this filter{% endif %}.</span>
+      <span class="stat-note">Contact form submissions will appear here.</span>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}

@@ -89,7 +89,7 @@
           <span class="db-avatar">{{ request.user.username|first }}</span>
           <span class="u-meta">
             <span class="u-name d-block">{{ request.user.username }}</span>
-            <span class="u-role">Administrator</span>
+            <span class="u-role">{% if request.user.is_superuser %}Superuser{% else %}Administrator{% endif %}</span>
           </span>
         </div>
       </div>
@@ -127,6 +127,8 @@
     backdrop.classList.toggle("db-open");
   });
   backdrop.addEventListener("click", closeNav);
+  // ESC also closes the mobile sidebar
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeNav(); });
   // Confirm destructive actions
   document.querySelectorAll("form[data-confirm]").forEach(f => {
     f.addEventListener("submit", e => {

@@ -1,0 +1,24 @@
+{% comment %}
+Compact replacement for django/forms/widgets/clearable_file_input.html —
+one tidy line for the current file + Clear checkbox, then the picker.
+{% endcomment %}
+{% if widget.is_initial %}
+  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+    <span class="stat-note">{{ widget.initial_text }}:</span>
+    {% if widget.value %}
+      <a href="{{ widget.value.url }}" target="_blank" rel="noopener"
+         class="stat-note text-truncate" style="max-width:240px">{{ widget.value.name }}</a>
+    {% endif %}
+    {% if not widget.required %}
+      <span class="form-check form-check-sm ms-auto mb-0">
+        <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"
+               class="form-check-input">
+        <label class="form-check-label stat-note" for="{{ widget.checkbox_id }}">{{ widget.clear_checkbox_label }}</label>
+      </span>
+    {% endif %}
+  </div>
+{% endif %}
+<input type="{{ widget.type }}" name="{{ widget.name }}"
+       class="form-control{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}"
+       {% if widget.attrs.accept %}accept="{{ widget.attrs.accept }}"{% endif %}
+       {% if widget.required and not widget.is_initial %}required{% endif %}>

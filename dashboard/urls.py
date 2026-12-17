@@ -86,6 +86,7 @@ urlpatterns = [
 
     # Inbox
     path("messages/", views.messages_view, name="messages"),
+    path("messages/read-all/", views.messages_read_all, name="messages_read_all"),
     path("messages/<int:pk>/read/", views.message_read, name="message_read"),
     path("messages/<int:pk>/unread/", views.message_unread, name="message_unread"),
     path("messages/<int:pk>/delete/", views.message_delete, name="message_delete"),

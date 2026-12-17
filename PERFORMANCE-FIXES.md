@@ -63,6 +63,27 @@
 
 `python manage.py check` → 0 issue (SQLite ও CLOUDINARY_URL-সহ দুই মোডেই) · টেস্ট-ক্লায়েন্টে home/shop/category/product/cart/blog/dashboard/my-orders সব 200 · dashboard ফর্ম থেকে প্রোডাক্ট + ছবি পোস্ট 302 ✔ · ডুপ্লিকেট ও বাংলা নাম পোস্ট সফল ✔ · seed কমান্ড ২ বার চালানো = দ্বিতীয়বার সব skip ✔ · CLOUDINARY_URL সেট করলে default storage = MediaCloudinaryStorage ✔
 
+## ৮. অ্যাডমিন ড্যাশবোর্ড পলিশ (৩য় ধাপ)
+
+**ডিজাইন:** সফ্ট hover-lift কার্ড/KPI, সাইডবার অ্যাকটিভ আইটেমে অ্যাকসেন্ট বার, স্মুথ ট্রানজিশন (উইন্ডো প্যাজিনেশন বাটন, ফিল্টার পিল, বাটন, টেবিল রো), আইকনসহ পরিষ্কার empty state, সরু কাস্টম স্ক্রলবার, ফোকাস-ভিজিবল রিং, টোস্ট অ্যানিমেশন। Product/Orders/Inventory কার্ড হেডে কাউন্ট চিপ। মোবাইলে (375px) কোনো horizontal overflow নেই — টেবিল container-এর ভেতরে স্ক্রল করে।
+
+**বাগ/সিকিউরিটি ফিক্স:**
+
+| সমস্যা | ফিক্স |
+|---|---|
+| Gallery upload-এ সার্ভার-সাইড ভ্যালিডেশন ছিল না — rename করা .html/.exe ফাইল /media-তে জমা হয়ে stored XSS হতে পারত | `validate_image_upload()`: এক্সটেনশন + content-type + 10MB লিমিট + Pillow দিয়ে আসল decode; অবৈত ফাইল skip + মেসেজ |
+| Orders CSV লিংকে `q` URL-encode হতো না — স্পেস/বাংলা সার্চে লিংক ভাঙত | ভিউ থেকে `export_query = request.GET.urlencode()` |
+| এডিট পেজ থেকে toggle/delete করলে products লিস্টে ছেড়ে চলে যেত | `_back()` — শুধু /dashboard পাথ referer হলে সেখানেই ফেরে (off-site redirect-safe) |
+| ImageField-এর ডিফল্ট "Currently: …jpg ☐ Clear" রেন্ডারিং জঘন্য | নতুন `CleanImageInput` উইজেট (কমপ্যাক্ট প্রিভিউ + Clear); product ফর্মে প্লেইন পিকার — প্রিভিউ কার্ড + Remove বাটনই যথেষ্ট |
+| অবৈত order status POST নীরবে উপেক্ষিত হতো | এখন স্পষ্ট error মেসেজ |
+| Messages inbox-এ ফিল্টার/বাল্ক অ্যাকশন নেই | All/Unread/Read পিল + "Mark all as read" |
+| পেজিনেশনে শুধু Prev/Next | নম্বরযুক্ত পেজ + ellipsis window |
+| Overview-তে ডেটা না থাকলে ফাঁকা doughnut কার্ড | খালি অবস্থায় মেসেজ দেখে; KPI-তে 30d ট্রেন্ড সাব-লাইন |
+
+মৃত `_content_crud` হেল্পার মুছে ফেলা হয়েছে।
+
+**ভেরিফিকেশন:** ২৫টা ড্যাশবোর্ড পেজ 200 · gallery-তে ভ্যালিড ছবি সেভ, html/fake রিজেক্ট ✔ · mark-all-read ✔ · এনকোডেড CSV export ✔ · referer redirect ✔ · numbered pagination ✔ · review approve-এ rating আপডেট ✔ · agent-browser দিয়ে overview/products/edit/banner/messages স্ক্রিনশট যাচাই + 375px মোবাইল ভিউ ✔
+
 ## ডিপ্লয়
 
 আগের মতোই: জিপ আপলোড → `bash build.sh` / Render deploy. `.env`/Render-এ এই দুটো ভেরিয়েবল রাখুন —

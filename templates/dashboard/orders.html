@@ -15,12 +15,16 @@
     </select>
     <button class="db-btn db-btn-primary" type="submit"><i data-lucide="search"></i> Filter</button>
   </form>
-  <a href="{% url 'dashboard:orders_export' %}{% if status_filter or q %}?{% if status_filter %}status={{ status_filter }}{% endif %}{% if q %}&amp;q={{ q }}{% endif %}{% endif %}" class="db-btn db-btn-soft">
+  <a href="{% url 'dashboard:orders_export' %}{% if export_query %}?{{ export_query }}{% endif %}" class="db-btn db-btn-soft">
     <i data-lucide="download"></i> CSV
   </a>
 </div>
 
 <div class="db-card">
+  <div class="db-card-head">
+    <h5>All Orders <span class="db-count-chip">{{ orders.paginator.count }}</span></h5>
+    <span class="stat-note">Page {{ orders.number }}{% if orders.paginator.num_pages > 1 %} of {{ orders.paginator.num_pages }}{% endif %}</span>
+  </div>
   <div class="table-wrap">
     <table class="db-table">
       <thead>
@@ -57,7 +61,10 @@
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="7" class="db-empty">No orders found{% if q or status_filter %} for this filter{% endif %}.</td></tr>
+          <tr><td colspan="7" class="db-empty">
+            <i data-lucide="inbox" class="db-empty-icon"></i>
+            <span class="d-block">No orders found{% if q or status_filter %} for this filter{% endif %}.</span>
+          </td></tr>
         {% endfor %}
       </tbody>
     </table>

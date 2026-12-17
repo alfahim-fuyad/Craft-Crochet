@@ -73,3 +73,40 @@ def resize_upload(field_file, max_size=None):
     except Exception:
         # Never let a bad upload break the request.
         return False
+
+
+# Reasonable hard cap for a dashboard upload (phone photos are 2-8 MB).
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+_ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+_ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
+
+
+def validate_image_upload(django_file):
+    """Server-side guard for files that reach storage WITHOUT a form's
+    ImageField validation (e.g. the gallery multi-upload endpoint).
+
+    Checks extension, content type, size and decodes the file with Pillow so
+    a renamed .html/.svg/.exe can never be stored in /media and served back
+    (stored XSS). Returns (ok, reason).
+    """
+    try:
+        name = (django_file.name or "").lower()
+        ext = "." + name.rsplit(".", 1)[-1] if "." in name else ""
+        if ext not in _ALLOWED_EXT:
+            return False, "Only JPG, PNG or WebP images are allowed."
+        if django_file.content_type not in _ALLOWED_MIME:
+            return False, "That file is not a valid image type."
+        django_file.seek(0, 2)  # end
+        if django_file.tell() > MAX_UPLOAD_BYTES:
+            return False, "Image is larger than 10 MB."
+        django_file.seek(0)
+        with Image.open(django_file) as im:
+            fmt = (im.format or "").upper()
+            if fmt not in _SUPPORTED:
+                return False, "Unsupported image format."
+            im.verify()  # raises on truncated/corrupt payloads
+        django_file.seek(0)
+        return True, ""
+    except Exception:
+        return False, "The file could not be read as an image."

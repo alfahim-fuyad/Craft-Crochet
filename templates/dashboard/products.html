@@ -19,6 +19,10 @@
 </div>
 
 <div class="db-card">
+  <div class="db-card-head">
+    <h5>All Products <span class="db-count-chip">{{ products.paginator.count }}</span></h5>
+    <span class="stat-note">Page {{ products.number }}{% if products.paginator.num_pages > 1 %} of {{ products.paginator.num_pages }}{% endif %}</span>
+  </div>
   <div class="table-wrap">
     <table class="db-table">
       <thead>
@@ -32,7 +36,7 @@
                 {% if p.main_image %}
                   <img src="{{ p.main_image.url }}" alt="{{ p.name }}" class="db-thumb">
                 {% else %}
-                  <span class="db-thumb d-grid place-items-center text-db-muted"><i data-lucide="image" style="width:18px;height:18px"></i></span>
+                  <span class="db-thumb-empty"><i data-lucide="image"></i></span>
                 {% endif %}
                 <div>
                   <a class="t-title d-block" href="{% url 'dashboard:product_edit' p.pk %}">{{ p.name|truncatechars:40 }}</a>
@@ -70,7 +74,11 @@
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="7" class="db-empty">No products found{% if q or category_filter %} for this filter{% endif %}. <a href="{% url 'dashboard:product_add' %}">Add the first one</a>.</td></tr>
+          <tr><td colspan="7" class="db-empty">
+            <i data-lucide="package-open" class="db-empty-icon"></i>
+            <span class="d-block">No products found{% if q or category_filter %} for this filter{% endif %}.</span>
+            <a href="{% url 'dashboard:product_add' %}">Add the first product</a>
+          </td></tr>
         {% endfor %}
       </tbody>
     </table>
