@@ -301,6 +301,34 @@ def add_to_cart(request, product_id):
     return redirect("store:cart_detail")
 
 
+@require_POST
+def order_now(request, product_id):
+    """Express purchase from a product card: add to cart, go straight to checkout."""
+    product = get_object_or_404(Product, pk=product_id, is_active=True)
+    if not product.in_stock:
+        messages.error(request, "This item is out of stock right now.")
+        return redirect("store:product_detail", slug=product.slug)
+    try:
+        quantity = int(request.POST.get("quantity", 1) or 1)
+    except (TypeError, ValueError):
+        quantity = 1
+    quantity = max(1, min(quantity, max(product.stock, 1)))
+    variation = None
+    variation_id = request.POST.get("variation_id")
+    if variation_id:
+        variation = get_object_or_404(ProductVariation, pk=variation_id, product=product)
+    cart = _get_cart(request)
+    item, created = CartItem.objects.get_or_create(
+        cart=cart, product=product, variation=variation,
+        defaults={"quantity": quantity},
+    )
+    if not created:
+        item.quantity = min(item.quantity + quantity, max(product.stock, 1))
+        item.save()
+    messages.success(request, "Added to your cart — complete your order below.")
+    return redirect("store:checkout")
+
+
 def cart_detail(request):
     """View cart contents."""
     cart = _get_cart(request)

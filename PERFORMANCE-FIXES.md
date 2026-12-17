@@ -184,3 +184,15 @@
 **টেস্ট:** নতুন `scripts/smoke_test_auth.py` — **৬২ টেস্ট পাস**: registration validation (৫), login/remember/email-login/next (৮), forgot-reset ফুল ফ্লো (১৩: ইমেইল ডেলিভারি, সিঙ্গেল-ইউজ রিপ্লে রিজেক্ট, tampered token, unknown email no-leak), বাংলা পেজ/মেসেজ/ইমেইল (৮), Google OAuth mocked (১৭: বাটন visibility, authorize URL+state, mismatch/cancel, success+duplicate-prevention+unverified+exchange-fail, Google-user পরে পাসওয়ার্ড সেট), সিকিউরিটি hygiene (৬)। আগের ৫ সুইটও সব পাস — কোনো regression নেই।
 
 **ডিপ্লয়:** deployed domain-এ `.env`-এ GOOGLE_CLIENT_ID/SECRET + SMTP ভরে callback URI `https://<domain>/accounts/google/callback/` যোগ করলেই সব চালু; redirect_uri request থেকেই হিসাব হয় (HTTPS proxy header সেট আছে); DEBUG=False হলে HSTS/secure cookie/SSL redirect অটো।
+
+## ১৫. প্রতিটি প্রোডাক্ট কার্ডে "Order Now / অর্ডার করুন" বাটন (১০ম ধাপ)
+
+**ফাংশনাল এক্সপ্রেস-অর্ডার ফ্লো:** নতুন `store.views.order_now` (POST-only, `/shop/order-now/<id>/`) — কার্টে যোগ করে সরাসরি checkout-এ নিয়ে যায় (guest-দের জন্যও কাজ করে)। স্টক-ভিত্তিক merge (একই প্রোডাক্ট আবার অর্ডার করলে quantity বাড়ে, স্টকে cap), invalid quantity → 1, স্টক শেষ হলে error + detail-এ redirect, GET রিকোয়েস্ট 405। একই ফর্মের `formaction` দিয়ে detail পেজেও ফুল-উইডথ Order Now — qty selector ও variation সহ কাজ করে।
+
+**কার্ড ডিজাইন (ব্র্যান্ড-সামঞ্জস্য):** প্রতিটি ইন-স্টক কার্ডে এখন দুটি স্ট্যাকড বাটন — ভরা সবুজ গ্র্যাডিয়েন্ট **অর্ডার করুন** (⚡, প্রাইমারি) + আউটলাইন **কার্টে যোগ করুন** (সেকেন্ডারি); স্টক শেষ কার্ডে শুধু ডিজেবলড "স্টকে নেই" (কোনো dummy button নেই)। `.card-cta` (flex column, margin-top:auto) — প্রাইস রো ও বাটনগুলো সব কার্ডে একই উচ্চতায় অ্যালাইন; ইমেজ 1:1 aspect-ratio + object-fit cover অপরিবর্তিত।
+
+**মোবাইল-ফার্স্ট:** ≤576px-এ ২-কলাম গ্রিডের জন্য ৩৮px+ ট্যাপ টার্গেট, `white-space: nowrap` + ০.৭৮rem ফন্ট — বাংলা লেবেলও এক লাইনে; ট্যাবলেট/ডেস্কটপে পূর্ণ সাইজ। hover-এ ব্রাইটনেস + সূক্ষ্ম lift, ব্র্যান্ড শ্যাডো।
+
+**দ্বিভাষিক:** "Order Now"→"অর্ডার করুন", সফল টোস্ট "কার্টে যোগ হয়েছে — নিচে অর্ডার সম্পন্ন করুন।", স্টক এরর "এই পণ্যটি এখন স্টকে নেই।" — EN/বাং সুইচ অনুযায়ী।
+
+**টেস্ট:** নতুন `scripts/smoke_test_order_now.py` — **৩১ টেস্ট পাস**: কার্ডের উপস্থিতি (home/shop/category/best-sellers/new-arrivals), detail formaction, guest order→checkout রিডাইরেক্ট + টোস্ট + কার্ট আইটেম, merge+stock cap, invalid qty, GET 405, আউট-অফ-স্টক (কার্ডে বাটন নেই, POST guard), বাংলা লেবেল/টোস্ট, CSS রুল, add-to-cart regression। আগের ৬ সুইটও সব পাস। ব্রাউজারে ক্লিক করে যাচাই: কার্ড → checkout, কার্ট HUD আপডেট, বাংলা টোস্ট; ডেস্কটপ/ট্যাবলেট/মোবাইল স্ক্রিনশটে অ্যালাইনমেন্ট নিশ্চিত।

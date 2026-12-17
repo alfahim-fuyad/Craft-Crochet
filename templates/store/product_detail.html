@@ -97,11 +97,16 @@
                 <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" id="qty-input">
                 <button type="button" data-qty-inc>+</button>
               </div>
-              <button type="submit" class="app-btn-primary flex-grow-1" {% if not product.in_stock %}disabled{% endif %}>
+              <button type="submit" class="app-btn-outline flex-grow-1" {% if not product.in_stock %}disabled{% endif %}>
                 <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>
                 {% if product.in_stock %}{% tr %}Add to Cart{% endtr %}{% else %}{% tr %}Out of Stock{% endtr %}{% endif %}
               </button>
             </div>
+            {% if product.in_stock %}
+              <button type="submit" formaction="{% url 'store:order_now' product.id %}" class="app-btn-primary w-100 order-now-detail">
+                <i data-lucide="zap" style="width:18px;height:18px;"></i> {% tr %}Order Now{% endtr %}
+              </button>
+            {% endif %}
           </form>
           {% if request.user.is_authenticated %}
             <!-- Wishlist form lives OUTSIDE the cart form — nested <form> is invalid HTML. -->

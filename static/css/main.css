@@ -1905,6 +1905,41 @@ small { font-size: var(--text-sm); }
 .product-card .add-cart-btn svg { width: 16px; height: 16px; }
 .product-card .add-cart-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* --- Card CTA: Order Now (primary) + Add to Cart (secondary) --- */
+.product-card .card-cta {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.product-card .order-now-btn {
+  width: 100%;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: filter var(--transition), transform var(--transition);
+  box-shadow: 0 2px 8px rgba(15, 74, 45, 0.18);
+}
+.product-card .order-now-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.product-card .order-now-btn svg { width: 16px; height: 16px; }
+/* Detail page: same prominence for the express order button */
+.order-now-detail { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+@media (max-width: 575.98px) {
+  /* 2-column mobile grid → tighter tap targets that never wrap ugly */
+  .product-card .order-now-btn,
+  .product-card .add-cart-btn { font-size: 0.78rem; white-space: nowrap; padding: 0.45rem; min-height: 38px; }
+}
+
 /* Product grid */
 .product-grid {
   display: grid;

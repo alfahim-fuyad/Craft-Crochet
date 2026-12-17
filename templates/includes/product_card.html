@@ -62,13 +62,34 @@
         <span class="product-old-price">৳{{ product.price|floatformat:0 }}</span>
       {% endif %}
     </div>
-    <form method="post" action="{% url 'store:add_to_cart' product.id %}" class="mt-auto" data-cart-form>
-      {% csrf_token %}
-      <input type="hidden" name="quantity" value="1">
-      <button type="submit" class="add-cart-btn" {% if not product.in_stock %}disabled{% endif %}>
-        <i data-lucide="shopping-bag"></i>
-        {% if product.in_stock %}{% tr %}Add to Cart{% endtr %}{% else %}{% tr %}Out of Stock{% endtr %}{% endif %}
-      </button>
-    </form>
+    {% if product.in_stock %}
+      <div class="card-cta">
+        <form method="post" action="{% url 'store:order_now' product.id %}" data-order-form>
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="order-now-btn">
+            <i data-lucide="zap"></i>
+            <span>{% tr %}Order Now{% endtr %}</span>
+          </button>
+        </form>
+        <form method="post" action="{% url 'store:add_to_cart' product.id %}" data-cart-form>
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="add-cart-btn">
+            <i data-lucide="shopping-bag"></i>
+            <span>{% tr %}Add to Cart{% endtr %}</span>
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <form method="post" action="{% url 'store:add_to_cart' product.id %}" class="mt-auto" data-cart-form>
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="add-cart-btn" disabled>
+          <i data-lucide="shopping-bag"></i>
+          <span>{% tr %}Out of Stock{% endtr %}</span>
+        </button>
+      </form>
+    {% endif %}
   </div>
 </div>

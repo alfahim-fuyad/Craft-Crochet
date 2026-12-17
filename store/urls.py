@@ -14,6 +14,7 @@ urlpatterns = [
     # Cart
     path("cart/", views.cart_detail, name="cart_detail"),
     path("cart/add/<int:product_id>/", views.add_to_cart, name="add_to_cart"),
+    path("order-now/<int:product_id>/", views.order_now, name="order_now"),
     path("cart/update/<int:item_id>/", views.update_cart, name="update_cart"),
     path("cart/coupon/", views.apply_coupon, name="apply_coupon"),
     path("cart/coupon/remove/", views.remove_coupon, name="remove_coupon"),
