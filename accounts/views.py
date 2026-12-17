@@ -180,7 +180,10 @@ def delete_address(request, pk):
 @login_required
 def wishlist(request):
     items = request.user.wishlist.select_related("product", "product__category")
-    return render(request, "accounts/wishlist.html", {"items": items})
+    return render(request, "accounts/wishlist.html", {
+        "items": items,
+        "wishlist_ids": list(request.user.wishlist.values_list("product_id", flat=True)),
+    })
 
 
 @login_required

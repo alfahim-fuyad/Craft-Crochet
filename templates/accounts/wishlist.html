@@ -4,44 +4,23 @@
 {% block content %}
 <section class="section">
   <div class="container-xl">
-    <h1 class="mb-4">{% tr %}My Wishlist{% endtr %}</h1>
+    <div class="cart-head">
+      <h1 class="mb-0">{% tr %}My Wishlist{% endtr %}</h1>
+      {% if items %}<span class="cart-count-badge">{% tr n=items|length s=items|length|pluralize %}{n} item{s}{% endtr %}</span>{% endif %}
+    </div>
+
     {% if items %}
-      <div class="wishlist-grid">
+      <!-- Same card grid + card size as the shop — uniform across the store -->
+      <div class="product-grid">
         {% for w in items %}
-          <div class="wishlist-card" data-wishlist-item="{{ w.product.id }}">
-            <a class="wishlist-media" href="{% url 'store:product_detail' w.product.slug %}" aria-label="{{ w.product.name }}">
-              {% if w.product.main_image %}
-                <img src="{{ w.product.main_image.url|smart_img:400 }}" alt="{{ w.product.name }}" loading="lazy" decoding="async">
-              {% else %}
-                <img src="{% static 'images/placeholder.svg' %}" alt="{{ w.product.name }}" loading="lazy" decoding="async">
-              {% endif %}
-            </a>
-            <div class="wishlist-body">
-              {% if w.product.category %}<div class="wishlist-cat">{{ w.product.category.name }}</div>{% endif %}
-              <a class="wishlist-name" href="{% url 'store:product_detail' w.product.slug %}">{{ w.product.name }}</a>
-              <div class="wishlist-price-row">
-                <span class="wishlist-price">৳{{ w.product.effective_price|floatformat:0 }}</span>
-                {% if w.product.discount_percent %}<span class="wishlist-old-price">৳{{ w.product.price|floatformat:0 }}</span>{% endif %}
-              </div>
-            </div>
-            <div class="wishlist-actions">
-              <form method="post" action="{% url 'store:add_to_cart' w.product.id %}" data-cart-form>
-                {% csrf_token %}
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="wishlist-cart-btn" {% if not w.product.in_stock %}disabled{% endif %}>
-                  <i data-lucide="shopping-bag"></i>
-                  {% if w.product.in_stock %}{% tr %}Add to Cart{% endtr %}{% else %}{% tr %}Out of Stock{% endtr %}{% endif %}
-                </button>
-              </form>
-              <form method="post" action="{% url 'accounts:remove_from_wishlist' w.product.id %}" data-wishlist-remove>
-                {% csrf_token %}
-                <button type="submit" class="wishlist-remove-btn" aria-label="Remove from wishlist" title="Remove from wishlist">
-                  <i data-lucide="trash-2"></i>
-                </button>
-              </form>
-            </div>
+          <div class="wishlist-item-wrap" data-wishlist-item="{{ w.product.id }}">
+            {% include "includes/product_card.html" with product=w.product wishlist_remove=1 %}
           </div>
         {% endfor %}
+      </div>
+
+      <div class="mt-4">
+        <a href="{% url 'store:product_list' %}" class="app-btn-outline"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> {% tr %}Continue Shopping{% endtr %}</a>
       </div>
     {% else %}
       <div class="empty-state">

@@ -96,9 +96,9 @@ class SiteSettings(models.Model):
     address = models.CharField(max_length=200, blank=True, default="Dhaka, Bangladesh")
     facebook_url = models.URLField(blank=True, default="https://www.facebook.com/profile.php?id=61586488530262")
     instagram_url = models.URLField(blank=True)
-    free_shipping_threshold = models.PositiveIntegerField(default=500)
+    free_shipping_threshold = models.PositiveIntegerField(default=1000)
     default_shipping_charge = models.PositiveIntegerField(default=80)
-    announcement_text = models.CharField(max_length=200, blank=True, default="Free Shipping on Orders Over ৳500!")
+    announcement_text = models.CharField(max_length=200, blank=True, default="Free Shipping on Orders Over ৳1000!")
 
     def save(self, *args, **kwargs):
         self.pk = 1  # singleton

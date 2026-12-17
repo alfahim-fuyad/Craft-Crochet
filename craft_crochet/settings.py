@@ -176,7 +176,7 @@ SITE_EMAIL = "md.alfahim.fuyad@gmail.com"
 SITE_PHONE = "+880 1338136424"
 SITE_WHATSAPP = "8801338136424"
 SITE_FACEBOOK = "https://www.facebook.com/profile.php?id=61586488530262"
-FREE_SHIPPING_THRESHOLD = 500
+FREE_SHIPPING_THRESHOLD = 1000  # ৳1,000+ orders: FREE delivery (rewards program)
 DEFAULT_SHIPPING_CHARGE = 80
 CURRENCY = "৳"
 

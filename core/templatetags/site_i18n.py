@@ -66,6 +66,15 @@ def tr(value):
     return _lookup(str(value))
 
 
+@register.filter
+def subtract(value, arg):
+    """{{ 500|subtract:cart.subtotal }} — remaining amount to a milestone."""
+    try:
+        return int(value) - int(arg)
+    except (TypeError, ValueError):
+        return value
+
+
 # Known Django form-error phrases → Bangla, replaced inline
 _ERROR_PHRASES = {
     "This field is required.": "এই ঘরটি পূরণ করা আবশ্যক।",

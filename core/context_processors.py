@@ -15,12 +15,14 @@ SITE_CONTEXT_TTL = 300  # seconds
 
 # Default rotating announcement messages — admin can override/edit them by
 # putting pipe-separated ("|") messages in SiteSettings → announcement_text.
+# Aligned with the Special Shopping Rewards program:
+#   ৳500+  → FREE Key Ring · ৳1,000+ → FREE Key Ring + FREE Delivery
 DEFAULT_ANNOUNCEMENTS = [
-    "Free Shipping on Orders Over ৳500!",
+    "Orders over ৳500 get a FREE Key Ring 🎁",
+    "FREE Delivery on Orders over ৳1,000 🚚",
     "Handmade Goods, Made with Love",
     "Cash on Delivery Available All Over Bangladesh",
     "New Handmade Arrivals Every Week",
-    "Use code CRAFT15 for 15% OFF",
 ]
 
 

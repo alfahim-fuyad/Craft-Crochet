@@ -221,6 +221,30 @@ TRANSLATIONS = {
     "Your cart is empty": "আপনার কার্ট খালি",
     "Looks like you haven't added anything yet.": "মনে হচ্ছে এখনো কিছু যোগ করেননি।",
     "Start Shopping": "কেনাকাটা শুরু করুন",
+    "Quantity": "পরিমাণ",
+    "Remove": "বাদ দিন",
+    "Remove from wishlist": "উইশলিস্ট থেকে বাদ দিন",
+    "Rewards": "রিওয়ার্ড",
+    "FREE Key Ring": "ফ্রি কী রিং",
+    "FREE Delivery": "ফ্রি ডেলিভারি",
+    "৳{n} away": "৳{n} দূরে",
+
+    # --- 🎁 Special Shopping Rewards ---
+    "Special Shopping Rewards": "বিশেষ শপিং রিওয়ার্ড",
+    "Earn free gifts as you shop — unlocked automatically at checkout.": "কেনাকাটায় ফ্রি উপহার জিতুন — চেকআউটে স্বয়ংক্রিয়ভাবে আনলক হয়।",
+    "All rewards unlocked": "সব রিওয়ার্ড আনলকড",
+    "Key Ring unlocked": "কী রিং আনলকড",
+    "Orders of ৳500 or more:": "৳500 বা তার বেশি অর্ডারে:",
+    "Orders of ৳1,000 or more:": "৳1,000 বা তার বেশি অর্ডারে:",
+    "Get a FREE Key Ring!": "ফ্রি কী রিং পাবেন!",
+    "Get a FREE Key Ring + FREE Delivery!": "ফ্রি কী রিং + ফ্রি ডেলিভারি পাবেন!",
+    "Add ৳{n} more to unlock your FREE Key Ring": "ফ্রি কী রিং আনলক করতে আর ৳{n} যোগ করুন",
+    "Add ৳{n} more for FREE Delivery + Key Ring": "ফ্রি ডেলিভারি + কী রিং পেতে আর ৳{n} যোগ করুন",
+    "Add ৳{n} more — unlock FREE Key Ring + FREE Delivery": "আর ৳{n} যোগ করুন — ফ্রি কী রিং + ফ্রি ডেলিভারি আনলক করুন",
+
+    # --- Announcement defaults (rewards program) ---
+    "Orders over ৳500 get a FREE Key Ring 🎁": "৳500+ অর্ডারে ফ্রি কী রিং 🎁",
+    "FREE Delivery on Orders over ৳1,000 🚚": "৳1,000+ অর্ডারে ফ্রি ডেলিভারি 🚚",
 
     # --- Checkout ---
     "Checkout": "চেকআউট",

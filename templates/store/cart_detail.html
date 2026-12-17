@@ -1,74 +1,105 @@
 {% extends "base.html" %}
-{% load static site_i18n %}
+{% load static store_extras site_i18n %}
 {% block title %}{% tr %}Shopping Cart{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
-    <h1 class="mb-4">{% tr %}Shopping Cart{% endtr %}</h1>
+    <div class="cart-head">
+      <h1 class="mb-0">{% tr %}Shopping Cart{% endtr %}</h1>
+      {% if items %}<span class="cart-count-badge">{% tr n=cart.item_count s=cart.item_count|pluralize %}{n} item{s}{% endtr %}</span>{% endif %}
+    </div>
 
     {% if items %}
+
+      <!-- 🎁 Special Shopping Rewards -->
+      <div class="rewards-card{% if cart.subtotal >= 1000 %} all-unlocked{% endif %}">
+        <div class="rewards-head">
+          <span class="rewards-gift" aria-hidden="true">🎁</span>
+          <div class="flex-grow-1">
+            <div class="rewards-title">{% tr %}Special Shopping Rewards{% endtr %}</div>
+            <div class="rewards-sub">{% tr %}Earn free gifts as you shop — unlocked automatically at checkout.{% endtr %}</div>
+          </div>
+          {% if cart.subtotal >= 1000 %}
+            <span class="rewards-badge is-done"><i data-lucide="party-popper" style="width:14px;height:14px;vertical-align:-2px;"></i> {% tr %}All rewards unlocked{% endtr %}</span>
+          {% elif cart.subtotal >= 500 %}
+            <span class="rewards-badge"><i data-lucide="check" style="width:14px;height:14px;vertical-align:-2px;"></i> {% tr %}Key Ring unlocked{% endtr %}</span>
+          {% endif %}
+        </div>
+
+        <div class="rewards-tiers">
+          <div class="reward-tier{% if cart.subtotal >= 500 %} is-unlocked{% endif %}">
+            <span class="reward-check"><i data-lucide="{% if cart.subtotal >= 500 %}check-circle-2{% else %}circle{% endif %}"></i></span>
+            <span class="reward-copy"><strong>{% tr %}Orders of ৳500 or more:{% endtr %}</strong> {% tr %}Get a FREE Key Ring!{% endtr %}</span>
+          </div>
+          <div class="reward-tier{% if cart.subtotal >= 1000 %} is-unlocked{% endif %}">
+            <span class="reward-check"><i data-lucide="{% if cart.subtotal >= 1000 %}check-circle-2{% else %}circle{% endif %}"></i></span>
+            <span class="reward-copy"><strong>{% tr %}Orders of ৳1,000 or more:{% endtr %}</strong> {% tr %}Get a FREE Key Ring + FREE Delivery!{% endtr %}</span>
+          </div>
+        </div>
+
+        {% if cart.subtotal < 1000 %}
+          <div class="rewards-progress">
+            {% if cart.subtotal < 500 %}
+              {% widthratio cart.subtotal 500 100 as tier_pct %}
+              <div class="rewards-bar"><div class="rewards-bar-fill" style="width:{% widthratio cart.subtotal 500 100 %}%"></div></div>
+              <div class="rewards-hint">{% tr n=500|subtract:cart.subtotal %}Add ৳{n} more to unlock your FREE Key Ring{% endtr %}</div>
+            {% else %}
+              <div class="rewards-bar"><div class="rewards-bar-fill" style="width:{% widthratio cart.subtotal 1000 100 %}%"></div></div>
+              <div class="rewards-hint">{% tr n=1000|subtract:cart.subtotal %}Add ৳{n} more for FREE Delivery + Key Ring{% endtr %}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
       <div class="row g-4">
         <div class="col-lg-8">
-          <!-- Free shipping progress -->
-          {% if cart.subtotal < free_threshold %}
-            <div class="free-shipping-progress">
-              <div class="d-flex justify-content-between small">
-                <span><i data-lucide="truck" style="width:14px;height:14px;vertical-align:-2px;"></i> {% tr n=remaining_for_free %}Add ৳{n} more for FREE shipping!{% endtr %}</span>
-              </div>
-              <div class="free-shipping-bar">
-                <div class="free-shipping-bar-fill" style="width:{% widthratio cart.subtotal free_threshold 100 %}%"></div>
-              </div>
-            </div>
-          {% else %}
-            <div class="free-shipping-progress" style="background:var(--success-soft);color:#166534">
-              <i data-lucide="check-circle" style="width:16px;height:16px;vertical-align:-3px;"></i> {% tr %}You've earned FREE shipping!{% endtr %}
-            </div>
-          {% endif %}
-
-          <div class="app-card">
+          <div class="cart-items-card">
             {% for item in items %}
-              <div class="cart-item-row">
+              <div class="cart-item-card">
                 <a href="{% url 'store:product_detail' item.product.slug %}" class="cart-item-image">
-                  {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
+                  {% if item.product.main_image %}<img src="{{ item.product.main_image.url|smart_img:200 }}" alt="{{ item.product.name }}" loading="lazy">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
                 </a>
-                <div>
+                <div class="cart-item-info">
                   <div class="cart-item-name"><a href="{% url 'store:product_detail' item.product.slug %}">{{ item.product.name }}</a></div>
-                  <div class="cart-item-meta">
-                    {{ item.product.category.name }} · {% tr n=item.unit_price|floatformat:0 %}৳{n} each{% endtr %}
-                    {% if item.variation %} · {{ item.variation.name }}: {{ item.variation.value }}{% endif %}
+                  <div class="cart-item-chips">
+                    {% if item.product.category %}<span class="cart-chip">{{ item.product.category.name }}</span>{% endif %}
+                    {% if item.variation %}<span class="cart-chip">{{ item.variation.name }}: {{ item.variation.value }}</span>{% endif %}
+                    <span class="cart-chip cart-chip-muted">{% tr n=item.unit_price|floatformat:0 %}৳{n} each{% endtr %}</span>
                   </div>
-                  <div class="d-flex gap-2 mt-2 align-items-center">
+                  <div class="cart-item-actions">
                     <form method="post" action="{% url 'store:update_cart' item.id %}" class="d-flex gap-2 align-items-center">
                       {% csrf_token %}
-                      <div class="qty-selector" data-qty style="transform:scale(0.85);transform-origin:left">
-                        <button type="button" data-qty-dec>−</button>
-                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}">
-                        <button type="button" data-qty-inc>+</button>
+                      <div class="qty-selector" data-qty>
+                        <button type="button" data-qty-dec aria-label="-">−</button>
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="{% tr %}Quantity{% endtr %}">
+                        <button type="button" data-qty-inc aria-label="+">+</button>
                       </div>
                       <button type="submit" class="btn btn-sm btn-outline-primary">{% tr %}Update{% endtr %}</button>
                     </form>
-                    <form method="post" action="{% url 'store:update_cart' item.id %}">
-                      {% csrf_token %}
-                      <input type="hidden" name="action" value="remove">
-                      <button type="submit" class="btn btn-sm text-danger"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
-                    </form>
                   </div>
                 </div>
-                <div class="text-end">
+                <div class="cart-item-side">
                   <div class="cart-item-price">৳{{ item.line_total|floatformat:0 }}</div>
+                  <form method="post" action="{% url 'store:update_cart' item.id %}" class="cart-remove-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <button type="submit" class="cart-remove-btn" title="{% tr %}Remove{% endtr %}" aria-label="{% tr %}Remove{% endtr %}">
+                      <i data-lucide="trash-2"></i>
+                    </button>
+                  </form>
                 </div>
               </div>
             {% endfor %}
           </div>
 
-          <div class="mt-3">
+          <div class="mt-3 d-flex flex-wrap gap-2">
             <a href="{% url 'store:product_list' %}" class="app-btn-outline"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> {% tr %}Continue Shopping{% endtr %}</a>
           </div>
         </div>
 
         <!-- Summary -->
         <div class="col-lg-4">
-          <div class="cart-summary-card">
+          <div class="cart-summary-card cart-summary-sticky">
             <h4 class="mb-3">{% tr %}Order Summary{% endtr %}</h4>
 
             <!-- Coupon -->
@@ -97,11 +128,19 @@
             <div class="cart-summary-row"><span>{% tr %}Shipping{% endtr %}</span>
               <span>{% if shipping == 0 %}<span class="text-success fw-bold">{% tr %}FREE{% endtr %}</span>{% else %}৳{{ shipping|floatformat:0 }}{% endif %}</span>
             </div>
+            <div class="cart-summary-row"><span>{% tr %}Rewards{% endtr %}</span>
+              <span class="rewards-mini">{% if cart.subtotal >= 500 %}🎁 {% tr %}FREE Key Ring{% endtr %}{% if cart.subtotal >= 1000 %} + 🚚 {% tr %}FREE Delivery{% endtr %}{% endif %}{% else %}<span class="text-muted small">🎁 {% tr n=500|subtract:cart.subtotal %}৳{n} away{% endtr %}</span>{% endif %}</span>
+            </div>
             <div class="cart-summary-row total"><span>{% tr %}Total{% endtr %}</span><span>৳{{ grand_total|floatformat:0 }}</span></div>
 
             <a href="{% url 'store:checkout' %}" class="app-btn-primary w-100 mt-3">
               {% tr %}Proceed to Checkout{% endtr %} <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
             </a>
+            {% if cart.subtotal < 1000 %}
+              <p class="text-center text-muted mt-2 mb-0" style="font-size:0.78rem;">
+                <i data-lucide="gift" style="width:13px;height:13px;vertical-align:-2px;"></i> {% tr n=1000|subtract:cart.subtotal %}Add ৳{n} more — unlock FREE Key Ring + FREE Delivery{% endtr %}
+              </p>
+            {% endif %}
           </div>
         </div>
       </div>

@@ -22,6 +22,14 @@
       <a href="{% url 'store:product_detail' product.slug %}" class="action-btn" aria-label="{% tr %}Quick view{% endtr %}" title="{% tr %}Quick view{% endtr %}">
         <i data-lucide="eye"></i>
       </a>
+      {% if wishlist_remove %}
+        <form method="post" action="{% url 'accounts:remove_from_wishlist' product.id %}" data-wishlist-remove class="wishlist-remove-corner">
+          {% csrf_token %}
+          <button type="submit" class="action-btn wishlist-remove-btn" title="{% tr %}Remove from wishlist{% endtr %}" aria-label="{% tr %}Remove from wishlist{% endtr %}">
+            <i data-lucide="trash-2"></i>
+          </button>
+        </form>
+      {% endif %}
     </div>
     <a href="{% url 'store:product_detail' product.slug %}">
       {% if product.main_image %}
