@@ -118,25 +118,11 @@ crafts_with_emma/
 
 ### Accounts
 - Sign up / login / logout
-- **Google Sign-In (OAuth 2.0)** — one account per email (no duplicates): an
-  existing email/password account is signed into, never re-created. Credentials
-  come from `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` environment variables.
-- Email + password registration with Django password validation and **Remember
-  Me** (2-week session cookie; otherwise the session ends with the browser)
 - Profile view + edit (avatar, phone, bio, DOB)
 - Change password
 - Address book (add/edit/delete/set default)
 - Wishlist (add/remove/move to cart)
-- **Forgot Password — Email OTP**: user enters their registered email → a
-  secure 6-digit code is emailed (PBKDF2-SHA256-hashed in the database, never
-  stored in plain text) → code expires in **5 minutes**, can be **resent after
-  60 seconds** (server-side countdown) and survives at most **5 wrong
-  attempts** → verified users set New Password + Confirm Password → redirected
-  to Sign In.
-- Security: CSRF on every form, one-time OAuth state, cache-based rate limits
-  (login, signup, OTP requests, code verification, password setting), secure
-  session cookies (`HttpOnly`, `SameSite=Lax`, HTTPS-only in production).
-- Full bilingual UI (English / বাংলা) via the existing language switcher.
+- OTP-based password reset (in-memory OTP for dev, ready for email integration)
 
 ### Blog
 - Post list with category filter + tutorial filter + pagination

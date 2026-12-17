@@ -230,25 +230,13 @@ CACHES = {
         "LOCATION": "craft-crochet-cache",
         "TIMEOUT": 300,
         "OPTIONS": {"MAX_ENTRIES": 500},
-    },
-    # Dedicated bucket for rate-limit counters (core/ratelimit.py) — separate
-    # location + bigger capacity so security counters never evict site cache.
-    "ratelimit": {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "craft-ratelimit",
-        "TIMEOUT": 600,
-        "OPTIONS": {"MAX_ENTRIES": 5000},
-    },
+    }
 }
 
 # Session tuning — low RAM
 SESSION_COOKIE_AGE = 7 * 24 * 60 * 60  # 7 days
 SESSION_SAVE_EVERY_REQUEST = False
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
-SESSION_COOKIE_HTTPONLY = True   # JS can never read the session cookie
-SESSION_COOKIE_SAMESITE = "Lax"  # CSRF hardening for cross-site posts
-
-X_FRAME_OPTIONS = "DENY"  # clickjacking protection everywhere (dev + prod)
 
 # Security (production only)
 if not DEBUG:
@@ -257,6 +245,7 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "DENY"
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True

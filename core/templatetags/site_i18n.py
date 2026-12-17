@@ -91,13 +91,6 @@ _ERROR_PHRASES = {
     "The password is too similar to the email address.": "পাসওয়ার্ডটি ইমেইল ঠিকানার সাথে খুব মিলে যাচ্ছে।",
     "The password is too similar to the first name.": "পাসওয়ার্ডটি নামের সাথে খুব মিলে যাচ্ছে।",
     "The password is too similar to the last name.": "পাসওয়ার্ডটি পদবির সাথে খুব মিলে যাচ্ছে।",
-    "No account found with this email address.": "এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-    "Too many requests from this device. Please try again later.": "এই ডিভাইস থেকে অনেকবার অনুরোধ করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
-    "Too many codes were requested for this email. Please try again later.": "এই ইমেইলের জন্য অনেকবার কোড নেওয়া হয়েছে। পরে আবার চেষ্টা করুন।",
-    "We couldn't send the email right now. Please try again later.": "এখন ইমেইল পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।",
-    "Too many registration attempts from this device. Please try again later.": "এই ডিভাইস থেকে অনেকবার রেজিস্ট্রেশনের চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
-    "Too many sign-in attempts from this device. Please wait a few minutes.": "এই ডিভাইস থেকে অনেকবার সাইন ইনের চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন।",
-    "Too many attempts. Please wait a few minutes.": "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন।",
 }
 
 
