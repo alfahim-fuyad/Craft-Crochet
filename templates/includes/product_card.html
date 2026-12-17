@@ -1,4 +1,4 @@
-{% load static %}
+{% load static store_extras %}
 <div class="product-card">
   <div class="product-image">
     {% if product.badge %}
@@ -23,7 +23,7 @@
     </div>
     <a href="{% url 'store:product_detail' product.slug %}">
       {% if product.main_image %}
-        <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy">
+        <img src="{{ product.main_image.url|smart_img:600 }}" alt="{{ product.name }}" loading="lazy" decoding="async">
       {% else %}
         <img src="{% static 'images/placeholder.svg' %}" alt="{{ product.name }}" loading="lazy">
       {% endif %}

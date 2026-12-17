@@ -8,3 +8,5 @@ python manage.py migrate --no-input
 # DJANGO_SUPERUSER_PASSWORD so the Render env stays the source of truth.
 python manage.py ensure_superuser --reset-password
 python manage.py collectstatic --no-input
+# Idempotent: creates 3 demo products with images only if they don't exist yet.
+python manage.py seed_demo_products

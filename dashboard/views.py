@@ -30,6 +30,7 @@ from core.models import (Banner, CategoryShowcase, ContactMessage,
                          NewsletterSubscriber, SiteSettings, Testimonial)
 from store.models import (Category, Coupon, Order, OrderItem, Product,
                           ProductImage, ProductVariation, Review)
+from store.image_utils import resize_upload
 
 from .forms import (BannerForm, BlogCategoryForm, BlogPostForm, CategoryForm,
                     CouponForm, ProductForm, ProductVariationForm,
@@ -364,10 +365,11 @@ def products(request):
 
 @staff_member_required
 def product_add(request):
-    """Add a new product — image uploads straight through."""
+    """Add a new product — image uploads are downsized before they hit storage."""
     form = ProductForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         product = form.save()
+        resize_upload(product.main_image)
         messages.success(request, f'Product "{product.name}" created.')
         return redirect("dashboard:product_edit", pk=product.pk)
     return render(request, "dashboard/product_form.html", {
@@ -382,6 +384,7 @@ def product_edit(request, pk):
     form = ProductForm(request.POST or None, request.FILES or None, instance=product)
     if request.method == "POST" and form.is_valid():
         form.save()
+        resize_upload(product.main_image)
         messages.success(request, f'Product "{product.name}" updated.')
         return redirect("dashboard:product_edit", pk=product.pk)
 
@@ -455,7 +458,8 @@ def product_gallery_add(request, pk):
     else:
         start = product.images.count()
         for i, f in enumerate(files):
-            ProductImage.objects.create(product=product, image=f, order=start + i)
+            img = ProductImage.objects.create(product=product, image=f, order=start + i)
+            resize_upload(img.image)
         messages.success(request, f"{len(files)} gallery image(s) added.")
     return redirect("dashboard:product_edit", pk=product.pk)
 

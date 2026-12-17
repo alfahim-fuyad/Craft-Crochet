@@ -21,16 +21,16 @@
         <div class="product-gallery">
           <div class="product-thumbnails">
             <div class="product-thumbnail active">
-              {% if product.main_image %}<img src="{{ product.main_image.url }}" alt="">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
+              {% if product.main_image %}<img src="{{ product.main_image.url|smart_img:120 }}" alt="" loading="lazy" decoding="async">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
             </div>
             {% for img in images %}
               <div class="product-thumbnail">
-                <img src="{{ img.image.url }}" alt="">
+                <img src="{{ img.image.url|smart_img:120 }}" alt="" loading="lazy" decoding="async">
               </div>
             {% endfor %}
           </div>
           <div class="product-main-image">
-            {% if product.main_image %}<img src="{{ product.main_image.url }}" alt="{{ product.name }}">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="{{ product.name }}">{% endif %}
+            {% if product.main_image %}<img src="{{ product.main_image.url|smart_img:900 }}" alt="{{ product.name }}" decoding="async">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="{{ product.name }}">{% endif %}
           </div>
         </div>
       </div>
@@ -205,7 +205,7 @@
         {% for p in related %}
           <div class="wishlist-item">
             <a href="{% url 'store:product_detail' p.slug %}">
-              {% if p.main_image %}<img src="{{ p.main_image.url }}" class="product-thumb-sm" alt="{{ p.name }}">{% endif %}
+              {% if p.main_image %}<img src="{{ p.main_image.url|smart_img:200 }}" class="product-thumb-sm" alt="{{ p.name }}" loading="lazy" decoding="async">{% endif %}
             </a>
             <div>
               <div class="cart-item-name"><a href="{% url 'store:product_detail' p.slug %}">{{ p.name }}</a></div>

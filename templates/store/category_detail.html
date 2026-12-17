@@ -41,6 +41,23 @@
           <div>{% include "includes/product_card.html" %}</div>
         {% endfor %}
       </div>
+      {% if products.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center">
+          <ul class="pagination">
+            {% if products.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">&laquo;</a></li>
+            {% endif %}
+            {% for p in products.paginator.page_range %}
+              {% if p <= products.number|add:2 and p >= products.number|add:-2 %}
+                <li class="page-item {% if p == products.number %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if products.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">&raquo;</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
     {% else %}
       <div class="empty-state">
         <div class="empty-icon"><i data-lucide="package-open"></i></div>

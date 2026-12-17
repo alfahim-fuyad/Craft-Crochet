@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static store_extras %}
 
 {% block title %}{{ store_name }} — Handmade Goods, Made with Love{% endblock %}
 
@@ -27,7 +27,7 @@
           </a>
         </div>
         <div class="hero-media">
-          <img src="{% static 'images/gifts-from-the-heart.jpg' %}" class="hero-photo-portrait" alt="Handmade crochet red carnation bouquet, wrapped in white paper with a red satin ribbon" fetchpriority="high">
+          <img src="{% static 'images/gifts-from-the-heart.jpg' %}" class="hero-photo-portrait" width="1000" height="1333" alt="Handmade crochet red carnation bouquet, wrapped in white paper with a red satin ribbon" fetchpriority="high" decoding="async">
         </div>
       </div>
 
@@ -50,7 +50,7 @@
           </a>
         </div>
         <div class="hero-media">
-          <img src="{% static 'images/new_trasures.jpg' %}" class="hero-photo-wide" alt="Handmade crochet coaster with red rose cluster stitch and ceramic mug" loading="lazy">
+          <img src="{% static 'images/new_trasures.jpg' %}" class="hero-photo-wide" width="1000" height="750" alt="Handmade crochet coaster with red rose cluster stitch and ceramic mug" loading="lazy" decoding="async">
         </div>
       </div>
 
@@ -75,7 +75,7 @@
           </a>
         </div>
         <div class="hero-media">
-          <img src="{% static 'images/shoe.jpg' %}" class="hero-photo-wide" alt="Handmade crochet baby shoes with white strap detail" loading="lazy">
+          <img src="{% static 'images/shoe.jpg' %}" class="hero-photo-wide" width="1000" height="750" alt="Handmade crochet baby shoes with white strap detail" loading="lazy" decoding="async">
         </div>
       </div>
 
@@ -119,7 +119,7 @@
         <div class="col-6 col-md-4 col-lg-2">
           <a href="{% url 'store:category_detail' cat.slug %}" class="category-card">
             {% if cat.image %}
-              <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
+              <img src="{{ cat.image.url|smart_img:300 }}" alt="{{ cat.name }}" loading="lazy" decoding="async">
             {% else %}
               <img src="{% static 'images/cat-placeholder.svg' %}" alt="{{ cat.name }}" loading="lazy">
             {% endif %}

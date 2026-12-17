@@ -140,12 +140,16 @@ _WHITENOISE_BACKEND = (
 # Cloudinary: set CLOUDINARY_URL in .env / environment, e.g.
 #   CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
 # All ImageField uploads (products, categories, blog covers, reviews) then go
-# straight to Cloudinary. Leave unset to store files locally under /media.
+# straight to Cloudinary; text/data lives in Neon Postgres (DATABASE_URL).
+# NOTE: the plain `cloudinary` pip package ships NO Django storage backend —
+# "cloudinary.storage.CloudinaryMediaStorage" (used before) does not exist in
+# any release, which made every product upload 500. The working backend comes
+# from the `django-cloudinary-storage` package (see requirements.txt).
 CLOUDINARY_URL = os.environ.get("CLOUDINARY_URL", "").strip()
 if CLOUDINARY_URL:
-    INSTALLED_APPS += ["cloudinary"]
+    INSTALLED_APPS += ["cloudinary_storage"]
     STORAGES = {
-        "default": {"BACKEND": "cloudinary.storage.CloudinaryMediaStorage"},
+        "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
         "staticfiles": {"BACKEND": _WHITENOISE_BACKEND},
     }
 else:

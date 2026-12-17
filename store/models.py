@@ -5,10 +5,14 @@ Optimized for low RAM and fast reads:
 - Indexes on hot filter columns.
 - Denormalized price/sold_count for fast sorting without joins.
 """
+from decimal import Decimal
+
 from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 from django.core.validators import MinValueValidator
+
+from core.utils import unique_slug
 
 
 class Timestamped(models.Model):
@@ -38,7 +42,7 @@ class Category(Timestamped):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = unique_slug(Category, self.name, max_length=90)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -88,7 +92,7 @@ class Product(Timestamped):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = unique_slug(Product, self.name, max_length=150)
         if not self.sku:
             # slug[:8] alone collides for similar names (pk is still empty on
             # first save), so append a short random suffix for uniqueness.
@@ -204,23 +208,61 @@ class Cart(models.Model):
     def __str__(self):
         return f"Cart #{self.pk} ({self.user or self.session_key})"
 
+    # ---- Computed totals (SQL aggregates, memoized per instance) ----
+    # The old properties loaded EVERY CartItem row into memory and re-ran
+    # the query on each template access (cart pages cost 5-6 queries and
+    # hydrated rows just to sum prices in Python).
+
+    @classmethod
+    def _line_total_expr(cls):
+        """unit_price × quantity as a SQL expression.
+
+        unit_price = least(price, discount_price) + variation adjustment —
+        mirrors CartItem.unit_price / Product.effective_price in Python.
+        """
+        from django.db.models import DecimalField, ExpressionWrapper, F, Value
+        from django.db.models.functions import Coalesce, Least
+
+        unit_price = Least(
+            F("product__price"),
+            Coalesce("product__discount_price", F("product__price")),
+        ) + Coalesce("variation__price_adjustment", Value(Decimal("0")))
+        return ExpressionWrapper(
+            F("quantity") * unit_price,
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+
     @property
     def item_count(self):
-        return sum(item.quantity for item in self.items.all())
+        if not hasattr(self, "_item_count"):
+            from django.db.models import Sum, Value
+            from django.db.models.functions import Coalesce
+
+            self._item_count = self.items.aggregate(
+                s=Coalesce(Sum("quantity"), Value(0))
+            )["s"]
+        return self._item_count
 
     @property
     def subtotal(self):
-        total = sum(item.line_total for item in self.items.select_related("product"))
-        return total
+        if not hasattr(self, "_subtotal"):
+            from django.db.models import Sum, Value
+            from django.db.models.functions import Coalesce
+
+            self._subtotal = self.items.aggregate(
+                s=Coalesce(Sum(self._line_total_expr()), Value(Decimal("0")))
+            )["s"] or Decimal("0")
+        return self._subtotal
 
     @property
     def discount(self):
-        if not self.coupon or not self.coupon.is_active:
-            return 0
-        sub = self.subtotal
-        if sub < self.coupon.min_order:
-            return 0
-        return (sub * self.coupon.discount_percent) / 100
+        if not hasattr(self, "_discount"):
+            self._discount = Decimal("0")
+            if self.coupon_id and self.coupon and self.coupon.is_active:
+                sub = self.subtotal
+                if sub >= self.coupon.min_order:
+                    self._discount = (sub * self.coupon.discount_percent) / 100
+        return self._discount
 
     @property
     def total(self):

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static store_extras %}
 {% block title %}{{ post.title }} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
@@ -29,7 +29,7 @@
         </header>
 
         {% if post.cover_image %}
-          <img src="{{ post.cover_image.url }}" class="blog-cover" alt="{{ post.title }}">
+          <img src="{{ post.cover_image.url|smart_img:900 }}" class="blog-cover" alt="{{ post.title }}" decoding="async">
         {% endif %}
 
         {% if post.excerpt %}<p class="blog-lead">{{ post.excerpt }}</p>{% endif %}

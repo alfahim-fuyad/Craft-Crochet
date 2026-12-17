@@ -10,5 +10,8 @@ dj-database-url>=1.3
 # Database — Neon PostgreSQL (used when DATABASE_URL is set)
 psycopg[binary]>=3.1,<4
 
-# Image storage — Cloudinary (used when CLOUDINARY_URL is set)
+# Image storage — Cloudinary (used when CLOUDINARY_URL is set).
+# `cloudinary` is the SDK/dependency; the actual Django storage backend
+# (MediaCloudinaryStorage) lives in django-cloudinary-storage.
 cloudinary>=1.44
+django-cloudinary-storage>=0.3.0

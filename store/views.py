@@ -13,7 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse, HttpResponseNotAllowed
-from django.db.models import Q
+from django.db.models import Q, Avg, Count
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -162,9 +162,16 @@ def product_detail(request, slug):
 
 
 def category_detail(request, slug):
-    """Products within a category."""
+    """Products within a category — paginated."""
+    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
     category = get_object_or_404(Category, slug=slug, is_active=True)
-    products = Product.objects.filter(category=category, is_active=True).select_related("category")
+    qs = Product.objects.filter(category=category, is_active=True).select_related("category")
+    paginator = Paginator(qs, settings.PRODUCTS_PER_PAGE)
+    try:
+        products = paginator.page(request.GET.get("page"))
+    except (PageNotAnInteger, EmptyPage):
+        products = paginator.page(1)
     sub_categories = category.children.filter(is_active=True)
     context = {
         "category": category,
@@ -176,12 +183,26 @@ def category_detail(request, slug):
 
 def best_sellers(request):
     qs = Product.objects.filter(is_best_seller=True, is_active=True).select_related("category")
-    return render(request, "store/product_list.html", {"products": qs, "title": "Best Sellers"})
+    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
+    paginator = Paginator(qs, settings.PRODUCTS_PER_PAGE)
+    try:
+        products = paginator.page(request.GET.get("page"))
+    except (PageNotAnInteger, EmptyPage):
+        products = paginator.page(1)
+    return render(request, "store/product_list.html", {"products": products, "title": "Best Sellers"})
 
 
 def new_arrivals(request):
     qs = Product.objects.filter(is_new_arrival=True, is_active=True).select_related("category")
-    return render(request, "store/product_list.html", {"products": qs, "title": "New Arrivals"})
+    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
+    paginator = Paginator(qs, settings.PRODUCTS_PER_PAGE)
+    try:
+        products = paginator.page(request.GET.get("page"))
+    except (PageNotAnInteger, EmptyPage):
+        products = paginator.page(1)
+    return render(request, "store/product_list.html", {"products": products, "title": "New Arrivals"})
 
 
 def search_suggestions(request):
@@ -460,12 +481,20 @@ def order_confirmation(request, order_number):
 
 @login_required
 def my_orders(request):
-    """User's order history."""
-    orders = (
+    """User's order history — paginated (order rows carry address snapshots,
+    so loading every order at once wastes RAM on long histories)."""
+    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
+    qs = (
         request.user.orders.select_related("user")
         .prefetch_related("items")
         .order_by("-created_at")
     )
+    paginator = Paginator(qs, settings.DASHBOARD_PER_PAGE)
+    try:
+        orders = paginator.page(request.GET.get("page"))
+    except (PageNotAnInteger, EmptyPage):
+        orders = paginator.page(1)
     return render(request, "store/my_orders.html", {"orders": orders})
 
 
@@ -492,13 +521,15 @@ def add_review(request, product_id):
         review.product = product
         review.user = request.user
         review.save()
-        # Recompute rating avg/count
-        approved = product.reviews.filter(is_approved=True)
-        count = approved.count()
+        # Recompute rating avg/count — single aggregate query (the old code
+        # loaded every review row into memory to average ratings in Python).
+        stats = product.reviews.filter(is_approved=True).aggregate(
+            avg=Avg("rating"), count=Count("pk")
+        )
+        count = stats["count"]
         if count:
-            avg = sum(r.rating for r in approved) / count
             Product.objects.filter(pk=product.pk).update(
-                rating_avg=round(avg, 2), rating_count=count
+                rating_avg=round(stats["avg"], 2), rating_count=count
             )
         messages.success(request, "Thank you for your review!")
     else:
@@ -511,9 +542,11 @@ def delete_review(request, review_id):
     review = get_object_or_404(Review, pk=review_id, user=request.user)
     product = review.product
     review.delete()
-    approved = product.reviews.filter(is_approved=True)
-    count = approved.count()
-    avg = sum(r.rating for r in approved) / count if count else 0
-    Product.objects.filter(pk=product.pk).update(rating_avg=round(avg, 2), rating_count=count)
+    stats = product.reviews.filter(is_approved=True).aggregate(
+        avg=Avg("rating"), count=Count("pk")
+    )
+    count = stats["count"]
+    avg = round(stats["avg"], 2) if count else 0
+    Product.objects.filter(pk=product.pk).update(rating_avg=avg, rating_count=count)
     messages.success(request, "Review deleted.")
     return redirect("store:product_detail", slug=product.slug)

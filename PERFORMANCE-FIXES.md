@@ -1,0 +1,72 @@
+# Craft & Crochet — Performance Optimization (স্লো সাইট ফিক্স)
+
+**তারিখ:** ২০২৬-১২-১৭ · **স্কোপ:** সাইট স্লো হওয়া + RAM ব্যবহার কমানো
+
+সাইট স্লো লাগার ৩টা আলাদা কারণ ছিল — সার্ভার সাইড কুয়েরি বর্জন, ফ্রন্টএন্ড লোডিং, আর RAM নষ্ট। নিচে কী কী ঠিক করা হয়েছে সব তালিকা করা হলো।
+
+---
+
+## ১. ফ্রন্টএন্ড — পেজ দেখা দিতে যে দেরি হতো (সবচেয়ে বড় কারণ)
+
+| সমস্যা | আগে | এখন |
+|---|---|---|
+| CSS `@import` চেইন | ব্রাউজার **৭টা ফাইল সিরিয়ালি** ডাউনলোড করত (`main.css` → ৭টা @import), ততক্ষণ কিছুই রেন্ডার হতো না | ৭টা ফাইল এক `main.css`-এ ইনলাইন — **১টা রিকোয়েস্ট** |
+| Lucide icons JS | `unpkg.com/lucide@latest` — প্রতি ভিজিটে রিডাইরেক্ট, ক্যাশ নেই, স্লো CDN | `cdn.jsdelivr.net/npm/lucide@0.462.0` — pin করা ভার্সন, CDN এজ ক্যাশ (storefront + dashboard দুই জায়গায়) |
+| হিরো ছবি | 1448px ফটো, ২৮৮–২৯৬ KB | 1000px + প্রগ্রেসিভ JPEG: **132 KB / 94 KB / 65 KB** (~৬০% কম) |
+| Layout shift | হিরো ছবিতে width/height নেই — টেক্সট লাফাত | `width`/`height` অ্যাট্রিবিউট + `decoding="async"` |
+| প্রোডাক্ট/ব্লগ ছবি | ফুল-সাইজ অরিজিনাল সার্ভ হতো | নতুন `smart_img` ফিল্টার — Cloudinary হলে `f_auto,q_auto,w_600` ট্রান্সফরমেশন বসে (2 MB ফটো ≈ 40–80 KB WebP হয়ে যায়); লোকাল মিডিয়া হলে URL অপরিবর্তিত |
+
+## ২. সার্ভার — প্রতি পেজে অতিরিক্ত ডেটাবেস কুয়েরি (Neon-এ প্রতি কুয়েরি ~২০–৫০ms, এটাই ল্যাগ)
+
+| জায়গা | আগে | এখন |
+|---|---|---|
+| `cart_context` (প্রতিটা পেজে চলে) | ৪–৫টা কুয়েরি, প্রতিটা CartItem রো মেমোরিতে লোড হয়ে Python-এ sum হতো | **১টা aggregate কুয়েরি** (count + total SQL-এই হিসাব), কোনো রো লোড হয় না |
+| `SiteSettings` + navbar categories | প্রতি রিকোয়েস্টে ২টা কুয়েরি, ক্যাশ ছিল না | **৫ মিনিট ক্যাশ** — প্রায় সব রিকোয়েস্টে ০ কুয়েরি |
+| `Cart.subtotal/item_count/discount` properties | টেমপ্লেট একই প্রপার্টি ৩–৪ বার ডাকলে **বারবার কুয়েরি** + সব রো মেমোরিতে | SQL aggregate + ইনস্ট্যান্স-মেমোইজেশন — cart পেজ **১৬ → ৮ কুয়েরি** |
+| Review rating রি-ক্যালকুলেশন | সব রিভিউ রো লোড করে Python-এ গড় | `Avg()`/`Count()` aggregate — ১ কুয়েরি |
+
+## ৩. RAM — মেমোরি নষ্ট করার জায়গা
+
+| সমস্যা | ফিক্স |
+|---|---|
+| `category_detail`, `best_sellers`, `new_arrivals`, `my_orders` — **সব রো একসাথে** লোড হতো (১০০০ প্রোডাক্ট = ১০০০ অবজেক্ট RAM-এ) | চারটা ভিউতেই **pagination (১২/পেজ)** + টেমপ্লেটে pagination UI যোগ |
+| gunicorn worker-রা আলাদাভাবে Django লোড করত → RAM ডুপ্লিকেট | Procfile-এ **`--preload`** (কপি-অন-রাইটে মেমোরি শেয়ার) + `--timeout 60` |
+| Dashboard আপলোড: 2–5 MB ফোন ফটো হুবহু সেভ হতো | নতুন `store/image_utils.resize_upload` — আপলোড হওয়ার সময়ই 800px-এ রিসাইজ + EXIF রোটেশন ফিক্স; Cloudinary স্টোরেজ হলে স্কিপ (display-side transform আছে) |
+
+## ৪. যা ইচ্ছাকৃতভাবে বদলানো হয়নি
+
+- **Google Fonts-এর ওয়েট তালিকা** — CSS-এ Quicksand 500/700/800 আর Dancing Script 700 (ব্র্যান্ড লোগো) ব্যবহৃত; কমালে লোগো/হেডিংয়ের চেহারা বদলে যেত। ব্রাউজার যা রেন্ডার হয় তাই-ই ডাউনলোড করে, তাই এটা রাখাই ঠিক।
+- ফ্রাগমেন্ট/ফুল-পেজ ক্যাশ — প্রোডাক্ট কার্ডে per-user wishlist বাটন ও `{% csrf_token %}` আছে; ক্যাশ করলে অন্য ইউজারের cart/CSRF ভেঙে যেত। বদলে query-level অপটিমাইজেশন করা হয়েছে।
+
+## ৫. প্রোডাক্ট পোস্ট না হওয়ার ফিক্স (২য় ধাপ)
+
+**স্টোরেজ প্ল্যান:** লেখা/ডেটা → **Neon Postgres** (`DATABASE_URL`), ছবি → **Cloudinary** (`CLOUDINARY_URL`)। দুটোই settings-এ ওয়্যার করা আছে।
+
+| বাগ | কারণ | ফিক্স |
+|---|---|---|
+| CLOUDINARY_URL দিলে প্রোডাক্ট/সব আপলোড 500 | settings-এ `cloudinary.storage.CloudinaryMediaStorage` ব্যাকএন্ড ব্যবহার করা হয়েছিল — এই ক্লাস `cloudinary` প্যাকেজের **কোনো ভার্সনেই নেই** (টেস্ট করে প্রমাণিত: 1.44 ও 1.48 দুটোতেই ImportError) | `django-cloudinary-storage` প্যাকেজ (requirements যোগ হয়েছে) + backend `cloudinary_storage.storage.MediaCloudinaryStorage` + INSTALLED_APPS-এ `cloudinary_storage` |
+| একই নামের প্রোডাক্ট দ্বিতীয়বার পোস্ট করলে 500 | slug unique কিন্তু slugify রেজাল্ট আগেরটার সাথে মিলে যেত → IntegrityError | নতুন `core/utils.unique_slug` — `-2`, `-3`… সাফিক্স; Product/Category/BlogCategory/BlogPost সব মডেলে বসানো |
+| **বাংলা নামের প্রোডাক্ট পোস্টই হতো না** | `slugify()` ASCII না-হলে সব অক্ষর মুছে খালি slug বানাত → crash | ASCII slug → fallback unicode slug (বাংলা অক্ষর থাকে, URL-এ encode হয়) → তাও খালি হলে random slug |
+| বড় আপলোড ছবি হুবহু সেভ হতো | resize শেষে একই নামে সেভ করলে storage random নতুন নাম দিত, মডেল পুরনো ফাইলে থেকে যেত | আগে পুরনো ফাইল delete, তারপর একই নামে রিসাইজড ফাইল লেখা হয় |
+
+## ৬. ৩টা ডেমো প্রোডাক্ট
+
+নতুন কমান্ড: `python manage.py seed_demo_products` — **release/build step-এ অটো চলে** (Procfile + build.sh), তাই পরের deploy-এই চলে আসবে:
+
+1. **Handmade Red Rose Crochet Bouquet** — ৳850 → **৳749** (Crochet Bouquets, featured + best seller)
+2. **Crochet Coaster Set with Rose Design** — **৳350** (Home & Kitchen, featured + new arrival)
+3. **Crochet Baby Shoes with White Strap** — **৳550** (Baby & Kids, new arrival + trending)
+
+প্রতিটার সাথে ছবি, stock, বর্ণনা — সব দেওয়া। কমান্ড idempotent: বারবার চালালেও ডুপ্লিকেট হবে না। চাইলে dashboard থেকে এডিট/ডিলিট করতে পারবেন।
+
+## ৭. ভেরিফিকেশন
+
+`python manage.py check` → 0 issue (SQLite ও CLOUDINARY_URL-সহ দুই মোডেই) · টেস্ট-ক্লায়েন্টে home/shop/category/product/cart/blog/dashboard/my-orders সব 200 · dashboard ফর্ম থেকে প্রোডাক্ট + ছবি পোস্ট 302 ✔ · ডুপ্লিকেট ও বাংলা নাম পোস্ট সফল ✔ · seed কমান্ড ২ বার চালানো = দ্বিতীয়বার সব skip ✔ · CLOUDINARY_URL সেট করলে default storage = MediaCloudinaryStorage ✔
+
+## ডিপ্লয়
+
+আগের মতোই: জিপ আপলোড → `bash build.sh` / Render deploy. `.env`/Render-এ এই দুটো ভেরিয়েবল রাখুন —
+- `DATABASE_URL=postgresql://...` (Neon) → লেখা/ডেটা এখানে
+- `CLOUDINARY_URL=cloudinary://...` → ছবি এখানে
+
+নতুন মাইগ্রেশন লাগবে না; `django-cloudinary-storage` requirements.txt-এ যোগ হয়েছে, deploy সময় অটো ইনস্টল হবে।
