@@ -58,3 +58,25 @@ class Wishlist(models.Model):
 
     def __str__(self):
         return f"{self.user.username} → {self.product.name}"
+
+
+class PasswordResetOTP(models.Model):
+    """Hashed 6-digit password-reset code — see accounts/otp.py.
+
+    Only a salted PBKDF2 hash of the code is stored (never the code itself);
+    `attempts` caps wrong entries, `expires_at` enforces the 5-minute TTL and
+    `is_used` marks codes that were verified, superseded or locked.
+    """
+    email = models.EmailField(db_index=True, max_length=254)
+    code_hash = models.CharField(max_length=128)
+    salt = models.CharField(max_length=32)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"OTP for {self.email} ({'used' if self.is_used else 'active'})"

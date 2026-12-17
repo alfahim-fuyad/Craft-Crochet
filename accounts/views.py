@@ -1,30 +1,27 @@
-"""Accounts views: signup, login, Google Sign-In, profile, addresses, wishlist, password reset."""
-from django.conf import settings
+"""Accounts views: signup, login, Google Sign-In, profile, addresses, wishlist, password reset (email OTP)."""
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash, get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import EmailMessage
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.crypto import get_random_string
-from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.cache import never_cache
 
+from accounts import otp as otp_utils
 from accounts.forms import (
     SignUpForm, LoginForm, ProfileForm, UserEditForm,
     AddressForm, CustomPasswordChangeForm,
     PasswordResetRequestForm, SetNewPasswordForm, unique_username,
 )
-from accounts.models import Profile, Address, Wishlist
+from accounts.models import PasswordResetOTP, Profile, Address, Wishlist
 from accounts.oauth import (
     GoogleOAuthError, google_configured, google_authorize_url,
     google_exchange_code, google_fetch_userinfo,
 )
-from core.i18n_local import set_lang, get_lang
+from core.i18n_local import set_lang
+from core.ratelimit import client_ip, hit
 from store.models import Product
 
 User = get_user_model()
@@ -61,14 +58,20 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect("accounts:profile")
     if request.method == "POST":
-        form = LoginForm(request, data=request.POST)
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            # Remember me → 2-week cookie; otherwise the session ends with the browser.
-            request.session.set_expiry(_REMEMBER_ME_AGE if request.POST.get("remember") else 0)
-            messages.success(request, "Welcome back! You're now signed in.")
-            return redirect(_safe_next(request))
+        # Brute-force guard — per-IP fixed window (see core/ratelimit.py)
+        allowed, _retry = hit("login:" + client_ip(request), limit=20, window=900)
+        if not allowed:
+            form = LoginForm()
+            form.add_error(None, "Too many sign-in attempts. Please try again in a few minutes.")
+        else:
+            form = LoginForm(request, data=request.POST)
+            if form.is_valid():
+                user = form.get_user()
+                login(request, user)
+                # Remember me → 2-week cookie; otherwise the session ends with the browser.
+                request.session.set_expiry(_REMEMBER_ME_AGE if request.POST.get("remember") else 0)
+                messages.success(request, "Welcome back! You're now signed in.")
+                return redirect(_safe_next(request))
     else:
         form = LoginForm()
     return render(request, "accounts/login.html", {"form": form})
@@ -299,70 +302,196 @@ def remove_from_wishlist(request, product_id):
     return redirect("accounts:wishlist")
 
 
-# ---------- Password reset (email link, single-use time-limited token) ----------
+# ---------- Password reset — email OTP (hashed 6-digit code, 5-minute TTL) ----------
 
-def _send_reset_email(request, user):
-    """Render + send the bilingual reset email with the user's one-time token."""
-    set_lang(request.session.get("lang", "en"))
-    uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
-    reset_url = request.build_absolute_uri(
-        reverse("accounts:reset_confirm", kwargs={"uidb64": uidb64, "token": token}))
-    html = render_to_string("emails/password_reset_email.html", {
-        "user": user,
-        "reset_url": reset_url,
-        "expiry_hours": settings.PASSWORD_RESET_TIMEOUT // 3600,
-    }, request=request)
-    subject = ("পাসওয়ার্ড রিসেট করুন — Crafts with Emma" if get_lang() == "bn"
-               else "Reset your password — Crafts with Emma")
-    msg = EmailMessage(subject, html, settings.DEFAULT_FROM_EMAIL, [user.email])
-    msg.content_subtype = "html"
-    msg.send()
+# Session keys for the reset flow: the email being verified, the flag marking
+# "this browser proved it controls the email" and when the last code was sent
+# (resend cooldown also covers emails that belong to no account).
+_RESET_EMAIL_KEY = "pw_reset_email"
+_RESET_VERIFIED_KEY = "pw_reset_verified"
+_RESET_SENT_AT_KEY = "pw_reset_sent_at"
+
+
+def _clear_reset_session(request):
+    """Forget any in-progress reset (email, verified flag, sent timestamp)."""
+    for key in (_RESET_EMAIL_KEY, _RESET_VERIFIED_KEY, _RESET_SENT_AT_KEY):
+        request.session.pop(key, None)
+
+
+def _session_email(request):
+    return (request.session.get(_RESET_EMAIL_KEY) or "").strip().lower()
+
+
+def _get_user_for_reset(request):
+    """The active user bound to the current reset session, or None."""
+    email = _session_email(request)
+    if not email:
+        return None
+    return User.objects.filter(email__iexact=email, is_active=True).first()
+
+
+def _latest_code(request):
+    """The most recent unused OTP for the session email (may already be expired)."""
+    email = _session_email(request)
+    if not email:
+        return None
+    return (PasswordResetOTP.objects
+            .filter(email=email, is_used=False)
+            .order_by("-created_at")
+            .first())
+
+
+def _resend_cooldown_left(request):
+    """Seconds until another code may be requested (DB row or session, whichever is newer)."""
+    email = _session_email(request)
+    left = 0
+    record = (PasswordResetOTP.objects.filter(email=email)
+              .order_by("-created_at").first()) if email else None
+    if record is not None:
+        elapsed = (timezone.now() - record.created_at).total_seconds()
+        left = max(left, otp_utils.RESEND_COOLDOWN_SECONDS - elapsed)
+    sent_at = request.session.get(_RESET_SENT_AT_KEY)
+    if sent_at:
+        elapsed = timezone.now().timestamp() - float(sent_at)
+        left = max(left, otp_utils.RESEND_COOLDOWN_SECONDS - elapsed)
+    return max(0, int(left + 0.999))  # ceil — never show 0 while still blocked
+
+
+def _send_code(request, email):
+    """Create a fresh OTP and email it to `email`. Raises on SMTP failure."""
+    set_lang(request.session.get("lang", "en"))  # email in the visitor's language
+    _, code = otp_utils.create_otp(email)
+    otp_utils.send_otp_email(email, code)
+    request.session[_RESET_EMAIL_KEY] = email
+    request.session[_RESET_VERIFIED_KEY] = False
+    request.session[_RESET_SENT_AT_KEY] = timezone.now().timestamp()
 
 
 @never_cache
 def forgot_password(request):
-    """Ask for the email, send the reset link. Always redirects to the generic
-    "check your inbox" page — the response never reveals whether the account exists."""
-    form = PasswordResetRequestForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        email = form.cleaned_data["email"].strip().lower()
-        users = list(User.objects.filter(email__iexact=email, is_active=True))
-        if users:
-            try:
-                for user in users:
-                    _send_reset_email(request, user)
-            except Exception:
-                messages.error(request, "We couldn't send the email right now. Please try again later.")
-                return redirect("accounts:forgot_password")
-        return redirect("accounts:reset_sent")
+    """Ask for the email and send a 6-digit OTP. The response never reveals
+    whether the account exists — everyone lands on the code-entry page."""
+    if request.method == "POST":
+        allowed, _retry = hit("pwreq:" + client_ip(request), limit=10, window=600)
+        if not allowed:
+            messages.error(request, "Too many attempts. Please try again in a few minutes.")
+            return redirect("accounts:forgot_password")
+        form = PasswordResetRequestForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"].strip().lower()
+            if User.objects.filter(email__iexact=email, is_active=True).exists():
+                try:
+                    _send_code(request, email)
+                except Exception:
+                    messages.error(request, "We couldn't send the email right now. Please try again later.")
+                    return redirect("accounts:forgot_password")
+            else:
+                # Unknown email — remember it anyway so the next page looks
+                # identical (no user enumeration), but nothing is sent.
+                request.session[_RESET_EMAIL_KEY] = email
+                request.session[_RESET_VERIFIED_KEY] = False
+                request.session[_RESET_SENT_AT_KEY] = timezone.now().timestamp()
+            return redirect("accounts:otp_verify")
+    else:
+        form = PasswordResetRequestForm()
     return render(request, "accounts/forgot_password.html", {"form": form})
 
 
 @never_cache
-def reset_sent(request):
-    return render(request, "accounts/password_reset_sent.html")
+def otp_verify(request):
+    """Enter / resend the 6-digit code. Cooldown and attempt caps live on the
+    server (DB row + session), so refreshing the page can't bypass them."""
+    email = _session_email(request)
+    if not email:
+        messages.info(request, "Please enter your email first to get a code.")
+        return redirect("accounts:forgot_password")
 
+    error_code, error_n = "", 0  # interpolated by the template ({n})
 
-def _resolve_user(uidb64):
-    try:
-        return User.objects.get(pk=force_str(urlsafe_base64_decode(uidb64)))
-    except (User.DoesNotExist, TypeError, ValueError, OverflowError):
-        return None
+    if request.method == "POST":
+        action = request.POST.get("action", "verify")
+        if action == "resend":
+            allowed, retry_after = hit("pwresend:" + client_ip(request), limit=10, window=3600)
+            if not allowed:
+                error_code, error_n = "ratelimit", retry_after
+            elif _resend_cooldown_left(request) > 0:
+                error_code, error_n = "cooldown", _resend_cooldown_left(request)
+            elif _get_user_for_reset(request) is not None:
+                try:
+                    _send_code(request, email)
+                except Exception:
+                    error_code = "send_failed"
+                else:
+                    messages.success(request, "A new code has been sent to your email.")
+                if not error_code:
+                    return redirect("accounts:otp_verify")
+            else:
+                # Unknown email: stay silent, but still honour the cooldown.
+                request.session[_RESET_SENT_AT_KEY] = timezone.now().timestamp()
+                return redirect("accounts:otp_verify")
+        else:  # action == verify
+            allowed, retry_after = hit("pwverify:" + client_ip(request), limit=20, window=900)
+            record = _latest_code(request)
+            code = (request.POST.get("code") or "").strip()
+            if not allowed:
+                error_code, error_n = "ratelimit", retry_after
+            elif not code:
+                error_code = "empty"
+            elif record is None or record.expires_at <= timezone.now():
+                error_code = "expired"
+            elif record.attempts >= otp_utils.MAX_ATTEMPTS:
+                record.is_used = True
+                record.save(update_fields=["is_used"])
+                error_code = "locked"
+            elif otp_utils.verify_code(record, code):
+                record.is_used = True
+                record.save(update_fields=["is_used"])
+                request.session[_RESET_VERIFIED_KEY] = True
+                request.session.cycle_key()  # fresh session id after the privileged step
+                return redirect("accounts:reset_password")
+            else:
+                record.attempts += 1
+                record.save(update_fields=["attempts"])
+                left = otp_utils.MAX_ATTEMPTS - record.attempts
+                if left <= 0:
+                    record.is_used = True
+                    record.save(update_fields=["is_used"])
+                    error_code = "locked"
+                else:
+                    error_code, error_n = "wrong", left
+
+    record = _latest_code(request)
+    expired = record is None or record.expires_at <= timezone.now()
+    return render(request, "accounts/otp_verify.html", {
+        "email_masked": otp_utils.masked_email(email),
+        "expired": expired,
+        "cooldown_left": _resend_cooldown_left(request),
+        "error_code": error_code,
+        "error_n": error_n,
+    })
 
 
 @never_cache
-def reset_confirm(request, uidb64, token):
-    """Single-use confirmation page: Django's token expires after
-    PASSWORD_RESET_TIMEOUT and is invalidated the moment the password changes."""
-    user = _resolve_user(uidb64)
-    if user is None or not default_token_generator.check_token(user, token):
-        messages.error(request, "This password reset link is invalid or has expired. Please request a new one.")
+def reset_password(request):
+    """OTP-verified step: New Password + Confirm Password, then back to Sign In."""
+    if not request.session.get(_RESET_VERIFIED_KEY):
         return redirect("accounts:forgot_password")
+    user = _get_user_for_reset(request)
+    if user is None:
+        _clear_reset_session(request)
+        return redirect("accounts:forgot_password")
+
     if request.method == "POST":
+        allowed, _retry = hit("pwset:" + client_ip(request), limit=10, window=600)
+        if not allowed:
+            messages.error(request, "Too many attempts. Please try again in a few minutes.")
+            return redirect("accounts:reset_password")
         form = SetNewPasswordForm(user, request.POST)
         if form.is_valid():
             form.save()
+            # Any code for this email is dead once the password changes.
+            PasswordResetOTP.objects.filter(email__iexact=user.email).update(is_used=True)
+            _clear_reset_session(request)
             messages.success(request, "Your password has been reset. Please sign in with your new password.")
             return redirect("accounts:login")
     else:

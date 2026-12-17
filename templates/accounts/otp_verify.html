@@ -18,7 +18,21 @@
           <span>{% tr %}This code has expired or is no longer valid. Request a new one below — it takes a minute.{% endtr %}</span>
         </div>
       {% endif %}
-      {% if error %}<div class="alert alert-danger py-2 small otp-error">{{ error }}</div>{% endif %}
+      {% if error_code == "wrong" %}
+        <div class="alert alert-danger py-2 small otp-error">{% tr n=error_n %}Incorrect code. You have {n} attempts remaining.{% endtr %}</div>
+      {% elif error_code == "locked" %}
+        <div class="alert alert-danger py-2 small otp-error">{% tr %}Too many incorrect attempts. This code is now locked — please request a new one.{% endtr %}</div>
+      {% elif error_code == "expired" %}
+        <div class="alert alert-danger py-2 small otp-error">{% tr %}This code has expired or is no longer valid. Request a new one below.{% endtr %}</div>
+      {% elif error_code == "empty" %}
+        <div class="alert alert-danger py-2 small otp-error">{% tr %}Please enter the 6-digit code.{% endtr %}</div>
+      {% elif error_code == "cooldown" %}
+        <div class="alert alert-info py-2 small otp-error">{% tr n=error_n %}Please wait {n}s before requesting another code.{% endtr %}</div>
+      {% elif error_code == "ratelimit" %}
+        <div class="alert alert-danger py-2 small otp-error">{% tr %}Too many attempts. Please try again in a few minutes.{% endtr %}</div>
+      {% elif error_code == "send_failed" %}
+        <div class="alert alert-danger py-2 small otp-error">{% tr %}We couldn't send the email right now. Please try again later.{% endtr %}</div>
+      {% endif %}
 
       <form method="post" novalidate class="otp-form">
         {% csrf_token %}
