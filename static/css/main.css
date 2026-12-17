@@ -2234,6 +2234,8 @@ small { font-size: var(--text-sm); }
   gap: 0.75rem;
   margin-bottom: 1.25rem;
 }
+/* Only the Google button in the row (Facebook link hidden) → full width */
+.auth-social.auth-social-single { grid-template-columns: 1fr; }
 .social-btn {
   display: inline-flex;
   align-items: center;

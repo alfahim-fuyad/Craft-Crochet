@@ -8,15 +8,16 @@
       <h1 class="auth-title">{% tr %}Welcome Back{% endtr %}</h1>
       <p class="auth-subtitle">{% tr %}Sign in to your account to continue shopping{% endtr %}</p>
 
-      {% if google_oauth %}
-        <div class="auth-social">
-          {% include "includes/google_btn.html" %}
+      {% comment %} Google option is always shown; the Facebook link stays tied to its setting. {% endcomment %}
+      <div class="auth-social{% if not google_oauth %} auth-social-single{% endif %}">
+        {% include "includes/google_btn.html" %}
+        {% if google_oauth %}
           <a href="{{ facebook_url }}" target="_blank" class="social-btn facebook">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.297 2 9.5 3.657 9.5 6.7v2.8H7v4h2.5V22h4.5v-8.5z" fill="currentColor"/></svg> Facebook
           </a>
-        </div>
-        <div class="auth-divider"><span>{% tr %}or sign in with email{% endtr %}</span></div>
-      {% endif %}
+        {% endif %}
+      </div>
+      <div class="auth-divider"><span>{% tr %}or sign in with email{% endtr %}</span></div>
 
       <form method="post">
         {% csrf_token %}
