@@ -262,38 +262,30 @@
     var phone = widget.getAttribute("data-phone") || "";
     var freeShip = widget.getAttribute("data-free-ship") || "1000";
     var quickBox = body.querySelector("[data-chat-quick]");
+    var CHAT_I18N = (window.CC.i18n && window.CC.i18n.chat) || {};
     var QUICK = {
-      shipping: "Shipping Info",
-      track: "Track My Order",
-      cod: "Cash on Delivery",
-      human: "Talk to a Human",
-      offers: "Offers & Discounts",
-      returns: "Return Policy",
-      products: "Handmade Products"
+      shipping: (CHAT_I18N.quick && CHAT_I18N.quick.shipping) || "Shipping Info",
+      track: (CHAT_I18N.quick && CHAT_I18N.quick.track) || "Track My Order",
+      cod: (CHAT_I18N.quick && CHAT_I18N.quick.cod) || "Cash on Delivery",
+      human: (CHAT_I18N.quick && CHAT_I18N.quick.human) || "Talk to a Human",
+      offers: (CHAT_I18N.quick && CHAT_I18N.quick.offers) || "Offers & Discounts",
+      returns: (CHAT_I18N.quick && CHAT_I18N.quick.returns) || "Return Policy",
+      products: (CHAT_I18N.quick && CHAT_I18N.quick.products) || "Handmade Products"
     };
 
-    // Keyword rules — first match wins, word-boundary aware. Keep answers short and factual.
+    // Keyword rules — first match wins, word-boundary aware. Answers come
+    // from the page-rendered CC.i18n.chat.answers (current language).
     var RULES = [
-      { k: ["shipping", "shipment", "deliver", "delivery", "courier", "charge", "pathabo", "pathate"], a:
-        "We deliver all over Bangladesh via trusted couriers 🚚\n• FREE shipping on orders over ৳" + freeShip + "\n• Standard delivery: 2–4 working days\n• Delivery charge depends on your area" },
-      { k: ["track", "order status", "where is my order", "my order", "order number", "order kothay"], a:
-        "You can track your order from My Account → My Orders 📦\nOr reply here with your order number (e.g. #1024) and our team will check it for you." },
-      { k: ["cod", "cash on delivery", "payment", "pay", "bkash", "nagad", "card", "taka den"], a:
-        "Yes! Cash on Delivery is available all over Bangladesh 💵\nYou can also pay online at checkout (bKash / Nagad / card, depending on availability)." },
-      { k: ["return", "refund", "exchange", "replace", "damaged", "faulty", "broke"], a:
-        "If a product arrives damaged or isn't what you ordered, contact us within 7 days of delivery and we'll replace it or refund you — no hassle. 🤝" },
-      { k: ["offer", "discount", "coupon", "promo", "sale", "code", "cheap", "dam koto"], a:
-        "Use code CRAFT15 at checkout for 15% OFF orders above ৳500 🎁\nNew offers are also announced on our Facebook page." },
-      { k: ["handmade", "custom", "bulk", "wholesale", "crochet", "handmade kori"], a:
-        "Every piece is handmade in Dhaka by skilled local artisans 🧶\nFor custom colours, designs or bulk orders, message us on Facebook — we'd love to craft something special for you!" },
-      { k: ["product", "flower", "bag", "toy", "earring", "coaster", "scarf", "hat", "bouquet"], a:
-        "We have 6 handmade categories — crochet flowers, bags, home decor, toys, clothing and earrings 🧶\nBrowse them from the Shop menu, or ask me about any specific item!" },
-      { k: ["human", "agent", "call", "phone", "contact", "talk", "whatsapp", "messenger"], a:
-        "Sure! Our team is one tap away 👇\n• Tap \"Continue on Messenger\" below\n• Or call / WhatsApp: " + phone + "\nWe usually reply within minutes." },
-      { k: ["hi", "hello", "salam", "assalamu", "hey", "hii", "hello there", "good morning", "good evening"], a:
-        "Hello! 👋 How can we help you today? Ask me about shipping, orders, payments or our handmade collection." },
-      { k: ["thanks", "thank you", "thnx", "tnx", "dhonnobad"], a:
-        "You're most welcome! 💚 If you need anything else, just ask — we're happy to help." }
+      { k: ["shipping", "shipment", "deliver", "delivery", "courier", "charge", "pathabo", "pathate", "ডেলিভারি", "শিপিং", "পাঠাব"], a: "shipping" },
+      { k: ["track", "order status", "where is my order", "my order", "order number", "order kothay", "ট্র্যাক", "অর্ডার"], a: "track" },
+      { k: ["cod", "cash on delivery", "payment", "pay", "bkash", "nagad", "card", "taka den", "পেমেন্ট", "টাকা"], a: "cod" },
+      { k: ["return", "refund", "exchange", "replace", "damaged", "faulty", "broke", "রিটার্ন", "ফেরত"], a: "returns" },
+      { k: ["offer", "discount", "coupon", "promo", "sale", "code", "cheap", "dam koto", "অফার", "ছাড়"], a: "offers" },
+      { k: ["handmade", "custom", "bulk", "wholesale", "crochet", "handmade kori", "হ্যান্ডমেড", "কাস্টম"], a: "products" },
+      { k: ["product", "flower", "bag", "toy", "earring", "coaster", "scarf", "hat", "bouquet", "প্রোডাক্ট", "ফুল", "ব্যাগ", "খেলনা"], a: "products" },
+      { k: ["human", "agent", "call", "phone", "contact", "talk", "whatsapp", "messenger", "কথা", "ফোন"], a: "human" },
+      { k: ["hi", "hello", "salam", "assalamu", "hey", "hii", "hello there", "good morning", "good evening", "হ্যালো", "আসসালাম"], a: "greet" },
+      { k: ["thanks", "thank you", "thnx", "tnx", "dhonnobad", "ধন্যবাদ"], a: "thanks" }
     ];
 
     function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
@@ -308,8 +300,9 @@
     });
 
     function answerFor(text) {
+      var answers = CHAT_I18N.answers || {};
       for (var i = 0; i < MATCHERS.length; i++) {
-        if (MATCHERS[i] && MATCHERS[i].test(text)) return RULES[i].a;
+        if (MATCHERS[i] && MATCHERS[i].test(text)) return answers[RULES[i].a] || null;
       }
       return null;
     }
@@ -340,9 +333,10 @@
 
     function botReply(userText) {
       var answer = answerFor((userText || "").toLowerCase()) ||
+        ((CHAT_I18N.answers && CHAT_I18N.answers.fallback) ||
         "Thanks for your message! 💚 For anything specific our team is one tap away — " +
         "\"Continue on Messenger\" below or call " + phone +
-        ".\nMeanwhile you can ask me about shipping, orders, payments or products.";
+        ".\nMeanwhile you can ask me about shipping, orders, payments or products.");
 
       // Typing indicator
       var typing = document.createElement("div");
@@ -487,6 +481,17 @@
   }
 
   window.CC = window.CC || {};
+  /* CC.t(str) — translate a server-returned message (or any string) into the
+     current storefront language using the map + regex patterns from the page. */
+  window.CC.t = function (str) {
+    var i18n = window.CC.i18n || {};
+    if (!str || i18n.lang !== "bn") return str;
+    if (i18n.toastMap && i18n.toastMap[str]) return i18n.toastMap[str];
+    (i18n.toastPatterns || []).forEach(function (p) {
+      str = str.replace(new RegExp(p[0]), p[1]);
+    });
+    return str;
+  };
   /**
    * CC.toast({ message, type, duration }) — type: success|error|info|warning|heart|cart
    * duration defaults to 3000ms to match the flash-message UX.
@@ -530,10 +535,11 @@
     });
   }
   function setHeartState(productId, active) {
+    var i18n = window.CC.i18n || {};
     document.querySelectorAll('[data-wishlist-toggle="' + productId + '"]').forEach(function (btn) {
       btn.classList.toggle("is-active", active);
       var label = btn.querySelector("[data-wishlist-label]");
-      if (label) label.textContent = active ? "In Your Wishlist" : "Add to Wishlist";
+      if (label) label.textContent = active ? (i18n.inWishlist || "In Your Wishlist") : (i18n.addWishlist || "Add to Wishlist");
     });
   }
   function postAjax(form) {
@@ -557,9 +563,9 @@
       postAjax(form).then(function (data) {
         if (data && data.ok) {
           updateCartHud(data.count, data.total);
-          CC.toast({ message: data.message || "Added to cart.", type: "cart" });
+          CC.toast({ message: CC.t(data.message) || CC.i18n.addedToCart, type: "cart" });
         } else {
-          CC.toast({ message: (data && data.message) || "Could not add to cart.", type: "error" });
+          CC.toast({ message: CC.t((data && data.message)) || CC.i18n.notAdded, type: "error" });
         }
       }).catch(function () {
         form.submit(); // network hiccup → classic POST still works
@@ -575,7 +581,7 @@
         if (data && data.ok) {
           updateWishlistHud(data.count);
           if (productId) setHeartState(productId, data.added);
-          CC.toast({ message: data.message || "Added to wishlist.", type: "heart" });
+          CC.toast({ message: CC.t(data.message) || CC.i18n.addedWishlist, type: "heart" });
         }
       }).catch(function () {
         form.submit();
@@ -599,7 +605,7 @@
               if (!document.querySelector("[data-wishlist-item]")) window.location.reload();
             }, 320);
           }
-          CC.toast({ message: data.message || "Removed from wishlist.", type: "success" });
+          CC.toast({ message: CC.t(data.message) || CC.i18n.removedWishlist, type: "success" });
         }
       }).catch(function () {
         form.submit();

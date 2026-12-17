@@ -142,3 +142,17 @@
 **Free Shipping ৳500 সম্পূর্ণ:** SiteSettings model default (500) + migration (core.0002), seed_data announcement — DB-configured সাইটেও এখন ৳500 দেখায় (আগে শুধু settings.py বদলেছিল; DB ফিল্ড 1000 থাকায় badge-এ পুরনো মান দেখাচ্ছিল — ধরা পড়েছে ভিজুয়াল চেকে)।
 
 **ভেরিফিকেশন:** ৪টা স্মোক সুইট পাস · 375px স্ক্রিনশটে গ্যালারি/ব্যাজ/টাইটেল সব ফিট, overflow শূন্য · dashboard + home-এ "Crafts with Emma" · badge "Over ৳500"।
+
+## ১২. স্টোরফ্রন্ট দ্বিভাষিক — English ⇄ বাংলা (৭ম ধাপ)
+
+**সুইচার:** নেভবারে কমপ্যাক্ট `EN | বাং` পিল (ডেস্কটপ + মোবাইল)। ক্লিকে `core:set_language` সেশনে ভাষা সেভ করে একই পেজে ফিরিয়ে নিয়ে যায় (open-redirect গার্ডসহ)। `<html lang>` ডায়নামিক, ফন্ট (Noto Sans Bengali) আগে থেকেই লোডেড।
+
+**মেকানিজম:** gettext টুলচেইন ছাড়া লাইটওয়েট ডিকশনারি সিস্টেম — `core/translations.py`-তে ৩৭০+ জোড়া; `{% tr %}Add to Cart{% endtr %}` ব্লক ট্যাগ (ভ্যারিয়েবল interpolation সাপোর্ট: `{% tr n=stock %}In Stock ({n} available){% endtr %}`), `|tr` ফিল্টার (ডায়নামিক ভ্যালু — অর্ডার স্ট্যাটাস/পেমেন্ট), `|tr_html` ফিল্টার (Django ফর্ম এরর বাংলা)। ফিল্টারগুলো thread-local `core/i18n_local.py` থেকে ভাষা পড়ে (Django ফিল্টারে context পাওয়া যায় না)।
+
+**কভারেজ:** navbar/footer/chat widget/announcement (ডিফল্ট বার্তাগুলোর বাংলা), home hero+সব সেকশন, product card, shop+ফিল্টার+sort, category, product detail (ট্যাব/রিভিউ ফর্ম/trust badge), cart (কুপন/সারাংশ/ফ্রি-শিপিং বার), checkout (সব লেবেল), order detail+confirmation, my orders, wishlist, profile+সব অ্যাকাউন্ট পেজ (পাসওয়ার্ড/OTP/ঠিকানা), blog list+detail, about/contact/FAQ (প্রশ্ন-উত্তর দুই ভাষায়)/terms/privacy (সম্পূর্ণ বাংলা প্যারা), 404/500। FAQ-র পুরনো ৳1000 টেক্সটও dynamic threshold-এ ঠিক হয়েছে।
+
+**JavaScript:** toast + চ্যাট উইজেট (কুইক-রিপ্লাই, সব উত্তর, welcome/fallback) — সার্ভার সাইডে বর্তমান ভাষায় রেন্ডার হয়ে `CC.i18n`-এ আসে; সার্ভার মেসেজ ("X added to cart.") বাংলায় regex দিয়ে অনুবাদ হয় (`CC.t`)। চ্যাট রুল এখন বাংলা কিওয়ার্ডও বোঝে (ডেলিভারি/ট্র্যাক/ধন্যবাদ...)।
+
+**ড্যাশবোর্ড:** ইচ্ছাকৃতভাবে ইংরেজিই থাকে — ভাষা সুইচ করলেও ড্যাশবোর্ড অপরিবর্তিত (টেস্টে যাচাই)। প্রোডাক্ট/ক্যাটাগরি/ব্লগের নাম ও বর্ণনা DB ডেটা — অ্যাডমিন যে ভাষায় লিখেছে সেটাই দেখায়।
+
+**ভেরিফিকেশন:** `smoke_test_i18n.py` — ৪১ টেস্ট পাস (সুইচ/persist/১৫+ পেজ বাংলা/EN ফিরে/ড্যাশবোর্ড অপরিবর্তিত/guards) + আগের ৪ সুইট পাস · ব্রাউজারে সুইচার ক্লিক টেস্ট: হোম/প্রোডাক্ট পেজ (মোবাইল) বাংলা রেন্ডার স্ক্রিনশটযাচাই।

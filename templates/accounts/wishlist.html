@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load static store_extras %}
-{% block title %}My Wishlist — {{ store_name }}{% endblock %}
+{% load static store_extras site_i18n %}
+{% block title %}{% tr %}My Wishlist{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
-    <h1 class="mb-4">My Wishlist</h1>
+    <h1 class="mb-4">{% tr %}My Wishlist{% endtr %}</h1>
     {% if items %}
       <div class="wishlist-grid">
         {% for w in items %}
@@ -30,7 +30,7 @@
                 <input type="hidden" name="quantity" value="1">
                 <button type="submit" class="wishlist-cart-btn" {% if not w.product.in_stock %}disabled{% endif %}>
                   <i data-lucide="shopping-bag"></i>
-                  {% if w.product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                  {% if w.product.in_stock %}{% tr %}Add to Cart{% endtr %}{% else %}{% tr %}Out of Stock{% endtr %}{% endif %}
                 </button>
               </form>
               <form method="post" action="{% url 'accounts:remove_from_wishlist' w.product.id %}" data-wishlist-remove>
@@ -46,9 +46,9 @@
     {% else %}
       <div class="empty-state">
         <div class="empty-icon"><i data-lucide="heart"></i></div>
-        <h3>Your wishlist is empty</h3>
-        <p>Save items you love to find them quickly later.</p>
-        <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">Browse Products</a>
+        <h3>{% tr %}Your wishlist is empty{% endtr %}</h3>
+        <p>{% tr %}Save items you love to find them quickly later.{% endtr %}</p>
+        <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">{% tr %}Browse Products{% endtr %}</a>
       </div>
     {% endif %}
   </div>

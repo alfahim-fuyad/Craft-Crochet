@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% load static store_extras %}
-{% block title %}Blog — {{ store_name }}{% endblock %}
+{% load static store_extras site_i18n %}
+{% block title %}{% tr %}Blog{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="book-open" style="width:14px;height:14px;"></i> Stories &amp; Tutorials</span>
-      <h1 class="title">Craft &amp; Crochet Blog</h1>
-      <p class="subtitle">Step-by-step tutorials, gift ideas and yarn wisdom from our studio — for beginners and lifelong makers.</p>
+      <span class="eyebrow"><i data-lucide="book-open" style="width:14px;height:14px;"></i> {% tr %}Stories &amp; Tutorials{% endtr %}</span>
+      <h1 class="title">{% tr %}Craft &amp; Crochet Blog{% endtr %}</h1>
+      <p class="subtitle">{% tr %}Step-by-step tutorials, gift ideas and yarn wisdom from our studio — for beginners and lifelong makers.{% endtr %}</p>
     </div>
 
     <div class="blog-chips mb-5">
-      <a href="{% url 'blog:post_list' %}" class="blog-chip {% if not selected_cat and request.GET.tutorials != '1' %}is-active{% endif %}">All Posts</a>
+      <a href="{% url 'blog:post_list' %}" class="blog-chip {% if not selected_cat and request.GET.tutorials != '1' %}is-active{% endif %}">{% tr %}All Posts{% endtr %}</a>
       {% for cat in categories %}
         <a href="?category={{ cat.slug }}" class="blog-chip {% if selected_cat == cat.slug %}is-active{% endif %}">{{ cat.name }}</a>
       {% endfor %}
-      <a href="?tutorials=1" class="blog-chip {% if request.GET.tutorials == '1' %}is-active{% endif %}"><i data-lucide="graduation-cap" style="width:13px;height:13px;"></i> Tutorials</a>
+      <a href="?tutorials=1" class="blog-chip {% if request.GET.tutorials == '1' %}is-active{% endif %}"><i data-lucide="graduation-cap" style="width:13px;height:13px;"></i> {% tr %}Tutorials{% endtr %}</a>
     </div>
 
     {% if posts %}
@@ -30,7 +30,7 @@
                   <img src="{% static 'images/blog-placeholder.svg' %}" alt="{{ post.title }}" loading="lazy">
                 {% endif %}
                 <span class="blog-cat-badge">{{ post.category.name|default:"Craft" }}</span>
-                {% if post.is_tutorial %}<span class="blog-tut-badge"><i data-lucide="graduation-cap" style="width:12px;height:12px;"></i> Tutorial</span>{% endif %}
+                {% if post.is_tutorial %}<span class="blog-tut-badge"><i data-lucide="graduation-cap" style="width:12px;height:12px;"></i> {% tr %}Tutorial{% endtr %}</span>{% endif %}
               </a>
               <div class="blog-body">
                 <h3 class="blog-title"><a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a></h3>
@@ -38,7 +38,7 @@
                 <div class="blog-meta">
                   <span class="blog-meta-author"><i data-lucide="user" style="width:13px;height:13px;"></i> {{ post.author.get_full_name|default:post.author.username|default:"Admin" }}</span>
                   <span><i data-lucide="calendar" style="width:13px;height:13px;"></i> {{ post.created_at|date:"M d, Y" }}</span>
-                  <span class="blog-meta-right"><i data-lucide="clock" style="width:13px;height:13px;"></i> {{ post.reading_time }} min read</span>
+                  <span class="blog-meta-right"><i data-lucide="clock" style="width:13px;height:13px;"></i> {% tr n=post.reading_time %}{n} min read{% endtr %}</span>
                 </div>
               </div>
             </article>
@@ -61,9 +61,9 @@
     {% else %}
       <div class="empty-state">
         <div class="empty-icon"><i data-lucide="book-open"></i></div>
-        <h3>No posts in this category yet</h3>
-        <p>Check back soon for crochet tips and tutorials!</p>
-        <a href="{% url 'blog:post_list' %}" class="app-btn-primary mt-2">View All Posts</a>
+        <h3>{% tr %}No posts in this category yet{% endtr %}</h3>
+        <p>{% tr %}Check back soon for crochet tips and tutorials!{% endtr %}</p>
+        <a href="{% url 'blog:post_list' %}" class="app-btn-primary mt-2">{% tr %}View All Posts{% endtr %}</a>
       </div>
     {% endif %}
   </div>

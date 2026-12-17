@@ -3103,3 +3103,33 @@ small { font-size: var(--text-sm); }
   /* Tabs stay comfortable on narrow screens */
   .nav-tabs .nav-link { padding: 0.45rem 0.7rem; font-size: 0.85rem; }
 }
+
+/* ==========================================================================
+   Language switcher (EN | বাং) — navbar actions
+   ========================================================================== */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.lang-opt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.lang-opt:hover { color: #fff; }
+.lang-opt.is-active {
+  background: #fff;
+  color: var(--primary-dark);
+}

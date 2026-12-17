@@ -6,6 +6,7 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("set-language/", views.set_language, name="set_language"),
     path("about/", views.about, name="about"),
     path("contact/", views.contact, name="contact"),
     path("faq/", views.faq, name="faq"),

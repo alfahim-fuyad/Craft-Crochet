@@ -1,9 +1,9 @@
-{% load static %}
+{% load static site_i18n %}
 <!-- Floating chat widget -->
 <div class="chat-widget" data-chat-widget
      data-phone="{{ site_phone }}"
      data-free-ship="{{ free_shipping_threshold }}">
-  <button class="chat-bubble" type="button" data-chat-toggle aria-label="Chat with us">
+  <button class="chat-bubble" type="button" data-chat-toggle aria-label="{% tr %}Chat with us{% endtr %}">
     <span class="chat-bubble-icon chat-bubble-icon-chat" aria-hidden="true">
       <i data-lucide="message-circle"></i>
     </span>
@@ -14,7 +14,7 @@
     <span class="chat-pulse" aria-hidden="true"></span>
   </button>
 
-  <div class="chat-panel" data-chat-panel role="dialog" aria-label="Customer support chat">
+  <div class="chat-panel" data-chat-panel role="dialog" aria-label="{% tr %}Customer support chat{% endtr %}">
     <div class="chat-head">
       <span class="chat-head-logo" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -28,12 +28,12 @@
       </span>
       <div class="chat-head-meta">
         <strong>{{ store_name }}</strong>
-        <span><span class="chat-online-dot" aria-hidden="true"></span> Online · replies in minutes</span>
+        <span><span class="chat-online-dot" aria-hidden="true"></span> {% tr %}Online · replies in minutes{% endtr %}</span>
       </div>
-      <button class="chat-head-btn" type="button" data-chat-clear aria-label="Clear conversation" title="Clear conversation">
+      <button class="chat-head-btn" type="button" data-chat-clear aria-label="{% tr %}Clear conversation{% endtr %}" title="{% tr %}Clear conversation{% endtr %}">
         <i data-lucide="trash-2"></i>
       </button>
-      <button class="chat-close" type="button" data-chat-toggle aria-label="Close chat">
+      <button class="chat-close" type="button" data-chat-toggle aria-label="{% tr %}Close chat{% endtr %}">
         <i data-lucide="x"></i>
       </button>
     </div>
@@ -41,21 +41,20 @@
     <div class="chat-body" data-chat-body>
       <div class="chat-row chat-row-bot" data-chat-welcome>
         <div class="chat-bubble-text">
-          Hi there 👋 Welcome to {{ store_name }}! Ask me about shipping, orders,
-          payments or our handmade products.
+          {% if LANG == 'bn' %}হ্যালো 👋 {{ store_name }}-এ স্বাগতম! শিপিং, অর্ডার, পেমেন্ট বা আমাদের হ্যান্ডমেড পণ্য নিয়ে জিজ্ঞেস করুন।{% else %}Hi there 👋 Welcome to {{ store_name }}! Ask me about shipping, orders, payments or our handmade products.{% endif %}
         </div>
       </div>
       <div class="chat-quick" data-chat-quick>
-        <button type="button" data-chat-quick-q="shipping">🚚 Shipping Info</button>
-        <button type="button" data-chat-quick-q="track">📦 Track My Order</button>
-        <button type="button" data-chat-quick-q="cod">💵 Cash on Delivery</button>
-        <button type="button" data-chat-quick-q="human">💬 Talk to a Human</button>
+        <button type="button" data-chat-quick-q="shipping">🚚 {% tr %}Shipping Info{% endtr %}</button>
+        <button type="button" data-chat-quick-q="track">📦 {% tr %}Track My Order{% endtr %}</button>
+        <button type="button" data-chat-quick-q="cod">💵 {% tr %}Cash on Delivery{% endtr %}</button>
+        <button type="button" data-chat-quick-q="human">💬 {% tr %}Talk to a Human{% endtr %}</button>
       </div>
     </div>
 
     <form class="chat-foot" data-chat-form autocomplete="off">
-      <input type="text" data-chat-input placeholder="Type your message..." aria-label="Chat message">
-      <button type="submit" aria-label="Send message">
+      <input type="text" data-chat-input placeholder="{% tr %}Type your message...{% endtr %}" aria-label="{% tr %}Chat message{% endtr %}">
+      <button type="submit" aria-label="{% tr %}Send message{% endtr %}">
         <i data-lucide="send"></i>
       </button>
     </form>
@@ -63,7 +62,7 @@
     <div class="chat-channels">
       <a href="{{ messenger_url }}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.15.26.35.27.57l.05 1.78c.02.57.5.96 1.05.78l1.98-.64c.17-.05.35-.06.52-.02C10.27 21.44 11.11 21.6 12 21.6c5.64 0 10-4.13 10-9.7S17.64 2 12 2zm5.5 7.4l-2.9 4.6c-.46.73-1.44.92-2.13.39l-2.31-1.73a.55.55 0 0 0-.66 0l-3.12 2.37c-.42.32-.96-.18-.68-.63l2.9-4.6c.46-.73 1.44-.92 2.13-.39l2.31 1.73c.2.15.46.15.66 0l3.12-2.37c.42-.32.96.18.68.63z"/></svg>
-        Continue on Messenger
+        {% tr %}Continue on Messenger{% endtr %}
       </a>
       <span class="chat-channels-sep" aria-hidden="true"></span>
       <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">

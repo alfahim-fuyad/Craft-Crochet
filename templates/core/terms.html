@@ -1,12 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Terms & Conditions — {{ store_name }}{% endblock %}
+{% load site_i18n %}
+{% block title %}{% tr %}Terms & Conditions{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="row justify-content-center">
       <div class="col-lg-8">
-        <h1 class="mb-3">Terms &amp; Conditions</h1>
-        <p class="text-muted">Last updated: {% now "F Y" %}</p>
+        <h1 class="mb-3">{% tr %}Terms & Conditions{% endtr %}</h1>
+        <p class="text-muted">{% tr %}Last updated:{% endtr %} {% now "F Y" %}</p>
+        {% if LANG == 'bn' %}
+        <div class="app-card">
+          <h4 class="mb-2">১. অর্ডার</h4>
+          <p>সব অর্ডার স্টকের ওপর নির্ভরশীল। যেকোনো অর্ডার গ্রহণ বা বাতিল করার অধিকার আমরা সংরক্ষণ করি। অর্ডার কনফার্মেশন স্টক নিশ্চিত করে না।</p>
+          <h4 class="mb-2 mt-4">২. মূল্য</h4>
+          <p>সব মূল্য বাংলাদেশি টাকায় (৳) এবং প্রযোজ্য করসহ। সঠিক মূল্যের চেষ্টা করি, তবে ভুল সংশোধনের অধিকার সংরক্ষিত।</p>
+          <h4 class="mb-2 mt-4">৩. শিপিং</h4>
+          <p>ঢাকার ভেতরে ডেলিভারি ১–২ দিন; ঢাকার বাইরে ২–৪ দিন। ৳{{ free_shipping_threshold }}+ অর্ডারে ফ্রি শিপিং।</p>
+          <h4 class="mb-2 mt-4">৪. রিটার্ন</h4>
+          <p>ক্ষতিগ্রস্ত বা ভুল পণ্যের ক্ষেত্রে ৭ দিনের মধ্যে রিটার্ন গ্রহণযোগ্য। ত্রুটিমুক্ত হ্যান্ডমেড পণ্য ফেরতযোগ্য নয়। গ্রহণের ৪৮ ঘণ্টার মধ্যে ছবিসহ যোগাযোগ করুন।</p>
+          <h4 class="mb-2 mt-4">৫. কাস্টম অর্ডার</h4>
+          <p>কাস্টম তৈরি পণ্যে ৫০% অগ্রিম প্রয়োজন এবং উৎপাদন শুরুর পর তা নন-রিফান্ডেবল।</p>
+          <h4 class="mb-2 mt-4">৬. পেমেন্ট</h4>
+          <p>আমরা ক্যাশ অন ডেলিভারি, bKash ও Nagad গ্রহণ করি। bKash/Nagad হলে অর্ডার প্রসেসিংয়ের আগে পেমেন্ট সম্পন্ন করতে হবে।</p>
+          <h4 class="mb-2 mt-4">৭. হ্যান্ডমেড ভিন্নতা</h4>
+          <p>পণ্য হাতে তৈরি বলে রঙ, আকার ও ডিজাইনে সামান্য ভিন্নতা থাকতে পারে — এটি হ্যান্ডমেড জিনিসের স্বাভাবিক বৈশিষ্ট্য, ত্রুটি নয়।</p>
+        </div>
+        {% else %}
         <div class="app-card">
           <h4 class="mb-2">1. Orders</h4>
           <p>All orders are subject to availability. We reserve the right to refuse or cancel any order. Order confirmation does not guarantee availability.</p>
@@ -23,6 +42,7 @@
           <h4 class="mb-2 mt-4">7. Handmade Variations</h4>
           <p>As products are handmade, slight variations in color, size, and design may occur. These are natural characteristics of handmade goods, not defects.</p>
         </div>
+        {% endif %}
       </div>
     </div>
   </div>

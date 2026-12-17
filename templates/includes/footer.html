@@ -1,4 +1,4 @@
-{% load static %}
+{% load static site_i18n %}
 <footer class="app-footer">
   <div class="container-xl">
     <div class="row g-4 py-5">
@@ -20,8 +20,7 @@
           <span class="brand-script">Crafts with Emma</span>
         </div>
         <p class="text-muted small mb-3">
-          {{ tagline }}. Every item is handcrafted with love by skilled artisans in Bangladesh.
-          Explore our exquisite crochet collection and bring warmth to your creative lifestyle.
+          {% if LANG == 'bn' %}{{ tagline }}। বাংলাদেশের দক্ষ কারিগররা ভালোবাসা দিয়ে প্রতিটি জিনিস হাতে তৈরি করেন। আমাদের অসাধারণ ক্রোশে কালেকশন দেখুন এবং আপনার সৃজনশীল জীবনে উষ্ণতা আনুন।{% else %}{{ tagline }}. Every item is handcrafted with love by skilled artisans in Bangladesh. Explore our exquisite crochet collection and bring warmth to your creative lifestyle.{% endif %}
         </p>
         <div class="footer-social">
           <a href="{{ facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.297 2 9.5 3.657 9.5 6.7v2.8H7v4h2.5V22h4.5v-8.5z" fill="currentColor"/></svg></a>
@@ -31,11 +30,11 @@
       </div>
 
       <div class="col-lg-2 col-md-6 col-6">
-        <h6 class="footer-h">Shop</h6>
+        <h6 class="footer-h">{% tr %}Shop{% endtr %}</h6>
         <ul class="footer-links">
-          <li><a href="{% url 'store:product_list' %}">All Products</a></li>
-          <li><a href="{% url 'store:new_arrivals' %}">New Arrivals</a></li>
-          <li><a href="{% url 'store:best_sellers' %}">Best Sellers</a></li>
+          <li><a href="{% url 'store:product_list' %}">{% tr %}All Products{% endtr %}</a></li>
+          <li><a href="{% url 'store:new_arrivals' %}">{% tr %}New Arrivals{% endtr %}</a></li>
+          <li><a href="{% url 'store:best_sellers' %}">{% tr %}Best Sellers{% endtr %}</a></li>
           {% for cat in popular_categories|slice:":3" %}
             <li><a href="{% url 'store:category_detail' cat.slug %}">{{ cat.name }}</a></li>
           {% endfor %}
@@ -43,40 +42,40 @@
       </div>
 
       <div class="col-lg-2 col-md-6 col-6">
-        <h6 class="footer-h">Company</h6>
+        <h6 class="footer-h">{% tr %}Company{% endtr %}</h6>
         <ul class="footer-links">
-          <li><a href="{% url 'core:about' %}">About Us</a></li>
-          <li><a href="{% url 'blog:post_list' %}">Blog</a></li>
-          <li><a href="{% url 'core:contact' %}">Contact Us</a></li>
-          <li><a href="{% url 'core:faq' %}">FAQ</a></li>
+          <li><a href="{% url 'core:about' %}">{% tr %}About Us{% endtr %}</a></li>
+          <li><a href="{% url 'blog:post_list' %}">{% tr %}Blog{% endtr %}</a></li>
+          <li><a href="{% url 'core:contact' %}">{% tr %}Contact Us{% endtr %}</a></li>
+          <li><a href="{% url 'core:faq' %}">{% tr %}FAQ{% endtr %}</a></li>
         </ul>
       </div>
 
       <div class="col-lg-2 col-md-6 col-6">
-        <h6 class="footer-h">Account</h6>
+        <h6 class="footer-h">{% tr %}Account{% endtr %}</h6>
         <ul class="footer-links">
           {% if request.user.is_authenticated %}
-            <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
-            <li><a href="{% url 'store:my_orders' %}">My Orders</a></li>
-            <li><a href="{% url 'accounts:wishlist' %}">Wishlist</a></li>
-            <li><a href="{% url 'accounts:logout' %}">Sign Out</a></li>
+            <li><a href="{% url 'accounts:profile' %}">{% tr %}My Profile{% endtr %}</a></li>
+            <li><a href="{% url 'store:my_orders' %}">{% tr %}My Orders{% endtr %}</a></li>
+            <li><a href="{% url 'accounts:wishlist' %}">{% tr %}Wishlist{% endtr %}</a></li>
+            <li><a href="{% url 'accounts:logout' %}">{% tr %}Sign Out{% endtr %}</a></li>
           {% else %}
-            <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
-            <li><a href="{% url 'accounts:signup' %}">Register</a></li>
+            <li><a href="{% url 'accounts:login' %}">{% tr %}Sign In{% endtr %}</a></li>
+            <li><a href="{% url 'accounts:signup' %}">{% tr %}Register{% endtr %}</a></li>
           {% endif %}
           {% if request.user.is_staff %}
-            <li><a href="{% url 'dashboard:overview' %}">Dashboard</a></li>
+            <li><a href="{% url 'dashboard:overview' %}">{% tr %}Dashboard{% endtr %}</a></li>
           {% endif %}
-          <li><a href="{% url 'admin:index' %}">Admin Panel</a></li>
+          <li><a href="{% url 'admin:index' %}">{% tr %}Admin Panel{% endtr %}</a></li>
         </ul>
       </div>
 
       <div class="col-lg-2 col-md-6 col-6">
-        <h6 class="footer-h">Contact</h6>
+        <h6 class="footer-h">{% tr %}Contact{% endtr %}</h6>
         <ul class="footer-links">
           <li class="small text-muted">{{ site_phone }}</li>
           <li class="small text-muted">{{ site_email }}</li>
-          <li class="small text-muted">Dhaka, Bangladesh</li>
+          <li class="small text-muted">{% tr %}Dhaka, Bangladesh{% endtr %}</li>
         </ul>
       </div>
     </div>
@@ -84,11 +83,11 @@
     <div class="footer-bottom">
       <div class="row align-items-center g-2">
         <div class="col-md-8 small text-muted">
-          &copy; {% now "Y" %} {{ store_name }}. All rights reserved. Handmade with love in Bangladesh.
+          &copy; {% now "Y" %} {{ store_name }}. {% tr %}All rights reserved. Handmade with love in Bangladesh.{% endtr %}
         </div>
         <div class="col-md-4 text-md-end small">
-          <a href="{% url 'core:privacy' %}" class="footer-link-muted">Privacy Policy</a> ·
-          <a href="{% url 'core:terms' %}" class="footer-link-muted">Terms</a>
+          <a href="{% url 'core:privacy' %}" class="footer-link-muted">{% tr %}Privacy Policy{% endtr %}</a> ·
+          <a href="{% url 'core:terms' %}" class="footer-link-muted">{% tr %}Terms{% endtr %}</a>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static site_i18n %}
 {% load store_extras %}
 {% block title %}{{ product.name }} — {{ store_name }}{% endblock %}
 
@@ -8,8 +8,8 @@
   <div class="container-xl">
     <nav aria-label="breadcrumb" class="mb-3">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}">Shop</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% tr %}Home{% endtr %}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}">{% tr %}Shop{% endtr %}</a></li>
         <li class="breadcrumb-item"><a href="{% url 'store:category_detail' product.category.slug %}">{{ product.category.name }}</a></li>
         <li class="breadcrumb-item active">{{ product.name }}</li>
       </ol>
@@ -42,16 +42,16 @@
             <span class="app-badge" style="background:var(--primary-soft);color:var(--primary-dark)">{{ product.badge.0 }}</span>
           {% endif %}
           <h1 class="product-title">{{ product.name }}</h1>
-          <div class="product-sku">SKU: {{ product.sku }} · Category: {{ product.category.name }}</div>
+          <div class="product-sku">{% tr %}SKU:{% endtr %} {{ product.sku }} · {% tr %}Category:{% endtr %} {{ product.category.name }}</div>
 
           <div class="rating-row">
             {% if product.rating_count %}
               <span class="rating-stars">
                 {% for i in "12345"|make_list %}{% if forloop.counter <= product.rating_avg|floatformat:0 %}★{% else %}☆{% endif %}{% endfor %}
               </span>
-              <span class="text-muted small">{{ product.rating_avg|floatformat:1 }} ({{ product.rating_count }} reviews)</span>
+              <span class="text-muted small">{{ product.rating_avg|floatformat:1 }} ({% tr n=product.rating_count %}{n} reviews{% endtr %})</span>
             {% else %}
-              <span class="text-muted small">No reviews yet — be the first!</span>
+              <span class="text-muted small">{% tr %}No reviews yet — be the first!{% endtr %}</span>
             {% endif %}
           </div>
 
@@ -59,7 +59,7 @@
             <span class="price">৳{{ product.effective_price|floatformat:0 }}</span>
             {% if product.discount_percent %}
               <span class="old-price">৳{{ product.price|floatformat:0 }}</span>
-              <span class="save-badge">Save {{ product.discount_percent }}%</span>
+              <span class="save-badge">{% tr n=product.discount_percent %}Save {n}%{% endtr %}</span>
             {% endif %}
           </div>
 
@@ -69,16 +69,16 @@
 
           <div class="mb-3">
             {% if product.in_stock %}
-              <span class="text-success fw-semibold"><i data-lucide="check-circle" style="width:16px;height:16px;vertical-align:-3px;"></i> In Stock ({{ product.stock }} available)</span>
+              <span class="text-success fw-semibold"><i data-lucide="check-circle" style="width:16px;height:16px;vertical-align:-3px;"></i> {% tr n=product.stock %}In Stock ({n} available){% endtr %}</span>
             {% else %}
-              <span class="text-danger fw-semibold"><i data-lucide="x-circle" style="width:16px;height:16px;vertical-align:-3px;"></i> Out of Stock</span>
+              <span class="text-danger fw-semibold"><i data-lucide="x-circle" style="width:16px;height:16px;vertical-align:-3px;"></i> {% tr %}Out of Stock{% endtr %}</span>
             {% endif %}
           </div>
 
           <!-- Variations -->
           {% if variations %}
             <div class="variation-group" data-variation-group>
-              <div class="variation-label">Select Variation</div>
+              <div class="variation-label">{% tr %}Select Variation{% endtr %}</div>
               <div class="variation-options">
                 {% for v in variations %}
                   <div class="variation-option" data-value="{{ v.id }}">{{ v.name }}: {{ v.value }} (+৳{{ v.price_adjustment|floatformat:0 }})</div>
@@ -99,7 +99,7 @@
               </div>
               <button type="submit" class="app-btn-primary flex-grow-1" {% if not product.in_stock %}disabled{% endif %}>
                 <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>
-                {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                {% if product.in_stock %}{% tr %}Add to Cart{% endtr %}{% else %}{% tr %}Out of Stock{% endtr %}{% endif %}
               </button>
             </div>
           </form>
@@ -108,7 +108,7 @@
             <form id="wishlistForm" method="post" action="{% url 'accounts:add_to_wishlist' product.id %}" data-wishlist-form class="d-none">{% csrf_token %}</form>
             <button type="submit" form="wishlistForm" class="app-btn-outline w-100 mb-3 {% if product.id in wishlist_ids %}is-active{% endif %}" data-wishlist-toggle="{{ product.id }}">
               <i data-lucide="heart" style="width:16px;height:16px;"></i>
-              <span data-wishlist-label>{% if product.id in wishlist_ids %}In Your Wishlist{% else %}Add to Wishlist{% endif %}</span>
+              <span data-wishlist-label>{% if product.id in wishlist_ids %}{% tr %}In Your Wishlist{% endtr %}{% else %}{% tr %}Add to Wishlist{% endtr %}{% endif %}</span>
             </button>
           {% endif %}
 
@@ -117,22 +117,22 @@
             <div class="col-4">
               <div class="app-card trust-card">
                 <i data-lucide="truck" class="trust-icon trust-icon-primary"></i>
-                <div class="trust-title">Free Shipping</div>
-                <div class="trust-sub">Over ৳{{ free_shipping_threshold }}</div>
+                <div class="trust-title">{% tr %}Free Shipping{% endtr %}</div>
+                <div class="trust-sub">{% tr n=free_shipping_threshold %}Over ৳{n}{% endtr %}</div>
               </div>
             </div>
             <div class="col-4">
               <div class="app-card trust-card">
                 <i data-lucide="rotate-ccw" class="trust-icon trust-icon-accent"></i>
-                <div class="trust-title">7-Day Returns</div>
-                <div class="trust-sub">On damaged items</div>
+                <div class="trust-title">{% tr %}7-Day Returns{% endtr %}</div>
+                <div class="trust-sub">{% tr %}On damaged items{% endtr %}</div>
               </div>
             </div>
             <div class="col-4">
               <div class="app-card trust-card">
                 <i data-lucide="shield-check" class="trust-icon trust-icon-success"></i>
-                <div class="trust-title">Secure Pay</div>
-                <div class="trust-sub">COD · bKash · Nagad</div>
+                <div class="trust-title">{% tr %}Secure Pay{% endtr %}</div>
+                <div class="trust-sub">{% tr %}COD · bKash · Nagad{% endtr %}</div>
               </div>
             </div>
           </div>
@@ -144,8 +144,8 @@
     <div class="row g-4 mt-4">
       <div class="col-lg-8">
         <ul class="nav nav-tabs mb-3" id="productTabs" role="tablist">
-          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#desc">Description</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#reviews">Reviews ({{ summary_count }})</button></li>
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#desc">{% tr %}Description{% endtr %}</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#reviews">{% tr n=summary_count %}Reviews ({n}){% endtr %}</button></li>
         </ul>
         <div class="tab-content">
           <div class="tab-pane fade show active" id="desc">
@@ -170,7 +170,7 @@
                 <div class="rating-stars">
                   {% for i in "12345"|make_list %}{% if forloop.counter <= summary_avg|floatformat:0 %}★{% else %}☆{% endif %}{% endfor %}
                 </div>
-                <div class="review-summary-count">{{ summary_count }} review{{ summary_count|pluralize }}</div>
+                <div class="review-summary-count">{% tr n=summary_count s=summary_count|pluralize %}{n} review{s}{% endtr %}</div>
               </div>
               <div class="review-bars">
                 {% for star, n in dist_rows %}
@@ -195,7 +195,7 @@
                   <div class="flex-grow-1">
                     <div class="review-author">
                       {{ r.user.get_full_name|default:r.user.username }}
-                      {% if r.user_id in verified_ids %}<span class="verified-badge"><i data-lucide="badge-check" style="width:13px;height:13px;vertical-align:-2px;"></i> Verified Buyer</span>{% endif %}
+                      {% if r.user_id in verified_ids %}<span class="verified-badge"><i data-lucide="badge-check" style="width:13px;height:13px;vertical-align:-2px;"></i> {% tr %}Verified Buyer{% endtr %}</span>{% endif %}
                     </div>
                     <div class="review-date">{{ r.created_at|date:"M d, Y" }}</div>
                   </div>
@@ -208,21 +208,21 @@
                 {% if r.image %}<img src="{{ r.image.url }}" alt="review photo" class="review-photo" loading="lazy" decoding="async">{% endif %}
               </div>
             {% empty %}
-              <div class="empty-state"><div class="empty-icon"><i data-lucide="message-square"></i></div><p>No reviews yet — share your experience first!</p></div>
+              <div class="empty-state"><div class="empty-icon"><i data-lucide="message-square"></i></div><p>{% tr %}No reviews yet — share your experience first!{% endtr %}</p></div>
             {% endfor %}
 
             <!-- Write a review -->
             {% if request.user.is_authenticated and user_reviewed %}
               <div class="app-card mt-3 text-center">
-                <p class="mb-0"><i data-lucide="check-circle-2" style="width:16px;height:16px;vertical-align:-3px;color:var(--success)"></i> You've already reviewed this product — thank you!</p>
+                <p class="mb-0"><i data-lucide="check-circle-2" style="width:16px;height:16px;vertical-align:-3px;color:var(--success)"></i> {% tr %}You've already reviewed this product — thank you!{% endtr %}</p>
               </div>
             {% elif request.user.is_authenticated %}
               <div class="app-card mt-3 review-form-card">
-                <h4><i data-lucide="pen-line" style="width:18px;height:18px;vertical-align:-3px;color:var(--primary)"></i> Write a Review</h4>
+                <h4><i data-lucide="pen-line" style="width:18px;height:18px;vertical-align:-3px;color:var(--primary)"></i> {% tr %}Write a Review{% endtr %}</h4>
                 <form method="post" action="{% url 'store:add_review' product.id %}" enctype="multipart/form-data" class="review-form">
                   {% csrf_token %}
                   {% if review_form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ review_form.non_field_errors }}</div>{% endif %}
-                  <label class="review-form-label">Your rating *</label>
+                  <label class="review-form-label">{% tr %}Your rating *{% endtr %}</label>
                   <div class="star-picker" role="radiogroup" aria-label="Your rating">
                     {% for i in "54321"|make_list %}
                       <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if i == "5" %}checked{% endif %}>
@@ -231,27 +231,27 @@
                     <span class="star-picker-value" data-star-value>5</span>
                   </div>
                   <div class="mb-3">
-                    <label class="review-form-label" for="{{ review_form.title.id_for_label }}">Title</label>
+                    <label class="review-form-label" for="{{ review_form.title.id_for_label }}">{% tr %}Title{% endtr %}</label>
                     {{ review_form.title }}
-                    {{ review_form.title.errors }}
+                    {{ review_form.title.errors|tr_html }}
                   </div>
                   <div class="mb-3">
-                    <label class="review-form-label" for="{{ review_form.body.id_for_label }}">Your review *</label>
+                    <label class="review-form-label" for="{{ review_form.body.id_for_label }}">{% tr %}Your review *{% endtr %}</label>
                     {{ review_form.body }}
-                    {{ review_form.body.errors }}
+                    {{ review_form.body.errors|tr_html }}
                   </div>
                   <div class="mb-3">
-                    <label class="review-form-label" for="{{ review_form.image.id_for_label }}">Add a photo <span class="text-muted small">(optional)</span></label>
+                    <label class="review-form-label" for="{{ review_form.image.id_for_label }}">{% tr %}Add a photo{% endtr %} <span class="text-muted small">({% tr %}optional{% endtr %})</span></label>
                     {{ review_form.image }}
-                    <div class="form-text">JPG / PNG / WebP — helps other buyers see the real product.</div>
+                    <div class="form-text">{% tr %}JPG / PNG / WebP — helps other buyers see the real product.{% endtr %}</div>
                   </div>
-                  <button type="submit" class="app-btn-primary"><i data-lucide="send" style="width:15px;height:15px;vertical-align:-2px;"></i> Submit Review</button>
+                  <button type="submit" class="app-btn-primary"><i data-lucide="send" style="width:15px;height:15px;vertical-align:-2px;"></i> {% tr %}Submit Review{% endtr %}</button>
                 </form>
               </div>
             {% else %}
               <div class="app-card mt-3 text-center">
-                <p class="mb-2">Bought this product? Share your experience.</p>
-                <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="app-btn-primary">Sign in to write a review</a>
+                <p class="mb-2">{% tr %}Bought this product? Share your experience.{% endtr %}</p>
+                <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="app-btn-primary">{% tr %}Sign in to write a review{% endtr %}</a>
               </div>
             {% endif %}
           </div>
@@ -260,7 +260,7 @@
 
       <!-- Related -->
       <div class="col-lg-4">
-        <h5 class="mb-3">Related Products</h5>
+        <h5 class="mb-3">{% tr %}Related Products{% endtr %}</h5>
         {% for p in related %}
           <div class="wishlist-item">
             <a href="{% url 'store:product_detail' p.slug %}">
@@ -272,7 +272,7 @@
             </div>
           </div>
         {% empty %}
-          <p class="text-muted small">No related products.</p>
+          <p class="text-muted small">{% tr %}No related products.{% endtr %}</p>
         {% endfor %}
       </div>
     </div>

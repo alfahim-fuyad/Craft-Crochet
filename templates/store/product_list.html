@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}{% if title %}{{ title }} — {% endif %}Shop — {{ store_name }}{% endblock %}
+{% load static site_i18n %}
+{% block title %}{% if title %}{{ title }} — {% endif %}{% tr %}Shop{% endtr %} — {{ store_name }}{% endblock %}
 
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
-        <h1 class="mb-0">{% if title %}{{ title }}{% else %}All Products{% endif %}</h1>
-        <p class="text-muted mb-0">{{ total_count|default:products.count|default:0 }} products found</p>
+        <h1 class="mb-0">{% if title %}{{ title }}{% else %}{% tr %}All Products{% endtr %}{% endif %}</h1>
+        <p class="text-muted mb-0">{% tr n=total_count|default:products.count|default:0 %}{n} products found{% endtr %}</p>
       </div>
       <form method="get" class="d-flex gap-2 align-items-center">
         {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
         <select name="sort" class="form-select" onchange="this.form.submit()" style="width:auto">
-          <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
-          <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
-          <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
-          <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Popularity</option>
-          <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+          <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>{% tr %}Newest{% endtr %}</option>
+          <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>{% tr %}Price: Low to High{% endtr %}</option>
+          <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>{% tr %}Price: High to Low{% endtr %}</option>
+          <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>{% tr %}Popularity{% endtr %}</option>
+          <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>{% tr %}Top Rated{% endtr %}</option>
         </select>
       </form>
     </div>
@@ -29,7 +29,7 @@
           <form method="get">
             {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
             <div class="filter-group">
-              <div class="filter-title">Categories</div>
+              <div class="filter-title">{% tr %}Categories{% endtr %}</div>
               {% for cat in categories %}
                 <label class="filter-option">
                   <input type="radio" name="category" value="{{ cat.slug }}" {% if selected_category == cat.slug %}checked{% endif %} onchange="this.form.submit()">
@@ -38,30 +38,30 @@
               {% endfor %}
               <label class="filter-option">
                 <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %} onchange="this.form.submit()">
-                All Categories
+                {% tr %}All Categories{% endtr %}
               </label>
             </div>
             <div class="filter-group">
-              <div class="filter-title">Price Range</div>
+              <div class="filter-title">{% tr %}Price Range{% endtr %}</div>
               <div class="d-flex gap-2">
-                <input type="number" name="min" class="form-control form-control-sm" placeholder="Min" value="{{ request.GET.min }}">
-                <input type="number" name="max" class="form-control form-control-sm" placeholder="Max" value="{{ request.GET.max }}">
+                <input type="number" name="min" class="form-control form-control-sm" placeholder="{% tr %}Min{% endtr %}" value="{{ request.GET.min }}">
+                <input type="number" name="max" class="form-control form-control-sm" placeholder="{% tr %}Max{% endtr %}" value="{{ request.GET.max }}">
               </div>
             </div>
             <div class="filter-group">
-              <div class="filter-title">Availability</div>
+              <div class="filter-title">{% tr %}Availability{% endtr %}</div>
               <label class="filter-option">
                 <input type="checkbox" name="in_stock" value="1" {% if request.GET.in_stock == '1' %}checked{% endif %}>
-                In Stock Only
+                {% tr %}In Stock Only{% endtr %}
               </label>
             </div>
             <div class="filter-group">
-              <div class="filter-title">Badges</div>
-              <label class="filter-option"><input type="checkbox" name="best_sellers" value="1" {% if request.GET.best_sellers == '1' %}checked{% endif %}> Best Sellers</label>
-              <label class="filter-option"><input type="checkbox" name="new_arrivals" value="1" {% if request.GET.new_arrivals == '1' %}checked{% endif %}> New Arrivals</label>
-              <label class="filter-option"><input type="checkbox" name="trending" value="1" {% if request.GET.trending == '1' %}checked{% endif %}> Trending</label>
+              <div class="filter-title">{% tr %}Badges{% endtr %}</div>
+              <label class="filter-option"><input type="checkbox" name="best_sellers" value="1" {% if request.GET.best_sellers == '1' %}checked{% endif %}> {% tr %}Best Sellers{% endtr %}</label>
+              <label class="filter-option"><input type="checkbox" name="new_arrivals" value="1" {% if request.GET.new_arrivals == '1' %}checked{% endif %}> {% tr %}New Arrivals{% endtr %}</label>
+              <label class="filter-option"><input type="checkbox" name="trending" value="1" {% if request.GET.trending == '1' %}checked{% endif %}> {% tr %}Trending{% endtr %}</label>
             </div>
-            <button type="submit" class="app-btn-primary w-100">Apply Filters</button>
+            <button type="submit" class="app-btn-primary w-100">{% tr %}Apply Filters{% endtr %}</button>
           </form>
         </div>
       </div>
@@ -102,9 +102,9 @@
         {% else %}
           <div class="empty-state">
             <div class="empty-icon"><i data-lucide="search-x"></i></div>
-            <h3>No products found</h3>
-            <p>Try adjusting your filters or search terms.</p>
-            <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">Clear Filters</a>
+            <h3>{% tr %}No products found{% endtr %}</h3>
+            <p>{% tr %}Try adjusting your filters or search terms.{% endtr %}</p>
+            <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">{% tr %}Clear Filters{% endtr %}</a>
           </div>
         {% endif %}
       </div>

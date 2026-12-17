@@ -1,16 +1,14 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}About Us — {{ store_name }}{% endblock %}
+{% load static site_i18n %}
+{% block title %}{% tr %}About Us{% endtr %} — {{ store_name }}{% endblock %}
 
 {% block content %}
 <section class="about-hero">
   <div class="container-xl">
-    <span class="hero-badge"><i data-lucide="heart" style="width:14px;height:14px;"></i> OUR STORY</span>
-    <h1 class="mb-3">Crafted with Love, Stitched with Care</h1>
+    <span class="hero-badge"><i data-lucide="heart" style="width:14px;height:14px;"></i> {% tr %}OUR STORY{% endtr %}</span>
+    <h1 class="mb-3">{% tr %}Crafted with Love, Stitched with Care{% endtr %}</h1>
     <p class="lead mb-0 mx-auto" style="max-width:640px;">
-      {{ store_name }} is a handmade crochet studio based in Dhaka, Bangladesh —
-      crafting flowers, bags, decor, toys and accessories that never wilt, never
-      go out of style, and last for years.
+      {% if LANG == 'bn' %}{{ store_name }} ঢাকা-ভিত্তিক একটি হ্যান্ডমেড ক্রোশে স্টুডিও — এমন ফুল, ব্যাগ, ডেকর, খেলনা ও অ্যাক্সেসরিজ তৈরি করে যা কখনো শুকায় না, কখনো বাসি হয় না, বছরের পর বছর টিকে থাকে।{% else %}{{ store_name }} is a handmade crochet studio based in Dhaka, Bangladesh — crafting flowers, bags, decor, toys and accessories that never wilt, never go out of style, and last for years.{% endif %}
     </p>
   </div>
 </section>
@@ -19,8 +17,13 @@
   <div class="container-xl">
     <div class="row g-5 align-items-center">
       <div class="col-lg-6">
-        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">Who We Are</span>
-        <h2 class="mb-3">A Home Studio in Dhaka, Made for Everyone</h2>
+        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">{% tr %}Who We Are{% endtr %}</span>
+        <h2 class="mb-3">{% tr %}A Home Studio in Dhaka, Made for Everyone{% endtr %}</h2>
+        {% if LANG == 'bn' %}
+        <p>{{ store_name }} প্রতিষ্ঠা করেছেন ও পরিচালনা করছেন ঢাকার <strong>Md. Alfahim Fuyad</strong>। সুতা ও ক্রোশে নিয়ে ব্যক্তিগত ভালোবাসা থেকে যা শুরু, আজ তা দেশজুড়ে হ্যান্ডমেড জিনিস পৌঁছে দেওয়া ছোট্ট এক স্টুডিও — প্রতিটি অর্ডার এখনো হাতে যাচাই, প্যাক ও পাঠানো হয়।</p>
+        <p>আমরা দক্ষ স্থানীয় কারিগরদের নিয়ে কাজ করি — এঁদের অনেকেই বাসা থেকে কাজ করা নারী — যাতে আপনি পান খাঁটি, উচ্চমানের হ্যান্ডমেড পণ্য। আমাদের থেকে কেনার মানে শুধু পণ্য কেনা নয় — একজন নির্মাতার, একটি পরিবারের ও কারুশিল্পের ঐতিহ্যের পাশে দাঁড়ানো।</p>
+        <p>যা কখনো শুকায় না এমন কোমল ক্রোশে বুকে থেকে বছরের পর বছর চলবে এমন মজবুত বাজার-ব্যাগ — আমাদের প্রতিটি জিনিস আপনার প্রতিদিনের জীবনে সৌন্দর্য ও কাজের আনন্দ আনার জন্যই তৈরি।</p>
+        {% else %}
         <p>{{ store_name }} is founded and run by <strong>Md. Alfahim Fuyad</strong> from Dhaka,
         Bangladesh. What started as a personal love for yarn and crochet has grown into a small
         studio shipping handmade pieces across the country — every order still checked, packed
@@ -31,6 +34,7 @@
         <p>From delicate crochet bouquets that never wilt to sturdy market bags that last for
         years, every item in our collection is designed to bring beauty and utility into your
         everyday life.</p>
+        {% endif %}
       </div>
       <div class="col-lg-6">
         <div class="hero-visual">
@@ -44,9 +48,9 @@
 <section class="section bg-soft">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> What We Make</span>
-      <h2 class="title">Our Handmade Collections</h2>
-      <p class="subtitle">Six categories of crochet goods — all handmade, all made to be used and loved.</p>
+      <span class="eyebrow"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> {% tr %}What We Make{% endtr %}</span>
+      <h2 class="title">{% tr %}Our Handmade Collections{% endtr %}</h2>
+      <p class="subtitle">{% tr %}Six categories of crochet goods — all handmade, all made to be used and loved.{% endtr %}</p>
     </div>
     <div class="row g-3 justify-content-center">
       {% for cat in popular_categories %}
@@ -64,36 +68,36 @@
 <section class="section">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="gem" style="width:14px;height:14px;"></i> Values</span>
-      <h2 class="title">What We Stand For</h2>
+      <span class="eyebrow"><i data-lucide="gem" style="width:14px;height:14px;"></i> {% tr %}Values{% endtr %}</span>
+      <h2 class="title">{% tr %}What We Stand For{% endtr %}</h2>
     </div>
     <div class="row g-4">
       <div class="col-md-6 col-lg-3">
         <div class="app-card-feature">
           <div class="feature-icon"><i data-lucide="heart-handshake"></i></div>
-          <h3 class="feature-title">Handmade with Love</h3>
-          <p class="feature-desc">No machines, no mass production. Every item is crafted by hand with care and attention to detail.</p>
+          <h3 class="feature-title">{% tr %}Handmade with Love{% endtr %}</h3>
+          <p class="feature-desc">{% tr %}No machines, no mass production. Every item is crafted by hand with care and attention to detail.{% endtr %}</p>
         </div>
       </div>
       <div class="col-md-6 col-lg-3">
         <div class="app-card-feature">
           <div class="feature-icon"><i data-lucide="leaf"></i></div>
-          <h3 class="feature-title">Eco-Friendly</h3>
-          <p class="feature-desc">We use durable, locally-sourced yarn and minimal packaging to reduce our environmental footprint.</p>
+          <h3 class="feature-title">{% tr %}Eco-Friendly{% endtr %}</h3>
+          <p class="feature-desc">{% tr %}We use durable, locally-sourced yarn and minimal packaging to reduce our environmental footprint.{% endtr %}</p>
         </div>
       </div>
       <div class="col-md-6 col-lg-3">
         <div class="app-card-feature">
           <div class="feature-icon"><i data-lucide="users"></i></div>
-          <h3 class="feature-title">Fair Trade</h3>
-          <p class="feature-desc">Our artisans receive fair wages for their craft. Your purchase directly supports local makers.</p>
+          <h3 class="feature-title">{% tr %}Fair Trade{% endtr %}</h3>
+          <p class="feature-desc">{% tr %}Our artisans receive fair wages for their craft. Your purchase directly supports local makers.{% endtr %}</p>
         </div>
       </div>
       <div class="col-md-6 col-lg-3">
         <div class="app-card-feature">
           <div class="feature-icon"><i data-lucide="award"></i></div>
-          <h3 class="feature-title">Quality Promise</h3>
-          <p class="feature-desc">Every product is quality-checked before shipping. Not happy? We offer a 7-day return promise.</p>
+          <h3 class="feature-title">{% tr %}Quality Promise{% endtr %}</h3>
+          <p class="feature-desc">{% tr %}Every product is quality-checked before shipping. Not happy? We offer a 7-day return promise.{% endtr %}</p>
         </div>
       </div>
     </div>
@@ -104,8 +108,17 @@
   <div class="container-xl">
     <div class="row g-5 align-items-center">
       <div class="col-lg-6">
-        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">How It Works</span>
-        <h2 class="mb-3">Ordering Is Simple</h2>
+        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">{% tr %}How It Works{% endtr %}</span>
+        <h2 class="mb-3">{% tr %}Ordering Is Simple{% endtr %}</h2>
+        {% if LANG == 'bn' %}
+        <ol class="about-steps">
+          <li><strong>শপ ব্রাউজ করুন</strong> — ছয়টি হ্যান্ডমেড ক্যাটাগরি থেকে বেছে নিন, বা কাস্টম অর্ডারের জন্য মেসেজ করুন।</li>
+          <li><strong>কার্টে যোগ করে চেকআউট</strong> — অনলাইনে পেমেন্ট (bKash / Nagad / কার্ড) বা ক্যাশ অন ডেলিভারি বেছে নিন।</li>
+          <li><strong>আমরা তৈরি ও প্যাক করি</strong> — স্টুডিও থেকে বের হওয়ার আগে প্রতিটি জিনিস হাতে যাচাই হয়।</li>
+          <li><strong>২–৪ কর্মদিবসে ডেলিভারি</strong> — সারা বাংলাদেশে কুরিয়ার সার্ভিস। ৳{{ free_shipping_threshold }}+ অর্ডারে ফ্রি শিপিং।</li>
+        </ol>
+        <p class="text-muted small mb-0">মন বদলেছে? ডেলিভারির ৭ দিনের মধ্যে যোগাযোগ করলেই বদলানো বা টাকা ফেরত পাওয়া সম্ভব।</p>
+        {% else %}
         <ol class="about-steps">
           <li><strong>Browse the shop</strong> — pick from our six handmade categories, or message us for a custom order.</li>
           <li><strong>Add to cart & checkout</strong> — pay online (bKash / Nagad / card) or choose Cash on Delivery.</li>
@@ -113,35 +126,36 @@
           <li><strong>Delivered in 2–4 working days</strong> — courier service across Bangladesh. Free shipping on orders over ৳{{ free_shipping_threshold }}.</li>
         </ol>
         <p class="text-muted small mb-0">Changed your mind? Contact us within 7 days of delivery for a replacement or refund.</p>
+        {% endif %}
       </div>
       <div class="col-lg-6">
         <div class="section-head mb-3 text-lg-start">
-          <span class="eyebrow"><i data-lucide="phone" style="width:14px;height:14px;"></i> Talk To Us</span>
-          <h2 class="title">Get in Touch</h2>
+          <span class="eyebrow"><i data-lucide="phone" style="width:14px;height:14px;"></i> {% tr %}Talk To Us{% endtr %}</span>
+          <h2 class="title">{% tr %}Get in Touch{% endtr %}</h2>
         </div>
         <div class="row g-3">
           <div class="col-sm-6">
             <a href="tel:{{ site_phone|cut:' ' }}" class="app-card d-flex align-items-center gap-3 text-decoration-none" style="padding:1rem;">
               <span class="feature-icon" style="width:42px;height:42px;"><i data-lucide="phone"></i></span>
-              <span><strong>Call / WhatsApp</strong><br><small class="text-muted">{{ site_phone }}</small></span>
+              <span><strong>{% tr %}Call / WhatsApp{% endtr %}</strong><br><small class="text-muted">{{ site_phone }}</small></span>
             </a>
           </div>
           <div class="col-sm-6">
             <a href="mailto:{{ site_email }}" class="app-card d-flex align-items-center gap-3 text-decoration-none" style="padding:1rem;">
               <span class="feature-icon" style="width:42px;height:42px;"><i data-lucide="mail"></i></span>
-              <span style="min-width:0;"><strong>Email</strong><br><small class="text-muted" style="word-break:break-all;">{{ site_email }}</small></span>
+              <span style="min-width:0;"><strong>{% tr %}Email{% endtr %}</strong><br><small class="text-muted" style="word-break:break-all;">{{ site_email }}</small></span>
             </a>
           </div>
           <div class="col-sm-6">
             <a href="{{ facebook_url }}" target="_blank" rel="noopener" class="app-card d-flex align-items-center gap-3 text-decoration-none" style="padding:1rem;">
               <span class="feature-icon" style="width:42px;height:42px;"><i data-lucide="facebook"></i></span>
-              <span><strong>Facebook</strong><br><small class="text-muted">Message us anytime</small></span>
+              <span><strong>Facebook</strong><br><small class="text-muted">{% tr %}Message us anytime{% endtr %}</small></span>
             </a>
           </div>
           <div class="col-sm-6">
             <div class="app-card d-flex align-items-center gap-3" style="padding:1rem;">
               <span class="feature-icon" style="width:42px;height:42px;"><i data-lucide="map-pin"></i></span>
-              <span><strong>Studio</strong><br><small class="text-muted">Dhaka, Bangladesh</small></span>
+              <span><strong>{% tr %}Studio{% endtr %}</strong><br><small class="text-muted">{% tr %}Dhaka, Bangladesh{% endtr %}</small></span>
             </div>
           </div>
         </div>
@@ -152,9 +166,9 @@
 
 <section class="section bg-cream">
   <div class="container-xl text-center">
-    <h2 class="mb-3">Ready to Explore?</h2>
-    <p class="lead mb-4">Discover handmade treasures crafted just for you.</p>
-    <a href="{% url 'store:product_list' %}" class="app-btn-primary">Browse Our Collection</a>
+    <h2 class="mb-3">{% tr %}Ready to Explore?{% endtr %}</h2>
+    <p class="lead mb-4">{% tr %}Discover handmade treasures crafted just for you.{% endtr %}</p>
+    <a href="{% url 'store:product_list' %}" class="app-btn-primary">{% tr %}Browse Our Collection{% endtr %}</a>
   </div>
 </section>
 {% endblock %}

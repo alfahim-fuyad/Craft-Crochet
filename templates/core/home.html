@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static store_extras %}
 
-{% block title %}{{ store_name }} — Handmade Goods, Made with Love{% endblock %}
+{% load site_i18n %}{% block title %}{{ store_name }} — {% tr %}Handmade Goods, Made with Love{% endtr %}{% endblock %}
 
 {% block content %}
 
@@ -12,17 +12,17 @@
       <div class="hero-slide is-active">
         <div class="hero-copy">
           <span class="hero-badge">
-            Gifts from the Heart
+            {% tr %}Gifts from the Heart{% endtr %}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7c-2 0-5-1-5-3.5C7 1.8 8.5 1 9.7 1c1.8 0 2.3 2.6 2.3 6zm0 0c2 0 5-1 5-3.5C17 1.8 15.5 1 14.3 1 12.5 1 12 3.6 12 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </span>
-          <h1 class="hero-title">Gifted by Hand</h1>
-          <p class="hero-subtitle">Made with Care, Given with <span class="hero-love">Joy.
+          <h1 class="hero-title">{% tr %}Gifted by Hand{% endtr %}</h1>
+          <p class="hero-subtitle">{% tr %}Made with Care, Given with{% endtr %} <span class="hero-love">{% tr %}Joy.{% endtr %}
             <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
           </span></p>
-          <p class="hero-lead">Thoughtfully crafted crochet gifts for birthdays, weddings and every little moment.</p>
+          <p class="hero-lead">{% tr %}Thoughtfully crafted crochet gifts for birthdays, weddings and every little moment.{% endtr %}</p>
           <a href="{% url 'store:best_sellers' %}" class="hero-cta">
             <i data-lucide="gift"></i>
-            Find a Gift
+            {% tr %}Find a Gift{% endtr %}
             <i data-lucide="arrow-right"></i>
           </a>
         </div>
@@ -35,17 +35,17 @@
       <div class="hero-slide">
         <div class="hero-copy">
           <span class="hero-badge">
-            Fresh Arrivals
+            {% tr %}Fresh Arrivals{% endtr %}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.1 5.3L20 9l-4.4 3.6L17 19l-5-3.2L7 19l1.4-6.4L4 9l5.9-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </span>
-          <h2 class="hero-title">New Treasures</h2>
-          <p class="hero-subtitle">Fresh Crochet Picks, <span class="hero-love">Weekly.
+          <h2 class="hero-title">{% tr %}New Treasures{% endtr %}</h2>
+          <p class="hero-subtitle">{% tr %}Fresh Crochet Picks,{% endtr %} <span class="hero-love">{% tr %}Weekly.{% endtr %}
             <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
           </span></p>
-          <p class="hero-lead">Discover the latest handmade pieces — flowers, bags, keychains and cozy decor.</p>
+          <p class="hero-lead">{% tr %}Discover the latest handmade pieces — flowers, bags, keychains and cozy decor.{% endtr %}</p>
           <a href="{% url 'store:new_arrivals' %}" class="hero-cta">
             <i data-lucide="sparkles"></i>
-            View New Arrivals
+            {% tr %}View New Arrivals{% endtr %}
             <i data-lucide="arrow-right"></i>
           </a>
         </div>
@@ -58,19 +58,19 @@
       <div class="hero-slide">
         <div class="hero-copy">
           <span class="hero-badge">
-            Handmade with Love
+            {% tr %}Handmade with Love{% endtr %}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.3C6.5 16.2 3 12.9 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 3.6-3.5 6.9-9 11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </span>
           <h2 class="hero-title">Crafts with Emma</h2>
-          <p class="hero-subtitle">Handmade Goods, Made with
-            <span class="hero-love">Love.
+          <p class="hero-subtitle">{% tr %}Handmade Goods, Made with{% endtr %}
+            <span class="hero-love">{% tr %}Love.{% endtr %}
               <svg viewBox="0 0 120 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q 30 2 60 7 T 117 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
             </span>
           </p>
-          <p class="hero-lead">Explore our beautiful crochet collection for a more creative and cozy life.</p>
+          <p class="hero-lead">{% tr %}Explore our beautiful crochet collection for a more creative and cozy life.{% endtr %}</p>
           <a href="{% url 'store:product_list' %}" class="hero-cta">
             <i data-lucide="shopping-bag"></i>
-            Shop Now
+            {% tr %}Shop Now{% endtr %}
             <i data-lucide="arrow-right"></i>
           </a>
         </div>
@@ -91,16 +91,16 @@
       </span>
 
       <!-- Slider controls -->
-      <button class="hero-arrow hero-arrow-prev" type="button" data-hero-prev aria-label="Previous slide">
+      <button class="hero-arrow hero-arrow-prev" type="button" data-hero-prev aria-label="{% tr %}Previous slide{% endtr %}">
         <i data-lucide="chevron-left"></i>
       </button>
-      <button class="hero-arrow hero-arrow-next" type="button" data-hero-next aria-label="Next slide">
+      <button class="hero-arrow hero-arrow-next" type="button" data-hero-next aria-label="{% tr %}Next slide{% endtr %}">
         <i data-lucide="chevron-right"></i>
       </button>
       <div class="hero-dots" data-hero-dots>
-        <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Go to slide 1"></button>
-        <button class="hero-dot" type="button" data-hero-dot="1" aria-label="Go to slide 2"></button>
-        <button class="hero-dot" type="button" data-hero-dot="2" aria-label="Go to slide 3"></button>
+        <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="{% tr %}Go to slide 1{% endtr %}"></button>
+        <button class="hero-dot" type="button" data-hero-dot="1" aria-label="{% tr %}Go to slide 2{% endtr %}"></button>
+        <button class="hero-dot" type="button" data-hero-dot="2" aria-label="{% tr %}Go to slide 3{% endtr %}"></button>
       </div>
     </div>
   </div>
@@ -110,9 +110,9 @@
 <section class="section-tight">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="grid-2x2" style="width:14px;height:14px;"></i> Browse</span>
-      <h2 class="title">Popular Categories</h2>
-      <p class="subtitle">Find exactly what you're looking for across our handmade collection.</p>
+      <span class="eyebrow"><i data-lucide="grid-2x2" style="width:14px;height:14px;"></i> {% tr %}Browse{% endtr %}</span>
+      <h2 class="title">{% tr %}Popular Categories{% endtr %}</h2>
+      <p class="subtitle">{% tr %}Find exactly what you're looking for across our handmade collection.{% endtr %}</p>
     </div>
     <div class="row g-3">
       {% for cat in popular_categories %}
@@ -138,9 +138,9 @@
 <section class="section bg-soft">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="star" style="width:14px;height:14px;"></i> Curated</span>
-      <h2 class="title">Featured Products</h2>
-      <p class="subtitle">Handpicked favourites loved by our customers.</p>
+      <span class="eyebrow"><i data-lucide="star" style="width:14px;height:14px;"></i> {% tr %}Curated{% endtr %}</span>
+      <h2 class="title">{% tr %}Featured Products{% endtr %}</h2>
+      <p class="subtitle">{% tr %}Handpicked favourites loved by our customers.{% endtr %}</p>
     </div>
     <div class="product-grid">
       {% for product in featured %}
@@ -156,10 +156,10 @@
   <div class="container-xl">
     <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
       <div>
-        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">Fresh</span>
-        <h2 class="mb-0">New Arrivals</h2>
+        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">{% tr %}Fresh{% endtr %}</span>
+        <h2 class="mb-0">{% tr %}New Arrivals{% endtr %}</h2>
       </div>
-      <a href="{% url 'store:new_arrivals' %}" class="app-btn-outline">View All</a>
+      <a href="{% url 'store:new_arrivals' %}" class="app-btn-outline">{% tr %}View All{% endtr %}</a>
     </div>
     <div class="product-grid">
       {% for product in new_arrivals %}
@@ -175,8 +175,8 @@
   <div class="container-xl">
     <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
       <div>
-        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">Top Rated</span>
-        <h2 class="mb-0">Best Sellers</h2>
+        <span style="color:var(--primary);font-weight:700;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;">{% tr %}Top Rated{% endtr %}</span>
+        <h2 class="mb-0">{% tr %}Best Sellers{% endtr %}</h2>
       </div>
       <a href="{% url 'store:best_sellers' %}" class="app-btn-outline">View All</a>
     </div>
@@ -193,19 +193,19 @@
 <section class="section bg-soft" id="collection">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> Our Collection</span>
-      <h2 class="title">All Handmade Products</h2>
-      <p class="subtitle">Browse the full collection — {{ total_products }} handcrafted pieces, made with love in Bangladesh.</p>
+      <span class="eyebrow"><i data-lucide="shopping-bag" style="width:14px;height:14px;"></i> {% tr %}Our Collection{% endtr %}</span>
+      <h2 class="title">{% tr %}All Handmade Products{% endtr %}</h2>
+      <p class="subtitle">{% tr n=total_products %}Browse the full collection — {n} handcrafted pieces, made with love in Bangladesh.{% endtr %}</p>
     </div>
     <div class="product-grid">
       {% for product in products_page %}
         <div>{% include "includes/product_card.html" %}</div>
       {% empty %}
-        <p class="text-muted">No products yet — check back soon!</p>
+        <p class="text-muted">{% tr %}No products yet — check back soon!{% endtr %}</p>
       {% endfor %}
     </div>
     {% if products_page.has_other_pages %}
-    <nav class="mt-4 d-flex justify-content-center" aria-label="Products pagination">
+    <nav class="mt-4 d-flex justify-content-center" aria-label="{% tr %}Products pagination{% endtr %}">
       <ul class="pagination">
         {% if products_page.has_previous %}
           <li class="page-item"><a class="page-link" href="?page={{ products_page.previous_page_number }}">&laquo;</a></li>
@@ -235,11 +235,11 @@
     <div class="newsletter-section">
       <div class="row align-items-center g-4">
         <div class="col-md-7 text-md-start">
-          <h2>Special Offer — 15% Off</h2>
-          <p>Use code <strong>CRAFT15</strong> at checkout. Valid on all orders above ৳500. Limited time only!</p>
+          <h2>{% tr %}Special Offer — 15% Off{% endtr %}</h2>
+          <p>{% tr %}Use code <strong>CRAFT15</strong> at checkout. Valid on all orders above ৳500. Limited time only!{% endtr %}</p>
         </div>
         <div class="col-md-5 text-md-end">
-          <a href="{% url 'store:product_list' %}" class="btn btn-light fw-bold px-4">Shop the Sale</a>
+          <a href="{% url 'store:product_list' %}" class="btn btn-light fw-bold px-4">{% tr %}Shop the Sale{% endtr %}</a>
         </div>
       </div>
     </div>
@@ -250,9 +250,9 @@
 <section class="section bg-soft">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="trending-up" style="width:14px;height:14px;"></i> Hot</span>
-      <h2 class="title">Trending Now</h2>
-      <p class="subtitle">The products everyone is talking about this season.</p>
+      <span class="eyebrow"><i data-lucide="trending-up" style="width:14px;height:14px;"></i> {% tr %}Hot{% endtr %}</span>
+      <h2 class="title">{% tr %}Trending Now{% endtr %}</h2>
+      <p class="subtitle">{% tr %}The products everyone is talking about this season.{% endtr %}</p>
     </div>
     <div class="product-grid">
       {% for product in trending %}
@@ -267,8 +267,8 @@
 <section class="section">
   <div class="container-xl">
     <div class="section-head">
-      <span class="eyebrow"><i data-lucide="quote" style="width:14px;height:14px;"></i> Reviews</span>
-      <h2 class="title">What Our Customers Say</h2>
+      <span class="eyebrow"><i data-lucide="quote" style="width:14px;height:14px;"></i> {% tr %}Reviews{% endtr %}</span>
+      <h2 class="title">{% tr %}What Our Customers Say{% endtr %}</h2>
     </div>
     <div class="row g-4">
       {% for t in testimonials %}
@@ -298,12 +298,12 @@
 <section class="section bg-cream">
   <div class="container-xl">
     <div class="newsletter-section">
-      <h2>Join Our Craft Community</h2>
-      <p>Subscribe for crochet tips, new arrivals, and exclusive offers straight to your inbox.</p>
+      <h2>{% tr %}Join Our Craft Community{% endtr %}</h2>
+      <p>{% tr %}Subscribe for crochet tips, new arrivals, and exclusive offers straight to your inbox.{% endtr %}</p>
       <form class="newsletter-form" method="post" action="{% url 'core:newsletter' %}">
         {% csrf_token %}
-        <input type="email" name="email" class="form-control" placeholder="Your email address" required>
-        <button type="submit" class="btn">Subscribe</button>
+        <input type="email" name="email" class="form-control" placeholder="{% tr %}Your email address{% endtr %}" required>
+        <button type="submit" class="btn">{% tr %}Subscribe{% endtr %}</button>
       </form>
     </div>
   </div>

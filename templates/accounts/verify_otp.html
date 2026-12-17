@@ -1,20 +1,20 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load site_i18n %}
 {% block title %}Verify OTP — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="auth-card">
-      <h1 class="auth-title">Enter OTP</h1>
-      <p class="auth-subtitle">We've sent a 6-digit code to <strong>{{ email }}</strong></p>
+      <h1 class="auth-title">{% tr %}Enter OTP{% endtr %}</h1>
+      <p class="auth-subtitle">{% tr %}We've sent a 6-digit code to{% endtr %} <strong>{{ email }}</strong></p>
       <form method="post">
         {% csrf_token %}
         <div class="mb-3">
-          <label class="app-form-label">OTP Code</label>
+          <label class="app-form-label">{% tr %}OTP Code{% endtr %}</label>
           {{ form.otp }}
         </div>
-        <button type="submit" class="app-btn-primary w-100">Verify</button>
+        <button type="submit" class="app-btn-primary w-100">{% tr %}Verify{% endtr %}</button>
       </form>
-      <p class="text-center mt-3 small"><a href="{% url 'accounts:forgot_password' %}">Resend OTP</a></p>
+      <p class="text-center mt-3 small"><a href="{% url 'accounts:forgot_password' %}">{% tr %}Resend OTP{% endtr %}</a></p>
     </div>
   </div>
 </section>

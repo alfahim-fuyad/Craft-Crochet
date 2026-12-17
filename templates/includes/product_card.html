@@ -1,4 +1,4 @@
-{% load static store_extras %}
+{% load static store_extras site_i18n %}
 <div class="product-card">
   <div class="product-image">
     {% if product.badge %}
@@ -10,16 +10,16 @@
           {% csrf_token %}
           <button type="submit" class="action-btn {% if product.id in wishlist_ids %}is-active{% endif %}"
                   data-wishlist-toggle="{{ product.id }}"
-                  aria-label="Add to wishlist" title="Add to wishlist">
+                  aria-label="{% tr %}Add to wishlist{% endtr %}" title="{% tr %}Add to wishlist{% endtr %}">
             <i data-lucide="heart"></i>
           </button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="action-btn" aria-label="Add to wishlist" title="Sign in to add to wishlist">
+        <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="action-btn" aria-label="{% tr %}Add to wishlist{% endtr %}" title="{% tr %}Sign in to add to wishlist{% endtr %}">
           <i data-lucide="heart"></i>
         </a>
       {% endif %}
-      <a href="{% url 'store:product_detail' product.slug %}" class="action-btn" aria-label="Quick view" title="Quick view">
+      <a href="{% url 'store:product_detail' product.slug %}" class="action-btn" aria-label="{% tr %}Quick view{% endtr %}" title="{% tr %}Quick view{% endtr %}">
         <i data-lucide="eye"></i>
       </a>
     </div>
@@ -45,7 +45,7 @@
         </span>
         <span>({{ product.rating_count }})</span>
       {% else %}
-        <span class="text-muted small">No reviews yet</span>
+        <span class="text-muted small">{% tr %}No reviews yet{% endtr %}</span>
       {% endif %}
     </div>
     <div class="product-price-row">
@@ -59,7 +59,7 @@
       <input type="hidden" name="quantity" value="1">
       <button type="submit" class="add-cart-btn" {% if not product.in_stock %}disabled{% endif %}>
         <i data-lucide="shopping-bag"></i>
-        {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+        {% if product.in_stock %}{% tr %}Add to Cart{% endtr %}{% else %}{% tr %}Out of Stock{% endtr %}{% endif %}
       </button>
     </form>
   </div>

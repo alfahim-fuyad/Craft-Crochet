@@ -1,4 +1,4 @@
-{% load static %}
+{% load static site_i18n %}
 <!-- Announcement bar -->
 <div class="announcement-bar" id="announcementBar">
   <div class="container-xl announcement-inner">
@@ -10,7 +10,7 @@
         {% endfor %}
       </span>
     </span>
-    <button type="button" class="announcement-close" aria-label="Dismiss announcement" data-dismiss-announcement>
+    <button type="button" class="announcement-close" aria-label="{% tr %}Dismiss announcement{% endtr %}" data-dismiss-announcement>
       <i data-lucide="x"></i>
     </button>
   </div>
@@ -45,23 +45,23 @@
     <form class="header-search" action="{% url 'store:product_list' %}" method="get" autocomplete="off" role="search">
       <div class="search-pill">
         <i data-lucide="search" class="search-pill-icon"></i>
-        <input type="text" name="q" class="search-input" placeholder="Search for handmade products..." data-search-input>
+        <input type="text" name="q" class="search-input" placeholder="{% tr %}Search for handmade products...{% endtr %}" data-search-input>
         <label class="search-cat" data-cat-dropdown>
           <select name="category" class="visually-hidden-select" data-search-category tabindex="-1" aria-hidden="true">
-            <option value="">Select Category</option>
+            <option value="">{% tr %}Select Category{% endtr %}</option>
             {% for cat in popular_categories %}
               <option value="{{ cat.slug }}">{{ cat.name }}</option>
             {% endfor %}
           </select>
-          <button type="button" class="search-cat-btn" data-cat-btn aria-haspopup="listbox" aria-expanded="false" aria-label="Select category">
+          <button type="button" class="search-cat-btn" data-cat-btn aria-haspopup="listbox" aria-expanded="false" aria-label="{% tr %}Select category{% endtr %}">
             <i data-lucide="layout-grid" class="search-cat-grid"></i>
-            <span data-cat-label>Select Category</span>
+            <span data-cat-label>{% tr %}Select Category{% endtr %}</span>
             <i data-lucide="chevron-down" class="search-cat-chevron"></i>
           </button>
-          <div class="search-cat-menu" data-cat-menu role="listbox" aria-label="Categories">
+          <div class="search-cat-menu" data-cat-menu role="listbox" aria-label="{% tr %}Categories{% endtr %}">
             <button type="button" class="search-cat-option is-active" data-cat-option value="" role="option" aria-selected="true">
               <span class="search-cat-thumb search-cat-thumb-all"><i data-lucide="sparkles"></i></span>
-              <span class="search-cat-name">All Categories</span>
+              <span class="search-cat-name">{% tr %}All Categories{% endtr %}</span>
               <i data-lucide="check" class="search-cat-check"></i>
             </button>
             {% for cat in popular_categories %}
@@ -73,7 +73,7 @@
             {% endfor %}
           </div>
         </label>
-        <button type="submit" class="search-submit" aria-label="Search">
+        <button type="submit" class="search-submit" aria-label="{% tr %}Search{% endtr %}">
           <i data-lucide="search"></i>
         </button>
         <div class="search-suggestions" data-search-suggestions></div>
@@ -92,7 +92,7 @@
         </svg>
       </span>
       <span class="support-meta">
-        <strong>24 Support</strong>
+        <strong>{% tr %}24 Support{% endtr %}</strong>
         <a href="tel:{{ site_phone }}">{{ site_phone }}</a>
       </span>
     </div>
@@ -100,10 +100,10 @@
 </header>
 
 <!-- Green navigation row -->
-<nav class="app-nav" aria-label="Main navigation">
+<nav class="app-nav" aria-label="{% tr %}Main navigation{% endtr %}">
   <div class="container-xl nav-row">
     <button class="navbar-toggler nav-toggler-green d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            aria-controls="mainNav" aria-expanded="false" aria-label="{% tr %}Toggle navigation{% endtr %}">
       <i data-lucide="menu"></i>
     </button>
 
@@ -112,54 +112,58 @@
       <div class="dropdown nav-cats">
         <button class="nav-cats-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
           <span class="nav-cats-burger" aria-hidden="true"><i data-lucide="menu"></i></span>
-          Categories
+          {% tr %}Categories{% endtr %}
         </button>
         <ul class="dropdown-menu app-dropdown nav-cats-menu">
           {% for cat in popular_categories %}
             <li><a class="dropdown-item" href="{% url 'store:category_detail' cat.slug %}"><i data-lucide="circle-dot" class="me-2"></i> {{ cat.name }}</a></li>
           {% empty %}
-            <li><span class="dropdown-item text-muted">No categories yet</span></li>
+            <li><span class="dropdown-item text-muted">{% tr %}No categories yet{% endtr %}</span></li>
           {% endfor %}
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="{% url 'store:new_arrivals' %}"><i data-lucide="sparkles" class="me-2"></i> New Arrivals</a></li>
-          <li><a class="dropdown-item" href="{% url 'store:best_sellers' %}"><i data-lucide="trending-up" class="me-2"></i> Best Sellers</a></li>
-          <li><a class="dropdown-item" href="{% url 'blog:post_list' %}"><i data-lucide="newspaper" class="me-2"></i> Blog</a></li>
+          <li><a class="dropdown-item" href="{% url 'store:new_arrivals' %}"><i data-lucide="sparkles" class="me-2"></i> {% tr %}New Arrivals{% endtr %}</a></li>
+          <li><a class="dropdown-item" href="{% url 'store:best_sellers' %}"><i data-lucide="trending-up" class="me-2"></i> {% tr %}Best Sellers{% endtr %}</a></li>
+          <li><a class="dropdown-item" href="{% url 'blog:post_list' %}"><i data-lucide="newspaper" class="me-2"></i> {% tr %}Blog{% endtr %}</a></li>
         </ul>
       </div>
 
       <ul class="nav-links">
-        <li><a class="nav-green-link" href="{% url 'core:home' %}">Home</a></li>
-        <li><a class="nav-green-link" href="{% url 'store:product_list' %}">Shop</a></li>
-        <li><a class="nav-green-link" href="{% url 'core:about' %}">About Us</a></li>
-        <li><a class="nav-green-link" href="{% url 'core:contact' %}">Contact Us</a></li>
-        <li class="d-lg-none"><a class="nav-green-link" href="{% url 'store:new_arrivals' %}">New Arrivals</a></li>
-        <li class="d-lg-none"><a class="nav-green-link" href="{% url 'store:best_sellers' %}">Best Sellers</a></li>
-        <li class="d-lg-none"><a class="nav-green-link" href="{% url 'blog:post_list' %}">Blog</a></li>
+        <li><a class="nav-green-link" href="{% url 'core:home' %}">{% tr %}Home{% endtr %}</a></li>
+        <li><a class="nav-green-link" href="{% url 'store:product_list' %}">{% tr %}Shop{% endtr %}</a></li>
+        <li><a class="nav-green-link" href="{% url 'core:about' %}">{% tr %}About Us{% endtr %}</a></li>
+        <li><a class="nav-green-link" href="{% url 'core:contact' %}">{% tr %}Contact Us{% endtr %}</a></li>
+        <li class="d-lg-none"><a class="nav-green-link" href="{% url 'store:new_arrivals' %}">{% tr %}New Arrivals{% endtr %}</a></li>
+        <li class="d-lg-none"><a class="nav-green-link" href="{% url 'store:best_sellers' %}">{% tr %}Best Sellers{% endtr %}</a></li>
+        <li class="d-lg-none"><a class="nav-green-link" href="{% url 'blog:post_list' %}">{% tr %}Blog{% endtr %}</a></li>
       </ul>
     </div>
 
     <!-- Actions -->
     <div class="nav-actions">
-      <button class="nav-round-btn theme-toggle" aria-label="Toggle dark mode">
+      <div class="lang-switch" role="group" aria-label="{% tr %}Language{% endtr %}">
+        <a class="lang-opt{% if LANG == 'bn' %}{% else %} is-active{% endif %}" href="{% url 'core:set_language' %}?lang=en&next={{ request.get_full_path|urlencode }}">EN</a>
+        <a class="lang-opt{% if LANG == 'bn' %} is-active{% endif %}" href="{% url 'core:set_language' %}?lang=bn&next={{ request.get_full_path|urlencode }}">বাং</a>
+      </div>
+      <button class="nav-round-btn theme-toggle" aria-label="{% tr %}Toggle dark mode{% endtr %}">
         <i data-lucide="moon"></i>
       </button>
       {% if request.user.is_authenticated %}
-        <a class="nav-round-btn" href="{% url 'accounts:profile' %}" aria-label="My Account">
+        <a class="nav-round-btn" href="{% url 'accounts:profile' %}" aria-label="{% tr %}My Account{% endtr %}">
           <i data-lucide="user"></i>
         </a>
-        <a class="nav-round-btn" href="{% url 'accounts:wishlist' %}" aria-label="Wishlist">
+        <a class="nav-round-btn" href="{% url 'accounts:wishlist' %}" aria-label="{% tr %}Wishlist{% endtr %}">
           <i data-lucide="heart"></i>
           <span class="nav-round-badge" data-wishlist-count {% if not request.user.wishlist.count %}hidden{% endif %}>{{ request.user.wishlist.count }}</span>
         </a>
       {% else %}
-        <a class="nav-round-btn" href="{% url 'accounts:login' %}" aria-label="Sign In">
+        <a class="nav-round-btn" href="{% url 'accounts:login' %}" aria-label="{% tr %}Sign In{% endtr %}">
           <i data-lucide="user"></i>
         </a>
-        <a class="nav-round-btn" href="{% url 'accounts:wishlist' %}" aria-label="Wishlist">
+        <a class="nav-round-btn" href="{% url 'accounts:wishlist' %}" aria-label="{% tr %}Wishlist{% endtr %}">
           <i data-lucide="heart"></i>
         </a>
       {% endif %}
-      <a class="nav-cart-group" href="{% url 'store:cart_detail' %}" aria-label="Cart">
+      <a class="nav-cart-group" href="{% url 'store:cart_detail' %}" aria-label="{% tr %}Cart{% endtr %}">
         <span class="nav-round-btn nav-cart-btn">
           <i data-lucide="shopping-cart"></i>
           <span class="nav-round-badge" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>

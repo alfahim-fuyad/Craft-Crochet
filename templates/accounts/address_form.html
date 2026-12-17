@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load site_i18n %}
 {% block title %}{{ title|default:"Address" }} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
@@ -9,23 +9,23 @@
       <form method="post">
         {% csrf_token %}
         <div class="row g-3">
-          <div class="col-md-6"><label class="app-form-label">Label (Home/Office)</label>{{ form.label }}</div>
-          <div class="col-md-6"><label class="app-form-label">Full Name</label>{{ form.full_name }}</div>
-          <div class="col-md-6"><label class="app-form-label">Phone</label>{{ form.phone }}</div>
-          <div class="col-md-6"><label class="app-form-label">District</label>{{ form.district }}</div>
-          <div class="col-12"><label class="app-form-label">Address</label>{{ form.address }}</div>
-          <div class="col-md-8"><label class="app-form-label">City</label>{{ form.city }}</div>
-          <div class="col-md-4"><label class="app-form-label">Postal Code</label>{{ form.postal_code }}</div>
+          <div class="col-md-6"><label class="app-form-label">{% tr %}Label (Home/Office){% endtr %}</label>{{ form.label }}</div>
+          <div class="col-md-6"><label class="app-form-label">{% tr %}Full Name{% endtr %}</label>{{ form.full_name }}</div>
+          <div class="col-md-6"><label class="app-form-label">{% tr %}Phone{% endtr %}</label>{{ form.phone }}</div>
+          <div class="col-md-6"><label class="app-form-label">{% tr %}District{% endtr %}</label>{{ form.district }}</div>
+          <div class="col-12"><label class="app-form-label">{% tr %}Address{% endtr %}</label>{{ form.address }}</div>
+          <div class="col-md-8"><label class="app-form-label">{% tr %}City{% endtr %}</label>{{ form.city }}</div>
+          <div class="col-md-4"><label class="app-form-label">{% tr %}Postal Code{% endtr %}</label>{{ form.postal_code }}</div>
           <div class="col-12">
             <div class="form-check">
               {{ form.is_default }}
-              <label class="form-check-label small">Set as default address</label>
+              <label class="form-check-label small">{% tr %}Set as default address{% endtr %}</label>
             </div>
           </div>
         </div>
         <div class="mt-3">
-          <button type="submit" class="app-btn-primary"><i data-lucide="save" style="width:16px;height:16px;"></i> Save Address</button>
-          <a href="{% url 'accounts:address_list' %}" class="app-btn-outline ms-2">Cancel</a>
+          <button type="submit" class="app-btn-primary"><i data-lucide="save" style="width:16px;height:16px;"></i> {% tr %}Save Address{% endtr %}</button>
+          <a href="{% url 'accounts:address_list' %}" class="app-btn-outline ms-2">{% tr %}Cancel{% endtr %}</a>
         </div>
       </form>
     </div>

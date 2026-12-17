@@ -1,12 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Privacy Policy — {{ store_name }}{% endblock %}
+{% load site_i18n %}
+{% block title %}{% tr %}Privacy Policy{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="row justify-content-center">
       <div class="col-lg-8">
-        <h1 class="mb-3">Privacy Policy</h1>
-        <p class="text-muted">Last updated: {% now "F Y" %}</p>
+        <h1 class="mb-3">{% tr %}Privacy Policy{% endtr %}</h1>
+        <p class="text-muted">{% tr %}Last updated:{% endtr %} {% now "F Y" %}</p>
+        {% if LANG == 'bn' %}
+        <div class="app-card">
+          <h4 class="mb-2">১. যে তথ্য আমরা সংগ্রহ করি</h4>
+          <p>অ্যাকাউন্ট তৈরি, অর্ডার করা বা যোগাযোগের সময় আপনার দেওয়া তথ্য আমরা সংগ্রহ করি — নাম, ইমেইল, ফোন নম্বর, শিপিং ঠিকানা ও অর্ডারের বিবরণ।</p>
+          <h4 class="mb-2 mt-4">২. তথ্য যেভাবে ব্যবহার করি</h4>
+          <p>আপনার তথ্য অর্ডার প্রসেস, কেনাকাটা সংক্রান্ত যোগাযোগ, কাস্টমার সাপোর্ট ও প্রমোশনাল ইমেইলে ব্যবহৃত হয় (শুধু নিউজলেটার সাবস্ক্রাইব করলে)।</p>
+          <h4 class="mb-2 mt-4">৩. পেমেন্ট সুরক্ষা</h4>
+          <p>আমরা আপনার সম্পূর্ণ পেমেন্ট তথ্য সংরক্ষণ করি না। ক্যাশ অন ডেলিভারি, bKash ও Nagad লেনদেন নিজ নিজ নিরাপদ গেটওয়ে দিয়ে প্রসেস হয়।</p>
+          <h4 class="mb-2 mt-4">৪. ডেটা সুরক্ষা</h4>
+          <p>আপনার ব্যক্তিগত তথ্য রক্ষায় যথাযথ নিরাপত্তা ব্যবস্থা নেওয়া আছে। ডেটা কখনো তৃতীয় পক্ষের কাছে বিক্রি হয় না।</p>
+          <h4 class="mb-2 mt-4">৫. কুকিজ</h4>
+          <p>ওয়েবসাইট চালু রাখতে প্রয়োজনীয় কুকিজ (সেশন, কার্ট, অথেনটিকেশন) ব্যবহার করি। বিজ্ঞাপনের জন্য ট্র্যাকিং কুকি ব্যবহার করি না।</p>
+          <h4 class="mb-2 mt-4">৬. আপনার অধিকার</h4>
+          <p>{{ site_email }}-এ যোগাযোগ করে যেকোনো সময় নিজের ডেটা দেখা, সংশোধন বা মুছে ফেলার অনুরোধ করতে পারেন।</p>
+          <h4 class="mb-2 mt-4">৭. যোগাযোগ</h4>
+          <p>প্রাইভেসি বিষয়ে {{ site_email }} বা {{ site_phone }}-এ যোগাযোগ করুন।</p>
+        </div>
+        {% else %}
         <div class="app-card">
           <h4 class="mb-2">1. Information We Collect</h4>
           <p>We collect information you provide when you create an account, place an order, or contact us. This includes your name, email, phone number, shipping address, and order details.</p>
@@ -23,6 +42,7 @@
           <h4 class="mb-2 mt-4">7. Contact</h4>
           <p>For privacy questions, reach us at {{ site_email }} or {{ site_phone }}.</p>
         </div>
+        {% endif %}
       </div>
     </div>
   </div>

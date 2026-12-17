@@ -1,36 +1,36 @@
-{% extends "base.html" %}
-{% block title %}My Orders — {{ store_name }}{% endblock %}
+{% extends "base.html" %}{% load site_i18n %}
+{% block title %}{% tr %}My Orders{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
-    <h1 class="mb-4">My Orders</h1>
+    <h1 class="mb-4">{% tr %}My Orders{% endtr %}</h1>
     {% if orders %}
       <div class="order-grid">
         {% for order in orders %}
           <div class="order-card">
             <div class="order-card-head">
               <span class="order-number">{{ order.order_number }}</span>
-              <span class="status-badge {{ order.status_color }}">{{ order.status|title }}</span>
+              <span class="status-badge {{ order.status_color }}">{{ order.status|title|tr }}</span>
             </div>
             <div class="order-card-meta">
               <span><i data-lucide="calendar" style="width:13px;height:13px;vertical-align:-2px;"></i> {{ order.created_at|date:"M d, Y" }}</span>
-              <span><i data-lucide="package" style="width:13px;height:13px;vertical-align:-2px;"></i> {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</span>
+              <span><i data-lucide="package" style="width:13px;height:13px;vertical-align:-2px;"></i> {% tr n=order.items.all|length s=order.items.all|length|pluralize %}{n} item{s}{% endtr %}</span>
             </div>
             <div class="order-card-items">
               {% for it in order.items.all|slice:":2" %}
                 <span class="order-item-name">{{ it.product_name|truncatechars:34 }}</span>
               {% endfor %}
               {% if order.items.all|length > 2 %}
-                <span class="order-item-more">+{{ order.items.all|length|add:"-2" }} more…</span>
+                <span class="order-item-more">{% tr n=order.items.all|length|add:"-2" %}+{n} more…{% endtr %}</span>
               {% endif %}
             </div>
             <div class="order-card-foot">
               <div>
-                <div class="order-total-label">Total</div>
+                <div class="order-total-label">{% tr %}Total{% endtr %}</div>
                 <div class="order-total">৳{{ order.total|floatformat:0 }}</div>
               </div>
               <a href="{% url 'store:order_detail' order.order_number %}" class="app-btn-outline order-view-btn">
-                <i data-lucide="eye" style="width:15px;height:15px;vertical-align:-2px;"></i> View
+                <i data-lucide="eye" style="width:15px;height:15px;vertical-align:-2px;"></i> {% tr %}View{% endtr %}
               </a>
             </div>
           </div>
@@ -56,9 +56,9 @@
     {% else %}
       <div class="empty-state">
         <div class="empty-icon"><i data-lucide="package"></i></div>
-        <h3>No orders yet</h3>
-        <p>When you place an order, it will appear here.</p>
-        <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">Start Shopping</a>
+        <h3>{% tr %}No orders yet{% endtr %}</h3>
+        <p>{% tr %}When you place an order, it will appear here.{% endtr %}</p>
+        <a href="{% url 'store:product_list' %}" class="app-btn-primary mt-3">{% tr %}Start Shopping{% endtr %}</a>
       </div>
     {% endif %}
   </div>

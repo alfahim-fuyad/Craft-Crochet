@@ -1,44 +1,44 @@
-{% extends "base.html" %}
-{% block title %}Sign Up — {{ store_name }}{% endblock %}
+{% extends "base.html" %}{% load site_i18n %}
+{% block title %}{% tr %}Create Account{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="auth-card">
-      <h1 class="auth-title">Create Account</h1>
-      <p class="auth-subtitle">Join our craft community and start shopping handmade</p>
+      <h1 class="auth-title">{% tr %}Create Account{% endtr %}</h1>
+      <p class="auth-subtitle">{% tr %}Join our craft community and start shopping handmade{% endtr %}</p>
 
       <form method="post">
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors|tr_html }}</div>{% endif %}
         <div class="mb-2">
-          <label class="app-form-label">Username</label>
+          <label class="app-form-label">{% tr %}Username{% endtr %}</label>
           {{ form.username }}
-          {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors }}</div>{% endif %}
+          {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors|tr_html }}</div>{% endif %}
         </div>
         <div class="row g-2">
-          <div class="col-md-6 mb-2"><label class="app-form-label">First Name</label>{{ form.first_name }}</div>
-          <div class="col-md-6 mb-2"><label class="app-form-label">Last Name</label>{{ form.last_name }}</div>
+          <div class="col-md-6 mb-2"><label class="app-form-label">{% tr %}First Name{% endtr %}</label>{{ form.first_name }}</div>
+          <div class="col-md-6 mb-2"><label class="app-form-label">{% tr %}Last Name{% endtr %}</label>{{ form.last_name }}</div>
         </div>
         <div class="mb-2">
-          <label class="app-form-label">Email</label>
+          <label class="app-form-label">{% tr %}Email{% endtr %}</label>
           {{ form.email }}
-          {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+          {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors|tr_html }}</div>{% endif %}
         </div>
         <div class="mb-2">
-          <label class="app-form-label">Phone</label>
+          <label class="app-form-label">{% tr %}Phone{% endtr %}</label>
           {{ form.phone }}
         </div>
         <div class="row g-2">
-          <div class="col-md-6 mb-2"><label class="app-form-label">Password</label>{% include "includes/password_field.html" with field=form.password1 %}{% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors }}</div>{% endif %}</div>
-          <div class="col-md-6 mb-2"><label class="app-form-label">Confirm Password</label>{% include "includes/password_field.html" with field=form.password2 %}{% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors }}</div>{% endif %}</div>
+          <div class="col-md-6 mb-2"><label class="app-form-label">{% tr %}Password{% endtr %}</label>{% include "includes/password_field.html" with field=form.password1 %}{% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors|tr_html }}</div>{% endif %}</div>
+          <div class="col-md-6 mb-2"><label class="app-form-label">{% tr %}Confirm Password{% endtr %}</label>{% include "includes/password_field.html" with field=form.password2 %}{% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors|tr_html }}</div>{% endif %}</div>
         </div>
         <div class="small text-muted mb-3">
           <i data-lucide="info" style="width:14px;height:14px;vertical-align:-2px;"></i>
-          Password must be at least 8 characters, not all numeric or too common.
+          {% tr %}Password must be at least 8 characters, not all numeric or too common.{% endtr %}
         </div>
-        <button type="submit" class="app-btn-primary w-100">Create Account</button>
+        <button type="submit" class="app-btn-primary w-100">{% tr %}Create Account{% endtr %}</button>
       </form>
-      <p class="text-center mt-3 small">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+      <p class="text-center mt-3 small">{% tr %}Already have an account?{% endtr %} <a href="{% url 'accounts:login' %}">{% tr %}Sign in{% endtr %}</a></p>
     </div>
   </div>
 </section>

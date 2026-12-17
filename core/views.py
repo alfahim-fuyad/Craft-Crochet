@@ -11,6 +11,22 @@ from core.models import Banner, Testimonial, ContactMessage, NewsletterSubscribe
 from store.models import Product, Category
 
 
+def set_language(request):
+    """Switch storefront language (en/bn) — stored in the session, then
+    redirect back to the page the visitor came from. GET-only on purpose:
+    the switcher is plain links, so no CSRF handshake is needed."""
+    lang = request.GET.get("lang", "en")
+    if lang not in ("en", "bn"):
+        lang = "en"
+    request.session["lang"] = lang
+
+    nxt = request.GET.get("next") or "/"
+    # open-redirect guard: only same-site paths are allowed back
+    if not nxt.startswith("/") or nxt.startswith("//"):
+        nxt = "/"
+    return redirect(nxt)
+
+
 def home(request):
     """Home page — featured, new arrivals, best sellers, trending, banners
     plus the full paginated product collection."""
@@ -63,18 +79,31 @@ def contact(request):
 
 
 def faq(request):
-    """FAQ page."""
+    """FAQ page — bilingual (English + Bangla) question/answer pairs."""
+    from django.conf import settings as dj_settings
+
+    thr = dj_settings.FREE_SHIPPING_THRESHOLD
     faqs = [
-        {"q": "How long does delivery take?", "a": "Inside Dhaka: 1-2 days. Outside Dhaka: 2-4 days via courier."},
-        {"q": "What payment methods do you accept?", "a": "Cash on Delivery, bKash, and Nagad. SSLCommerz coming soon."},
-        {"q": "Are products really handmade?", "a": "Yes! Every item is handcrafted with love by skilled artisans."},
-        {"q": "Can I customize a product?", "a": "Many items can be customized. Contact us with your requirements."},
-        {"q": "What is your return policy?", "a": "Returns accepted within 7 days for damaged or incorrect items."},
-        {"q": "Do you offer free shipping?", "a": "Yes, on orders over ৳1000 inside Bangladesh."},
-        {"q": "How do I track my order?", "a": "Log into your account and visit My Orders to see live status."},
-        {"q": "Can I cancel my order?", "a": "Yes, before it ships. Contact us immediately with your order number."},
-        {"q": "Where are you based?", "a": "Our studio is in Dhaka, Bangladesh — and we deliver all over the country."},
-        {"q": "How can I contact you?", "a": "Call or WhatsApp +880 1338136424, message us on Facebook, or email md.alfahim.fuyad@gmail.com — we usually reply within minutes."},
+        {"q": "How long does delivery take?", "a": "Inside Dhaka: 1-2 days. Outside Dhaka: 2-4 days via courier.",
+         "q_bn": "ডেলিভারিতে কত সময় লাগে?", "a_bn": "ঢাকার ভেতরে: ১–২ দিন। ঢাকার বাইরে: কুরিয়ারে ২–৪ দিন।"},
+        {"q": "What payment methods do you accept?", "a": "Cash on Delivery, bKash, and Nagad. SSLCommerz coming soon.",
+         "q_bn": "কোন কোন পেমেন্ট মেথড গ্রহণ করেন?", "a_bn": "ক্যাশ অন ডেলিভারি, bKash ও Nagad। SSLCommerz শিগগিরই আসছে।"},
+        {"q": "Are products really handmade?", "a": "Yes! Every item is handcrafted with love by skilled artisans.",
+         "q_bn": "প্রোডাক্টগুলো কি সত্যিই হ্যান্ডমেড?", "a_bn": "জি! প্রতিটি জিনিস দক্ষ কারিগররা ভালোবাসা দিয়ে হাতে তৈরি করেন।"},
+        {"q": "Can I customize a product?", "a": "Many items can be customized. Contact us with your requirements.",
+         "q_bn": "প্রোডাক্ট কাস্টমাইজ করা যায়?", "a_bn": "অনেক জিনিস কাস্টমাইজ করা যায়। আপনার পছন্দ জানিয়ে যোগাযোগ করুন।"},
+        {"q": "What is your return policy?", "a": "Returns accepted within 7 days for damaged or incorrect items.",
+         "q_bn": "রিটার্ন পলিসি কী?", "a_bn": "ক্ষতিগ্রস্ত বা ভুল পণ্যের ক্ষেত্রে ৭ দিনের মধ্যে রিটার্ন গ্রহণযোগ্য।"},
+        {"q": "Do you offer free shipping?", "a": f"Yes, on orders over ৳{thr} inside Bangladesh.",
+         "q_bn": "ফ্রি শিপিং আছে কি?", "a_bn": f"জি, বাংলাদেশের ভেতরে ৳{thr}+ অর্ডারে ফ্রি শিপিং।"},
+        {"q": "How do I track my order?", "a": "Log into your account and visit My Orders to see live status.",
+         "q_bn": "অর্ডার কীভাবে ট্র্যাক করব?", "a_bn": "অ্যাকাউন্টে লগ ইন করে My Orders-এ লাইভ স্ট্যাটাস দেখুন।"},
+        {"q": "Can I cancel my order?", "a": "Yes, before it ships. Contact us immediately with your order number.",
+         "q_bn": "অর্ডার বাতিল করা যায়?", "a_bn": "জি, শিপ হওয়ার আগে পর্যন্ত। অর্ডার নম্বরসহ এখনই যোগাযোগ করুন।"},
+        {"q": "Where are you based?", "a": "Our studio is in Dhaka, Bangladesh — and we deliver all over the country.",
+         "q_bn": "আপনাদের অবস্থান কোথায়?", "a_bn": "আমাদের স্টুডিও ঢাকায় — আর ডেলিভারি সারা দেশে।"},
+        {"q": "How can I contact you?", "a": "Call or WhatsApp +880 1338136424, message us on Facebook, or email md.alfahim.fuyad@gmail.com — we usually reply within minutes.",
+         "q_bn": "যোগাযোগ করব কীভাবে?", "a_bn": "কল বা WhatsApp +880 1338136424, ফেসবুকে মেসেজ, বা ইমেইল md.alfahim.fuyad@gmail.com — সাধারণত কয়েক মিনিটেই উত্তর দিই।"},
     ]
     return render(request, "core/faq.html", {"faqs": faqs})
 

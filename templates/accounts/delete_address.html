@@ -1,11 +1,11 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load site_i18n %}
 {% block title %}Delete Address — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container-xl">
     <div class="auth-card" style="max-width:480px">
-      <h1 class="auth-title">Delete Address?</h1>
-      <p class="auth-subtitle">Are you sure you want to remove this address?</p>
+      <h1 class="auth-title">{% tr %}Delete Address?{% endtr %}</h1>
+      <p class="auth-subtitle">{% tr %}Are you sure you want to remove this address?{% endtr %}</p>
       <div class="app-card mb-3">
         <strong>{{ address.label }}</strong><br>
         {{ address.full_name }}<br>
@@ -14,8 +14,8 @@
       </div>
       <form method="post">
         {% csrf_token %}
-        <button type="submit" class="app-btn-outline-danger w-100"><i data-lucide="trash-2" style="width:16px;height:16px;"></i> Yes, Delete</button>
-        <a href="{% url 'accounts:address_list' %}" class="app-btn-outline w-100 mt-2">Cancel</a>
+        <button type="submit" class="app-btn-outline-danger w-100"><i data-lucide="trash-2" style="width:16px;height:16px;"></i> {% tr %}Yes, Delete{% endtr %}</button>
+        <a href="{% url 'accounts:address_list' %}" class="app-btn-outline w-100 mt-2">{% tr %}Cancel{% endtr %}</a>
       </form>
     </div>
   </div>
