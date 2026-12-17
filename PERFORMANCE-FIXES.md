@@ -1,4 +1,4 @@
-# Crafts with Emma — Performance Optimization (স্লো সাইট ফিক্স)
+# Crochet with Ema — Performance Optimization (স্লো সাইট ফিক্স)
 
 **তারিখ:** ২০২৬-১২-১৭ · **স্কোপ:** সাইট স্লো হওয়া + RAM ব্যবহার কমানো
 
@@ -129,7 +129,7 @@
 
 ## ১১. ব্র্যান্ড রিনেম + প্রোডাক্ট ডিটেইলস মোবাইল ফিক্স (৬ষ্ঠ ধাপ)
 
-**সাইটের নাম "Crafts with Emma":** settings (SITE_NAME), SiteSettings model default + migration, সব টেমপ্লেট (navbar/footer/hero/meta description), seed স্ক্রিপ্ট, README/ডকুমেন্টেশন, CSS/JS হেডার কমেন্ট — মোট ২২+ স্পট বদলানো হয়েছে। ড্যাশবোর্ড sidebar ব্র্যান্ডও স্বয়ংক্রিয়ভাবে নতুন নাম দেখায় (store_name এক সেটিং থেকে আসে)। পুরনো নাম কোথাও নেই (grep ভেরিফাইড)।
+**সাইটের নাম "Crochet with Ema":** settings (SITE_NAME), SiteSettings model default + migration, সব টেমপ্লেট (navbar/footer/hero/meta description), seed স্ক্রিপ্ট, README/ডকুমেন্টেশন, CSS/JS হেডার কমেন্ট — মোট ২২+ স্পট বদলানো হয়েছে। ড্যাশবোর্ড sidebar ব্র্যান্ডও স্বয়ংক্রিয়ভাবে নতুন নাম দেখায় (store_name এক সেটিং থেকে আসে)। পুরনো নাম কোথাও নেই (grep ভেরিফাইড)।
 
 **Product details মোবাইল ফিক্স (375px):**
 - **Gallery**: এখন মেইন ইমেজ উপরে full-width, নিচে হরাইজন্টাল স্ক্রলিং থাম্বনেইল স্ট্রিপ (৫৪px) — আগে ৮০px সাইড কলাম মোবাইলে জায়গা নষ্ট করত
@@ -141,7 +141,7 @@
 
 **Free Shipping ৳500 সম্পূর্ণ:** SiteSettings model default (500) + migration (core.0002), seed_data announcement — DB-configured সাইটেও এখন ৳500 দেখায় (আগে শুধু settings.py বদলেছিল; DB ফিল্ড 1000 থাকায় badge-এ পুরনো মান দেখাচ্ছিল — ধরা পড়েছে ভিজুয়াল চেকে)।
 
-**ভেরিফিকেশন:** ৪টা স্মোক সুইট পাস · 375px স্ক্রিনশটে গ্যালারি/ব্যাজ/টাইটেল সব ফিট, overflow শূন্য · dashboard + home-এ "Crafts with Emma" · badge "Over ৳500"।
+**ভেরিফিকেশন:** ৪টা স্মোক সুইট পাস · 375px স্ক্রিনশটে গ্যালারি/ব্যাজ/টাইটেল সব ফিট, overflow শূন্য · dashboard + home-এ "Crochet with Ema" · badge "Over ৳500"।
 
 ## ১২. স্টোরফ্রন্ট দ্বিভাষিক — English ⇄ বাংলা (৭ম ধাপ)
 

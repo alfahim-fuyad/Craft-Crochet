@@ -78,8 +78,8 @@ def send_otp_email(email, code):
     call `set_lang(session_lang)` in the view before sending.
     """
     html = render_to_string("emails/otp_email.html", {"code": code})
-    subject = ("Your password reset code — Crafts with Emma" if get_lang() == "en"
-               else "পাসওয়ার্ড রিসেট কোড — Crafts with Emma")
+    subject = ("Your password reset code — Crochet with Ema" if get_lang() == "en"
+               else "পাসওয়ার্ড রিসেট কোড — Crochet with Ema")
     msg = EmailMessage(subject, html, settings.DEFAULT_FROM_EMAIL, [email])
     msg.content_subtype = "html"
     msg.send()

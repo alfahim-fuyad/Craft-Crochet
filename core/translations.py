@@ -378,7 +378,7 @@ TRANSLATIONS = {
     "Please wait {n}s before requesting another code.": "আরেকটি কোডের জন্য {n} সেকেন্ড অপেক্ষা করুন।",
 
     # --- Auth flash messages (toast texts) ---
-    "Welcome to Crafts with Emma! Your account is ready.": "Crafts with Emma-এ স্বাগতম! আপনার অ্যাকাউন্ট প্রস্তুত।",
+    "Welcome to Crochet with Ema! Your account is ready.": "Crochet with Ema-এ স্বাগতম! আপনার অ্যাকাউন্ট প্রস্তুত।",
     "Welcome back! You're now signed in.": "স্বাগতম ফিরে! আপনি এখন সাইন ইন করেছেন।",
     "You have been signed out.": "আপনি সাইন আউট হয়েছেন।",
     "Google sign-in isn't configured yet. Please use email and password.": "Google সাইন-ইন এখনো কনফিগার হয়নি। ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।",
@@ -399,10 +399,10 @@ TRANSLATIONS = {
 
     # --- Password reset OTP email ---
     "Your password reset code": "আপনার পাসওয়ার্ড রিসেট কোড",
-    "Use the verification code below to reset your Crafts with Emma password. Enter it on the verification page within the next 5 minutes.": "নিচের ভেরিফিকেশন কোডটি দিয়ে আপনার Crafts with Emma পাসওয়ার্ড রিসেট করুন। পরবর্তী ৫ মিনিটের মধ্যে ভেরিফিকেশন পেজে কোডটি দিন।",
+    "Use the verification code below to reset your Crochet with Ema password. Enter it on the verification page within the next 5 minutes.": "নিচের ভেরিফিকেশন কোডটি দিয়ে আপনার Crochet with Ema পাসওয়ার্ড রিসেট করুন। পরবর্তী ৫ মিনিটের মধ্যে ভেরিফিকেশন পেজে কোডটি দিন।",
     "This code works once and expires in 5 minutes. If you didn't request it, you can safely ignore this email — your password won't change.": "এই কোড একবারই কাজ করে এবং ৫ মিনিটে মেয়াদ শেষ হয়। আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন — পাসওয়ার্ড অপরিবর্তিত থাকবে।",
     "Security note:": "নিরাপত্তা নোট:",
-    "Never share this code with anyone — the Crafts with Emma team will never ask for it.": "কখনো কারও সাথে এই কোড শেয়ার করবেন না — Crafts with Emma টিম কখনো এটি চাইবে না।",
+    "Never share this code with anyone — the Crochet with Ema team will never ask for it.": "কখনো কারও সাথে এই কোড শেয়ার করবেন না — Crochet with Ema টিম কখনো এটি চাইবে না।",
 
     # --- Blog ---
     "Stories &amp; Tutorials": "গল্প ও টিউটোরিয়াল",
@@ -489,7 +489,7 @@ TRANSLATIONS = {
     "Order": "অর্ডার",
     "FAQ": "সাধারণ প্রশ্ন",
     "Your wishlist is empty": "আপনার উইশলিস্ট খালি",
-    "Crafts with Emma — Handmade Goods, Made with Love. Explore exquisite handmade crochet products, crafted with care by skilled artisans in Bangladesh.": "Crafts with Emma — ভালোবাসা দিয়ে তৈরি হ্যান্ডমেড জিনিস। বাংলাদেশের দক্ষ কারিগরদের হাতে যত্নে তৈরি অসাধারণ ক্রোশে পণ্য দেখুন।",
+    "Crochet with Ema — Handmade Goods, Made with Love. Explore exquisite handmade crochet products, crafted with care by skilled artisans in Bangladesh.": "Crochet with Ema — ভালোবাসা দিয়ে তৈরি হ্যান্ডমেড জিনিস। বাংলাদেশের দক্ষ কারিগরদের হাতে যত্নে তৈরি অসাধারণ ক্রোশে পণ্য দেখুন।",
 
     # --- Dynamic values (statuses, methods) ---
     "Pending": "অপেক্ষমাণ",

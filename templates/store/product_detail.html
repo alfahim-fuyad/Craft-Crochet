@@ -103,7 +103,7 @@
               </button>
             </div>
             {% if product.in_stock %}
-              <button type="submit" formaction="{% url 'store:order_now' product.id %}" class="app-btn-primary w-100 order-now-detail">
+              <button type="submit" formaction="{% url 'store:order_now' product.id %}" class="app-btn-primary w-100 mb-3 order-now-detail">
                 <i data-lucide="zap" style="width:18px;height:18px;"></i> {% tr %}Order Now{% endtr %}
               </button>
             {% endif %}

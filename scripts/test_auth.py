@@ -1,4 +1,4 @@
-"""Functional test — complete authentication flow for Crafts with Emma.
+"""Functional test — complete authentication flow for Crochet with Ema.
 
 Covers: email signup (+duplicate prevention), login (email or username,
 Remember Me), logout, Google guard rails, and the full OTP forgot-password

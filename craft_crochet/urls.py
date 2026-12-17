@@ -1,4 +1,4 @@
-"""Root URL configuration for Crafts with Emma."""
+"""Root URL configuration for Crochet with Ema."""
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin

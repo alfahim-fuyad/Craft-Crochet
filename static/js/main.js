@@ -1,4 +1,4 @@
-/* Crafts with Emma — main JS. Lightweight, no external deps. */
+/* Crochet with Ema — main JS. Lightweight, no external deps. */
 (function () {
   "use strict";
 

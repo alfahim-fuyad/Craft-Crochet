@@ -47,7 +47,7 @@ def signup(request):
             phone = form.cleaned_data.get("phone", "")
             Profile.objects.create(user=user, phone=phone)
             login(request, user)
-            messages.success(request, "Welcome to Crafts with Emma! Your account is ready.")
+            messages.success(request, "Welcome to Crochet with Ema! Your account is ready.")
             return redirect(_safe_next(request))
     else:
         form = SignUpForm()

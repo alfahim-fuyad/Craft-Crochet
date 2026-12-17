@@ -1,9 +1,9 @@
-/* Crafts with Emma — main CSS (single flattened file for speed).
+/* Crochet with Ema — main CSS (single flattened file for speed).
    Generated from base/variables, base/reset, base/typography, base/global,
    core, store and extras by scripts/flatten_css.py — do not add @import here. */
 
 /* ===== base/variables.css ===== */
-/* Crafts with Emma — design tokens.
+/* Crochet with Ema — design tokens.
    Green & white palette inspired by fresh handmade crochet aesthetics:
    deep forest green primary, mint-green soft surfaces, bright leaf-green accents. */
 :root {

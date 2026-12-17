@@ -78,7 +78,7 @@ class Migration(migrations.Migration):
             name='SiteSettings',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('store_name', models.CharField(default='Crafts with Emma', max_length=80)),
+                ('store_name', models.CharField(default='Crochet with Ema', max_length=80)),
                 ('tagline', models.CharField(default='Handmade Goods, Made with Love', max_length=120)),
                 ('phone', models.CharField(default='+880 1338136424', max_length=30)),
                 ('email', models.EmailField(default='md.alfahim.fuyad@gmail.com', max_length=254)),

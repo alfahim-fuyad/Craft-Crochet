@@ -88,7 +88,7 @@ class NewsletterSubscriber(Timestamped):
 
 class SiteSettings(models.Model):
     """Singleton site configuration."""
-    store_name = models.CharField(max_length=80, default="Crafts with Emma")
+    store_name = models.CharField(max_length=80, default="Crochet with Ema")
     tagline = models.CharField(max_length=120, default="Handmade Goods, Made with Love")
     phone = models.CharField(max_length=30, default="+880 1338136424")
     email = models.EmailField(default="md.alfahim.fuyad@gmail.com")

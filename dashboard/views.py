@@ -1,4 +1,4 @@
-"""Dashboard views — dedicated admin panel for Crafts with Emma.
+"""Dashboard views — dedicated admin panel for Crochet with Ema.
 
 Access: every view is @staff_member_required (is_active + is_staff).
 Regular customers (is_staff=False) are redirected to the admin login page

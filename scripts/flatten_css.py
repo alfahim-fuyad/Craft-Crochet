@@ -28,7 +28,7 @@ MODULES = [
 
 def main():
     parts = [
-        "/* Crafts with Emma — main CSS (single flattened file for speed).\n"
+        "/* Crochet with Ema — main CSS (single flattened file for speed).\n"
         "   Generated from base/variables, base/reset, base/typography, base/global,\n"
         "   core, store and extras by scripts/flatten_css.py — do not add @import here. */\n"
     ]

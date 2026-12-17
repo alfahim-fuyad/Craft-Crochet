@@ -1,4 +1,4 @@
-"""WSGI config for Crafts with Emma."""
+"""WSGI config for Crochet with Ema."""
 import os
 from django.core.wsgi import get_wsgi_application
 

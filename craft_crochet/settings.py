@@ -1,5 +1,5 @@
 """
-Django settings for Crafts with Emma — Handmade E-commerce.
+Django settings for Crochet with Ema — Handmade E-commerce.
 
 Optimized for low RAM, minimum storage and fast performance.
 Environment-driven: SQLite + local media in dev; Neon PostgreSQL +
@@ -183,7 +183,7 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("1", "true",
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "False").lower() in ("1", "true", "yes")
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "Crafts with Emma <no-reply@craftswithemma.com>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "Crochet with Ema <no-reply@craftswithemma.com>")
 
 # --- Google Sign-In (OAuth 2.0) ---
 # Create credentials at https://console.cloud.google.com/apis/credentials
@@ -197,7 +197,7 @@ GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
 
 # --- Site identity ---
-SITE_NAME = "Crafts with Emma"
+SITE_NAME = "Crochet with Ema"
 SITE_TAGLINE = "Handmade Goods, Made with Love"
 SITE_EMAIL = "md.alfahim.fuyad@gmail.com"
 SITE_PHONE = "+880 1338136424"

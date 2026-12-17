@@ -1,4 +1,4 @@
-"""Seed demo data for Crafts with Emma — categories, products, blog posts, etc."""
+"""Seed demo data for Crochet with Ema — categories, products, blog posts, etc."""
 import os
 import django
 
@@ -35,7 +35,7 @@ def create_superuser():
 
 def create_settings():
     SiteSettings.objects.update_or_create(pk=1, defaults={
-        "store_name": "Crafts with Emma",
+        "store_name": "Crochet with Ema",
         "tagline": "Handmade Goods, Made with Love",
         "phone": "+880 1338136424",
         "email": "md.alfahim.fuyad@gmail.com",
