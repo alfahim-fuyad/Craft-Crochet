@@ -121,6 +121,7 @@ def site_context(request):
         "messenger_url": _build_messenger_url(facebook_url),
         "popular_categories": popular_categories,
         "whatsapp_number": settings.SITE_WHATSAPP,
+        "google_oauth": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
         "LANG": lang,
         "i18n_js": json.dumps(_build_i18n_js(lang, free_shipping_threshold, phone)),
     }

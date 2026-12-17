@@ -169,6 +169,32 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:profile"
 LOGOUT_REDIRECT_URL = "core:home"
 
+# --- Email (SMTP) — every value comes from the environment (.env / hosting) ---
+# unset EMAIL_BACKEND → console output in DEBUG, real SMTP in production.
+_EMAIL_BACKEND_ENV = os.environ.get("EMAIL_BACKEND", "").strip()
+EMAIL_BACKEND = _EMAIL_BACKEND_ENV or (
+    "django.core.mail.backends.console.EmailBackend" if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend"
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
+EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "False").lower() in ("1", "true", "yes")
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "Crafts with Emma <no-reply@craftswithemma.com>")
+
+# --- Google Sign-In (OAuth 2.0) ---
+# Create credentials at https://console.cloud.google.com/apis/credentials
+# (type: Web application, authorized redirect URI: https://<domain>/accounts/google/callback/).
+# Leave GOOGLE_CLIENT_ID empty to hide the Google button everywhere.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+
+# Password-reset links are single-use and expire after 2 hours
+# (Django also invalidates the token the moment the password changes).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+
 # --- Site identity ---
 SITE_NAME = "Crafts with Emma"
 SITE_TAGLINE = "Handmade Goods, Made with Love"

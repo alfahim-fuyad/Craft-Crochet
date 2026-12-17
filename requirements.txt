@@ -15,3 +15,6 @@ psycopg[binary]>=3.1,<4
 # (MediaCloudinaryStorage) lives in django-cloudinary-storage.
 cloudinary>=1.44
 django-cloudinary-storage>=0.3.0
+
+# Google Sign-In (OAuth 2.0) token exchange + userinfo
+requests>=2.31

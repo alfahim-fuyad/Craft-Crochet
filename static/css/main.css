@@ -3332,3 +3332,26 @@ small { font-size: var(--text-sm); }
   .rewards-head { flex-wrap: wrap; }
   .rewards-badge { margin-left: 58px; }
 }
+
+/* ---- Auth pages: icon badge + info note (forgot / sent pages) ---- */
+.auth-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 0.9rem;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-icon svg { width: 26px; height: 26px; }
+.auth-note {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: left;
+}

@@ -20,8 +20,11 @@ urlpatterns = [
     path("wishlist/", views.wishlist, name="wishlist"),
     path("wishlist/add/<int:product_id>/", views.add_to_wishlist, name="add_to_wishlist"),
     path("wishlist/remove/<int:product_id>/", views.remove_from_wishlist, name="remove_from_wishlist"),
-    # Password reset
+    # Password reset — email link with a single-use, time-limited token
     path("forgot-password/", views.forgot_password, name="forgot_password"),
-    path("verify-otp/", views.verify_otp, name="verify_otp"),
-    path("reset-password/", views.reset_password, name="reset_password"),
+    path("forgot-password/sent/", views.reset_sent, name="reset_sent"),
+    path("reset/<uidb64>/<token>/", views.reset_confirm, name="reset_confirm"),
+    # Google Sign-In (OAuth 2.0)
+    path("google/", views.google_login, name="google_login"),
+    path("google/callback/", views.google_callback, name="google_callback"),
 ]

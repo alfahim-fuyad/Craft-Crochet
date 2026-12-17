@@ -68,7 +68,7 @@
       /* Django flash messages → smooth 3s toast (icons + auto-dismiss) */
       document.addEventListener("DOMContentLoaded", function () {
         {% for m in messages %}
-          CC.toast({ message: "{{ m|escapejs }}", type: "{{ m.tags|default:'info'|escapejs }}" });
+          CC.toast({ message: "{{ m|tr|escapejs }}", type: "{{ m.tags|default:'info'|escapejs }}" });
         {% endfor %}
       });
     </script>

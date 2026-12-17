@@ -168,3 +168,19 @@
 **উইশলিস্ট ফিক্স:** এখন শপের হুবহু product-card গ্রিড (একই কার্ড সাইজ, সব পেজে ইউনিফর্ম) — হোভার অ্যাকশনে heart + quick view + নতুন trash (কার্ড থেকে বাদ, অ্যানিমেটেড রিমুভ + খালি হলে রিফ্রেশ)। হেডারে আইটেম-কাউন্ট ব্যাজ। wishlist view এখন wishlist_ids পাস করে (heart স্টেট সঠিক)।
 
 **ভেরিফিকেশন:** smoke_test_i18n.py ৪৭ টেস্ট পাস (নতুন: rewards বাংলা টিয়ার কপি, cart item card, checkout rewards রো, wishlist product-grid) + আগের ৪ সুইট পাস · ব্রাউজার: কার্ট EN/BN ডেস্কটপ + মোবাইল স্ক্রিনশট, উইশলিস্ট ইউনিফর্ম কার্ড + trash অ্যাকশন যাচাই।
+
+## ১৪. সম্পূর্ণ Authentication সিস্টেম (৯ম ধাপ)
+
+**Google Sign-In (OAuth 2.0):** `accounts/oauth.py` — dependency-free অথরাইজেশন-কোড ফ্লো (requests): consent URL → state (সেশনে রাখা one-time anti-CSRF) → callback-এ code→token exchange → userinfo। প্রতি ইমেইলে একটাই অ্যাকাউন্ট: মিললে বিদ্যমান অ্যাকাউন্টে লগইন, না মিললে নতুন ইউজার (unusable password — পরে Forgot Password দিয়ে সেট করা যায়), `email_verified` যাচাই, cancel/error/state-mismatch — সব ক্ষেত্রে পরিষ্কার দ্বিভাষিক মেসেজ। ক্রেডেনশিয়াল env-এ (GOOGLE_CLIENT_ID/SECRET); না দিলে Google বাটন কোথাও দেখায় না — কোনো dummy button নেই।
+
+**Forgot / Reset Password:** ইমেইল-লিংক ফ্লো (আগের অসুরক্ষিত OTP-flash ফ্লো সম্পূর্ণ সরানো): Django এর single-use token — ২ ঘণ্টায় মেয়াদ (PASSWORD_RESET_TIMEOUT), পাসওয়ার্ড বদলালেই token বাতিল। Branded bilingual HTML email (reset বাটন + মেয়াদ + ফলব্যাক লিংক)। সবসময় generic "Check Your Email" পেজ (অ্যাকাউন্ট আছে কিনা লিক হয় না); ভুল/expired/ব্যবহৃত লিংকে স্পষ্ট error + redirect; সফল রিসেটে নতুন পাসওয়ার্ড দিয়ে সাইন ইনে redirect + success টোস্ট।
+
+**Registration & Login:** এখন email-based — username ইমেইল থেকে auto-unique, case-insensitive duplicate চেক; পাসওয়ার্ড Django validators (৮+ অক্ষর, common/numeric/similarity) — বাংলা error বার্তাসহ; দুই পাসওয়ার্ড ফিল্ডেই eye toggle; লগইনে **Remember Me** কাজ করে (চেক = ২ সপ্তাহ, না = ব্রাউজার বন্ধে শেষ) এবং লগইন identifier ইমেইল বা username দুটোই চলে; `?next=` শুধু same-site relative লিংক ফলো করে (open-redirect বন্ধ)।
+
+**Email কনফিগ:** সব EMAIL_* env-driven (.env.example-এ নির্দেশনা) — DEBUG-এ console backend, প্রোডাকশনে SMTP (Gmail app-password গাইডসহ)। ক্রেডেনশিয়াল কোডে নেই, ফ্রন্টএন্ডে নেই।
+
+**ভাষা:** সব auth পেজ, ফর্ম error, toast মেসেজ ও reset ইমেইল এক্টিভ ভাষায় (EN/বাং) — base.html-এর toast এখন tr ফিল্টার দিয়ে অনুবাদ হয়।
+
+**টেস্ট:** নতুন `scripts/smoke_test_auth.py` — **৬২ টেস্ট পাস**: registration validation (৫), login/remember/email-login/next (৮), forgot-reset ফুল ফ্লো (১৩: ইমেইল ডেলিভারি, সিঙ্গেল-ইউজ রিপ্লে রিজেক্ট, tampered token, unknown email no-leak), বাংলা পেজ/মেসেজ/ইমেইল (৮), Google OAuth mocked (১৭: বাটন visibility, authorize URL+state, mismatch/cancel, success+duplicate-prevention+unverified+exchange-fail, Google-user পরে পাসওয়ার্ড সেট), সিকিউরিটি hygiene (৬)। আগের ৫ সুইটও সব পাস — কোনো regression নেই।
+
+**ডিপ্লয়:** deployed domain-এ `.env`-এ GOOGLE_CLIENT_ID/SECRET + SMTP ভরে callback URI `https://<domain>/accounts/google/callback/` যোগ করলেই সব চালু; redirect_uri request থেকেই হিসাব হয় (HTTPS proxy header সেট আছে); DEBUG=False হলে HSTS/secure cookie/SSL redirect অটো।

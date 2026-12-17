@@ -1,4 +1,5 @@
-{% extends "base.html" %}{% load site_i18n %}
+{% extends "base.html" %}
+{% load static site_i18n %}
 {% block title %}{% tr %}Create Account{% endtr %} — {{ store_name }}{% endblock %}
 {% block content %}
 <section class="section">
@@ -7,14 +8,16 @@
       <h1 class="auth-title">{% tr %}Create Account{% endtr %}</h1>
       <p class="auth-subtitle">{% tr %}Join our craft community and start shopping handmade{% endtr %}</p>
 
+      {% if google_oauth %}
+        <div class="auth-social">
+          {% include "includes/google_btn.html" %}
+        </div>
+        <div class="auth-divider"><span>{% tr %}or register with email{% endtr %}</span></div>
+      {% endif %}
+
       <form method="post">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors|tr_html }}</div>{% endif %}
-        <div class="mb-2">
-          <label class="app-form-label">{% tr %}Username{% endtr %}</label>
-          {{ form.username }}
-          {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors|tr_html }}</div>{% endif %}
-        </div>
         <div class="row g-2">
           <div class="col-md-6 mb-2"><label class="app-form-label">{% tr %}First Name{% endtr %}</label>{{ form.first_name }}</div>
           <div class="col-md-6 mb-2"><label class="app-form-label">{% tr %}Last Name{% endtr %}</label>{{ form.last_name }}</div>

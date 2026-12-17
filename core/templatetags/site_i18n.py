@@ -87,6 +87,10 @@ _ERROR_PHRASES = {
     "This password is too common.": "পাসওয়ার্ডটি খুব সাধারণ।",
     "This password is entirely numeric.": "পাসওয়ার্ডে শুধু সংখ্যা থাকতে পারবে না।",
     "Please enter a correct username and password. Note that both fields may be case-sensitive.": "সঠিক ইউজারনেম ও পাসওয়ার্ড দিন (বড়-ছোট হাতের অক্ষর খেয়াল করুন)।",
+    "An account with this email already exists. Try signing in instead.": "এই ইমেইলে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। সাইন ইন করে দেখুন।",
+    "The password is too similar to the email address.": "পাসওয়ার্ডটি ইমেইল ঠিকানার সাথে খুব মিলে যাচ্ছে।",
+    "The password is too similar to the first name.": "পাসওয়ার্ডটি নামের সাথে খুব মিলে যাচ্ছে।",
+    "The password is too similar to the last name.": "পাসওয়ার্ডটি পদবির সাথে খুব মিলে যাচ্ছে।",
 }
 
 
