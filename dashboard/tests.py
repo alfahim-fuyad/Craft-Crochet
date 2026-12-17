@@ -1,3 +1,1 @@
-from django.test import TestCase
-
-# Create your tests here.
+"""Django scaffolding placeholder — intentionally empty."""

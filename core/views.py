@@ -1,14 +1,11 @@
 """Core views: home, about, contact, newsletter, FAQ, privacy."""
 from django.shortcuts import render, redirect
-from django.urls import reverse_lazy
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
-from django.views.decorators.cache import cache_page
-from django.core.cache import cache
 from django.core.paginator import Paginator
 
 from core.models import Banner, Testimonial, ContactMessage, NewsletterSubscriber
-from store.models import Product, Category
+from store.models import Product
 
 
 def set_language(request):

@@ -1,6 +1,4 @@
 """Template tags for the storefront bilingual system (see core/translations.py)."""
-import re
-
 from django import template
 from django.template.base import FilterExpression
 from django.utils.safestring import mark_safe

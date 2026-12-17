@@ -11,7 +11,6 @@ A lightweight dictionary-based system (no gettext toolchain needed):
 
 The dashboard is intentionally NOT translated (per product decision).
 Keys are exact English strings — keep them in sync with templates.
-Regenerate the key list with:  python3 -I scripts/extract_i18n_keys.py
 """
 
 TRANSLATIONS = {
@@ -67,7 +66,6 @@ TRANSLATIONS = {
     "Handmade Goods, Made with Love": "ভালোবাসা দিয়ে তৈরি হ্যান্ডমেড জিনিস",
 
     # --- Chat widget ---
-    "Chat with us": "আমাদের সাথে চ্যাট করুন",
     "Customer support chat": "কাস্টমার সাপোর্ট চ্যাট",
     "Online · replies in minutes": "অনলাইন · কয়েক মিনিটেই উত্তর",
     "Clear conversation": "চ্যাট মুছুন",

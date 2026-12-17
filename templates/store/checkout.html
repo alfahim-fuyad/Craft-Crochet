@@ -46,7 +46,7 @@
           {% for item in items %}
             <div class="d-flex gap-2 mb-2 pb-2 border-bottom">
               <div style="position:relative">
-                {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" class="product-thumb-sm" alt="">{% endif %}
+                {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" class="product-thumb-sm" alt="" loading="lazy" decoding="async">{% endif %}
                 <span class="nav-icon-badge" style="position:absolute;top:-6px;right:-6px">{{ item.quantity }}</span>
               </div>
               <div class="flex-grow-1 small">

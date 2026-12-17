@@ -25,7 +25,7 @@
           <h5 class="mb-3">{% tr %}Order Items{% endtr %}</h5>
           {% for item in items %}
             <div class="d-flex gap-3 py-2 border-bottom align-items-center">
-              {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" class="product-thumb-sm" alt="">{% endif %}
+              {% if item.product.main_image %}<img src="{{ item.product.main_image.url }}" class="product-thumb-sm" alt="" loading="lazy" decoding="async">{% endif %}
               <div class="flex-grow-1">
                 <div class="fw-semibold"><a href="{% url 'store:product_detail' item.product.slug %}">{{ item.product_name }}</a></div>
                 <div class="small text-muted">{% tr q=item.quantity p=item.unit_price|floatformat:0 %}Qty: {q} × ৳{p}{% endtr %}</div>

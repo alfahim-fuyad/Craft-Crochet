@@ -27,7 +27,7 @@
         {% for sub in sub_categories %}
           <div class="col-6 col-md-4 col-lg-3">
             <a href="{% url 'store:category_detail' sub.slug %}" class="app-card d-flex align-items-center gap-3" style="padding:1rem">
-              {% if sub.image %}<img src="{{ sub.image.url }}" style="width:48px;height:48px;border-radius:var(--radius-sm);object-fit:cover">{% endif %}
+              {% if sub.image %}<img src="{{ sub.image.url }}" style="width:48px;height:48px;border-radius:var(--radius-sm);object-fit:cover" loading="lazy" decoding="async">{% endif %}
               <div><div class="fw-bold">{{ sub.name }}</div><div class="small text-muted">{% tr n=sub.product_count %}{n} products{% endtr %}</div></div>
             </a>
           </div>

@@ -280,7 +280,7 @@
             <p class="testimonial-body">"{{ t.message }}"</p>
             <div class="testimonial-author">
               <div class="testimonial-avatar">
-                {% if t.avatar %}<img src="{{ t.avatar.url }}" alt="{{ t.name }}">{% else %}{{ t.name|slice:":1"|upper }}{% endif %}
+                {% if t.avatar %}<img src="{{ t.avatar.url }}" alt="{{ t.name }}" loading="lazy" decoding="async">{% else %}{{ t.name|slice:":1"|upper }}{% endif %}
               </div>
               <div>
                 <div class="testimonial-name">{{ t.name }}</div>

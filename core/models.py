@@ -1,6 +1,5 @@
 """Core models: banners, contact messages, newsletter subscribers, testimonials."""
 from django.db import models
-from django.utils.text import slugify
 
 
 class Timestamped(models.Model):

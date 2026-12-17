@@ -1,9 +1,8 @@
 """Store admin registration."""
 from django.contrib import admin
-from django.utils.html import format_html
 from store.models import (
     Category, Product, ProductImage, ProductVariation,
-    Cart, CartItem, Coupon, Order, OrderItem, Review,
+    Cart, Coupon, Order, OrderItem, Review,
 )
 
 
