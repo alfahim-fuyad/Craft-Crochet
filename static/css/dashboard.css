@@ -587,3 +587,70 @@ a:focus-visible, button:focus-visible, .page-link:focus-visible {
   outline-offset: 2px;
   border-radius: 6px;
 }
+
+/* ==========================================================================
+   UX pass — clickable KPIs, consistent toolbar sizes, brand logo, name card
+   ========================================================================== */
+
+/* ---- KPI cards as links ---- */
+.db-kpi-link { text-decoration: none; color: inherit; cursor: pointer; position: relative; }
+.db-kpi-link:hover,
+.db-kpi-link:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--db-shadow-lift);
+  border-color: var(--db-accent);
+}
+.db-kpi-link:hover .k-value { color: var(--db-primary); }
+.db-kpi-link .k-arrow {
+  position: absolute;
+  top: .7rem; right: .7rem;
+  width: 15px; height: 15px;
+  color: var(--db-primary);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity .2s var(--db-ease), transform .2s var(--db-ease);
+}
+.db-kpi-link:hover .k-arrow,
+.db-kpi-link:focus-visible .k-arrow { opacity: 1; transform: translate(0, 0); }
+
+/* ---- Toolbar: one height for search + selects + buttons ---- */
+.db-toolbar .search-box input,
+.db-toolbar .form-select,
+.db-toolbar .db-btn { height: 38px; }
+.db-toolbar .search-box input { padding-top: 0; padding-bottom: 0; line-height: 36px; }
+.db-toolbar .form-select {
+  font-size: .88rem;
+  border-radius: 9px;
+  border-color: var(--db-border-strong);
+  background-color: #fff;
+  padding-top: 0; padding-bottom: 0;
+}
+.db-toolbar .db-btn { padding-top: 0; padding-bottom: 0; }
+[data-theme="dark"] .db-toolbar .form-select { background-color: var(--db-card); color: var(--db-text); }
+
+/* ---- Sidebar brand logo (yarn mark) ---- */
+.db-brand-logo { background: rgba(255, 255, 255, .12); }
+.db-brand-logo svg { width: 26px; height: 26px; }
+
+/* ---- Admin name card (topbar user chip) ---- */
+.db-user-chip {
+  padding: .26rem .9rem .26rem .3rem;
+  border-radius: 40px;
+  box-shadow: var(--db-shadow);
+  background: #fff;
+}
+.db-user-chip .db-avatar { width: 35px; height: 35px; font-size: .92rem; }
+.db-user-chip .u-role {
+  display: inline-block;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: var(--db-primary);
+  background: rgba(47, 158, 92, .12);
+  border-radius: 20px;
+  padding: 1px 8px;
+  margin-top: 2px;
+}
+[data-theme="dark"] .db-user-chip { background: var(--db-card); }
+[data-theme="dark"] .db-user-chip .u-role { background: rgba(92, 216, 148, .14); color: var(--db-accent); }

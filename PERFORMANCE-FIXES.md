@@ -110,3 +110,19 @@
 - `CLOUDINARY_URL=cloudinary://...` → ছবি এখানে
 
 নতুন মাইগ্রেশন লাগবে না; `django-cloudinary-storage` requirements.txt-এ যোগ হয়েছে, deploy সময় অটো ইনস্টল হবে।
+
+## ১০. ড্যাশবোর্ড UX + কাস্টমার পেজ কার্ড (৫ম ধাপ)
+
+**Overview KPI কার্ড clickable:** ৮টা স্ট্যাট কার্ডই এখন link — Revenue → Analytics, Total/Pending Orders → Orders (pending ফিল্টার সহ), Customers, Active Products, Out/Low Stock → Inventory (low view), Reviews, Messages। Hover-এ lift + কোণায় arrow affordance (ক্লিকেবল বোঝা যায়)।
+
+**My Orders কার্ড গ্রিড:** স্টোরফ্রন্ট My Orders আগে চওড়া টেবিল ছিল (মোবাইলে ভাঙত) — এখন uniform কার্ড গ্রিড: order # + status badge, তারিখ + item count, item names (fixed-height zone — ১ বা ২ item হলেও কার্ড সমান), dashed divider নিচে Total + View বাটন। Responsive: মোবাইলে ১ কলাম, বড় স্ক্রিনে auto-fill।
+
+**Dashboard search/filter সাইজ:** সব টুলবারে search input, status select, Filter/CSV বাটন — সবাই এখন ঠিক 38px (আগে ভিন্ন ভিন্ন উচ্চতায় এলোমেলো লাগত)। ডার্ক মোডে select-ও ঠিক।
+
+**Admin logo + name card:** সাইডবারে আগের "C&C" টেক্সটের বদলে স্টোরফ্রন্টের yarn-ball লোগো (SVG)। টপবারের name card-এ এখন full name, gradient avatar, "Superuser/Administrator" role pill — পলিশড mini-card লুক।
+
+**Free Shipping ৳500:** `FREE_SHIPPING_THRESHOLD = 500` — announcement bar, product পেজের trust badge, cart/checkout shipping হিসাব, about/terms পেজ, chat widget — সব জায়গা এক সেটিং থেকে চলে (আগে থেকেই সব central ছিল, শুধু মান বদল)।
+
+**My Wishlist redesign:** uniform প্রোডাক্ট কার্ড — 185px fixed-height image (cover), category label, ২-লাইন name, price (+ strike old price), নিচে Add to Cart + remove বাটন সমান লাইনে। AJAX হার্ট/remove/cart সব আগের মতো কাজ করে।
+
+**ভেরিফিকেশন:** ৪টা স্মোক সুইট পাস · ব্রাউজারে যাচাই: KPI click → `orders?status=pending` ✓, toolbar সব 38px ✓, wishlist/my-orders কার্ড সমান সাইজ (স্ক্রিনশট) ✓, announcement "৳500" ✓।

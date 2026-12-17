@@ -12,7 +12,7 @@ SITE_CONTEXT_TTL = 300  # seconds
 # Default rotating announcement messages — admin can override/edit them by
 # putting pipe-separated ("|") messages in SiteSettings → announcement_text.
 DEFAULT_ANNOUNCEMENTS = [
-    "Free Shipping on Orders Over ৳1000!",
+    "Free Shipping on Orders Over ৳500!",
     "Handmade Goods, Made with Love",
     "Cash on Delivery Available All Over Bangladesh",
     "New Handmade Arrivals Every Week",
@@ -90,7 +90,7 @@ def site_context(request):
         email = settings.SITE_EMAIL
         facebook_url = settings.SITE_FACEBOOK
         free_shipping_threshold = settings.FREE_SHIPPING_THRESHOLD
-        announcement = "Free Shipping on Orders Over ৳1000!"
+        announcement = "Free Shipping on Orders Over ৳500!"
 
     popular_categories = _get_popular_categories()
 

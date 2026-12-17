@@ -22,7 +22,20 @@
   <!-- ======== Sidebar ======== -->
   <nav class="db-sidebar" id="dbSidebar" aria-label="Admin navigation">
     <a href="{% url 'dashboard:overview' %}" class="db-brand">
-      <span class="db-brand-logo">C&amp;C</span>
+      <span class="db-brand-logo" aria-hidden="true">
+        <!-- Yarn-ball brand mark (same as storefront) -->
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="28" r="13" stroke="currentColor" stroke-width="2.6"/>
+          <path d="M8.5 24C14 26 26 26 31.5 24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M8 30.5C14.5 32.5 27 32.3 31.8 30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M17 15.8C20 19 21.5 25 21 35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M25 16.4C23.5 20 23 26 24 34.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M34 36c4.5-8 5-17 2.8-26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M36 8.6c1-2.4 4.2-2.6 5.4-.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M41 38.5c2.8-8 3-16.6.6-24.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M42.6 12.4c1.2-2.3 4.4-2.2 5.4.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </span>
       <span>
         <span class="db-brand-name d-block">{{ store_name }}</span>
         <span class="db-brand-sub">Admin Dashboard</span>
@@ -85,10 +98,10 @@
       <h1>{% block topbar_title %}{{ page_title|default:"Dashboard" }}{% endblock %}</h1>
       <div class="ms-auto d-flex align-items-center gap-2">
         <a href="{% url 'dashboard:product_add' %}" class="db-btn db-btn-primary d-none d-sm-inline-flex"><i data-lucide="plus"></i> Product</a>
-        <div class="db-user-chip">
-          <span class="db-avatar">{{ request.user.username|first }}</span>
+        <div class="db-user-chip" title="Signed in as {{ request.user.username }}">
+          <span class="db-avatar">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>
           <span class="u-meta">
-            <span class="u-name d-block">{{ request.user.username }}</span>
+            <span class="u-name d-block">{{ request.user.get_full_name|default:request.user.username }}</span>
             <span class="u-role">{% if request.user.is_superuser %}Superuser{% else %}Administrator{% endif %}</span>
           </span>
         </div>

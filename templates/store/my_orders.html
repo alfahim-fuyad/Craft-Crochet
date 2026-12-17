@@ -5,40 +5,54 @@
   <div class="container-xl">
     <h1 class="mb-4">My Orders</h1>
     {% if orders %}
-      <div class="app-card">
-        <table class="admin-table">
-          <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            {% for order in orders %}
-              <tr>
-                <td><strong>{{ order.order_number }}</strong></td>
-                <td>{{ order.created_at|date:"M d, Y" }}</td>
-                <td>{{ order.items.count }} items</td>
-                <td class="fw-bold text-primary">৳{{ order.total|floatformat:0 }}</td>
-                <td><span class="status-badge {{ order.status_color }}">{{ order.status|title }}</span></td>
-                <td><a href="{% url 'store:order_detail' order.order_number %}" class="btn btn-sm btn-outline-primary">View</a></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% if orders.has_other_pages %}
-          <nav class="mt-4 d-flex justify-content-center">
-            <ul class="pagination">
-              {% if orders.has_previous %}
-                <li class="page-item"><a class="page-link" href="?page={{ orders.previous_page_number }}">&laquo;</a></li>
-              {% endif %}
-              {% for p in orders.paginator.page_range %}
-                {% if p <= orders.number|add:2 and p >= orders.number|add:-2 %}
-                  <li class="page-item {% if p == orders.number %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
-                {% endif %}
+      <div class="order-grid">
+        {% for order in orders %}
+          <div class="order-card">
+            <div class="order-card-head">
+              <span class="order-number">{{ order.order_number }}</span>
+              <span class="status-badge {{ order.status_color }}">{{ order.status|title }}</span>
+            </div>
+            <div class="order-card-meta">
+              <span><i data-lucide="calendar" style="width:13px;height:13px;vertical-align:-2px;"></i> {{ order.created_at|date:"M d, Y" }}</span>
+              <span><i data-lucide="package" style="width:13px;height:13px;vertical-align:-2px;"></i> {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</span>
+            </div>
+            <div class="order-card-items">
+              {% for it in order.items.all|slice:":2" %}
+                <span class="order-item-name">{{ it.product_name|truncatechars:34 }}</span>
               {% endfor %}
-              {% if orders.has_next %}
-                <li class="page-item"><a class="page-link" href="?page={{ orders.next_page_number }}">&raquo;</a></li>
+              {% if order.items.all|length > 2 %}
+                <span class="order-item-more">+{{ order.items.all|length|add:"-2" }} more…</span>
               {% endif %}
-            </ul>
-          </nav>
-        {% endif %}
+            </div>
+            <div class="order-card-foot">
+              <div>
+                <div class="order-total-label">Total</div>
+                <div class="order-total">৳{{ order.total|floatformat:0 }}</div>
+              </div>
+              <a href="{% url 'store:order_detail' order.order_number %}" class="app-btn-outline order-view-btn">
+                <i data-lucide="eye" style="width:15px;height:15px;vertical-align:-2px;"></i> View
+              </a>
+            </div>
+          </div>
+        {% endfor %}
       </div>
+      {% if orders.has_other_pages %}
+        <nav class="mt-4 d-flex justify-content-center">
+          <ul class="pagination">
+            {% if orders.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page={{ orders.previous_page_number }}">&laquo;</a></li>
+            {% endif %}
+            {% for p in orders.paginator.page_range %}
+              {% if p <= orders.number|add:2 and p >= orders.number|add:-2 %}
+                <li class="page-item {% if p == orders.number %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if orders.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ orders.next_page_number }}">&raquo;</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
     {% else %}
       <div class="empty-state">
         <div class="empty-icon"><i data-lucide="package"></i></div>

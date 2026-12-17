@@ -1,68 +1,76 @@
 {% extends "dashboard/base.html" %}
 {% block dashboard_content %}
 
-<!-- KPI cards -->
+<!-- KPI cards — each links to its section -->
 <div class="db-kpi-grid">
-  <div class="db-kpi">
+  <a href="{% url 'dashboard:analytics' %}" class="db-kpi db-kpi-link" aria-label="View analytics">
     <div class="k-icon" style="background:#e3f2e7;color:var(--db-primary)"><i data-lucide="wallet"></i></div>
     <div>
       <div class="k-value">৳{{ k.revenue|floatformat:0 }}</div>
       <div class="k-label">Total Revenue</div>
       <div class="k-sub">৳{{ k.revenue_30|floatformat:0 }} in last 30d</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:orders' %}" class="db-kpi db-kpi-link" aria-label="View all orders">
     <div class="k-icon" style="background:#e0f2fe;color:var(--db-info)"><i data-lucide="package"></i></div>
     <div>
       <div class="k-value">{{ k.orders }}</div>
       <div class="k-label">Total Orders</div>
       <div class="k-sub">{{ k.orders_30 }} in last 30d</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:orders' %}?status=pending" class="db-kpi db-kpi-link" aria-label="View pending orders">
     <div class="k-icon" style="background:var(--db-warning-soft);color:var(--db-warning)"><i data-lucide="clock"></i></div>
     <div>
       <div class="k-value">{{ k.pending }}</div>
       <div class="k-label">Pending Orders</div>
       <div class="k-sub">need action</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:customers' %}" class="db-kpi db-kpi-link" aria-label="View customers">
     <div class="k-icon" style="background:#dcfce7;color:var(--db-success)"><i data-lucide="users"></i></div>
     <div>
       <div class="k-value">{{ k.customers }}</div>
       <div class="k-label">Customers</div>
       <div class="k-sub">avg ৳{{ aov|floatformat:0 }}/order</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:products' %}" class="db-kpi db-kpi-link" aria-label="Manage products">
     <div class="k-icon" style="background:#e3f2e7;color:var(--db-accent)"><i data-lucide="shopping-bag"></i></div>
     <div>
       <div class="k-value">{{ k.active_products }}<span class="stat-note">/{{ k.products }}</span></div>
       <div class="k-label">Active Products</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:inventory' %}?view=low" class="db-kpi db-kpi-link" aria-label="Check low stock inventory">
     <div class="k-icon" style="background:var(--db-danger-soft);color:var(--db-danger)"><i data-lucide="alert-triangle"></i></div>
     <div>
       <div class="k-value">{{ k.out_of_stock }}<span class="stat-note">/{{ k.low_stock }}</span></div>
       <div class="k-label">Out / Low Stock</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:reviews' %}" class="db-kpi db-kpi-link" aria-label="Moderate reviews">
     <div class="k-icon" style="background:#e3f2e7;color:var(--db-primary)"><i data-lucide="star"></i></div>
     <div>
       <div class="k-value">{{ k.reviews }}<span class="stat-note">/{{ k.pending_reviews }} hidden</span></div>
       <div class="k-label">Reviews</div>
     </div>
-  </div>
-  <div class="db-kpi">
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
+  <a href="{% url 'dashboard:messages' %}" class="db-kpi db-kpi-link" aria-label="Open inbox">
     <div class="k-icon" style="background:var(--db-warning-soft);color:var(--db-warning)"><i data-lucide="mail"></i></div>
     <div>
       <div class="k-value">{{ k.unread_messages }}</div>
       <div class="k-label">Unread Messages</div>
     </div>
-  </div>
+    <i data-lucide="arrow-up-right" class="k-arrow"></i>
+  </a>
 </div>
 
 <div class="row g-3">
