@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth import get_user_model
-from accounts.models import Profile, Address, Wishlist
+from accounts.models import Profile, Address, Wishlist, PasswordResetOTP
 
 User = get_user_model()
 
@@ -20,6 +20,21 @@ class CustomUserAdmin(UserAdmin):
 
 admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
+
+
+@admin.register(PasswordResetOTP)
+class PasswordResetOTPAdmin(admin.ModelAdmin):
+    """Read-only audit view of password-reset codes (hashes only, never the code)."""
+    list_display = ("email", "attempts", "is_used", "created_at", "expires_at")
+    list_filter = ("is_used",)
+    search_fields = ("email",)
+    readonly_fields = ("email", "code_hash", "salt", "attempts", "is_used", "created_at", "expires_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Address)

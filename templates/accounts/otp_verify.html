@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static site_i18n %}
+{% block title %}{% tr %}Enter Verification Code{% endtr %} — {{ store_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container-xl">
+    <div class="auth-card otp-card">
+      <div class="auth-icon"><i data-lucide="shield-check"></i></div>
+      <h1 class="auth-title">{% tr %}Enter Verification Code{% endtr %}</h1>
+      <p class="auth-subtitle">
+        {% tr %}We sent a 6-digit verification code to{% endtr %}
+        <strong class="otp-email">{{ email_masked }}</strong>
+      </p>
+
+      {% if expired %}
+        <div class="otp-banner otp-banner-warn">
+          <i data-lucide="clock"></i>
+          <span>{% tr %}This code has expired or is no longer valid. Request a new one below — it takes a minute.{% endtr %}</span>
+        </div>
+      {% endif %}
+      {% if error %}<div class="alert alert-danger py-2 small otp-error">{{ error }}</div>{% endif %}
+
+      <form method="post" novalidate class="otp-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify">
+        <label class="app-form-label" for="otp-code">{% tr %}Verification Code{% endtr %}</label>
+        <input type="text" id="otp-code" name="code" class="otp-input" inputmode="numeric"
+               autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"
+               placeholder="••••••" autofocus aria-describedby="otp-help">
+        <div id="otp-help" class="otp-help">
+          <i data-lucide="timer"></i>
+          {% tr %}The code expires in 5 minutes and can be used only once.{% endtr %}
+        </div>
+        <button type="submit" class="app-btn-primary w-100">{% tr %}Verify Code{% endtr %}</button>
+      </form>
+
+      <form method="post" class="otp-resend-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resend">
+        <button type="submit" class="otp-resend-btn" id="resend-btn" {% if cooldown_left > 0 %}disabled{% endif %}>
+          {% if cooldown_left > 0 %}
+            {% tr n=cooldown_left %}Resend Code in {n}s{% endtr %}
+          {% else %}
+            {% tr %}Resend Code{% endtr %}
+          {% endif %}
+        </button>
+      </form>
+
+      <p class="text-center mt-3 small">
+        <a href="{% url 'accounts:forgot_password' %}">{% tr %}Wrong email? Go back{% endtr %}</a>
+        <span class="mx-1">·</span>
+        <a href="{% url 'accounts:login' %}">{% tr %}Back to Sign In{% endtr %}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Resend countdown — server-driven value so refreshes can't cheat it. */
+  (function () {
+    var btn = document.getElementById("resend-btn");
+    if (!btn || btn.disabled === false) return;
+    var left = {{ cooldown_left|default:0 }};
+    var label = btn;
+    var timer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(timer);
+        label.disabled = false;
+        label.textContent = "{% tr %}Resend Code{% endtr %}";
+        label.classList.add("ready");
+      } else {
+        label.textContent = label.textContent.replace(/\d+/, left);
+      }
+    }, 1000);
+  })();
+</script>
+{% endblock %}
