@@ -3176,27 +3176,30 @@ small { font-size: var(--text-sm); }
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 .cart-count-badge {
   background: var(--primary-soft);
   color: var(--primary-dark);
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 0.3rem 0.7rem;
+  padding: 0.32rem 0.78rem;
   border-radius: 999px;
 }
+
+/* ---- Order items card ---- */
 .cart-items-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 0.35rem 1.25rem;
+  padding: 0.3rem 1.4rem;
+  box-shadow: var(--shadow-sm);
 }
 .cart-item-card {
   display: grid;
-  grid-template-columns: 96px 1fr auto;
-  gap: 1.1rem;
-  padding: 1.1rem 0;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 1.15rem;
+  padding: 1.15rem 0;
   border-bottom: 1px solid var(--border);
   align-items: center;
 }
@@ -3207,44 +3210,62 @@ small { font-size: var(--text-sm); }
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--bg-soft);
+  border: 1px solid var(--border);
   flex-shrink: 0;
 }
 .cart-item-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
 .cart-item-image:hover img { transform: scale(1.05); }
-.cart-item-name { font-weight: 700; font-size: 0.98rem; color: var(--text); line-height: 1.35; }
+.cart-item-name { font-weight: 700; font-size: 1rem; color: var(--text); line-height: 1.35; }
 .cart-item-name a { color: inherit; text-decoration: none; }
 .cart-item-name a:hover { color: var(--primary); }
 .cart-item-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
 }
 .cart-chip {
   font-size: 0.72rem;
   font-weight: 600;
-  padding: 0.18rem 0.55rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
   background: var(--bg-soft);
   border: 1px solid var(--border);
   color: var(--text-muted);
 }
 .cart-chip-muted { background: transparent; border-style: dashed; }
-.cart-item-actions { margin-top: 0.7rem; }
+.cart-item-actions { margin-top: 0.8rem; }
 .cart-item-actions .qty-selector { transform: none; }
+.cart-update-btn {
+  height: 40px;
+  padding: 0 1.05rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+.cart-update-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
 .cart-item-side {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.6rem;
+  gap: 0.65rem;
   align-self: start;
+  padding-top: 0.1rem;
 }
-.cart-item-price { font-weight: 800; font-size: 1.05rem; color: var(--primary); white-space: nowrap; }
+.cart-item-price { font-weight: 800; font-size: 1.1rem; color: var(--primary); white-space: nowrap; }
 .cart-remove-form { margin: 0; }
 .cart-remove-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-muted);
@@ -3253,89 +3274,262 @@ small { font-size: var(--text-sm); }
   justify-content: center;
   transition: all 0.15s ease;
 }
-.cart-remove-btn:hover { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.cart-remove-btn:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
 .cart-remove-btn svg { width: 15px; height: 15px; }
-.cart-summary-sticky { position: sticky; top: 1rem; }
-.rewards-mini { font-size: 0.82rem; font-weight: 700; color: var(--primary-dark); }
 
-/* ---- 🎁 Special Shopping Rewards ---- */
+/* ---- Order summary card ---- */
+.cart-summary-sticky { position: sticky; top: 1.25rem; }
+.cart-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--text);
+  margin-bottom: 1.1rem;
+}
+.cart-summary-title svg { width: 19px; height: 19px; color: var(--primary); }
+
+.cart-coupon-form { margin-bottom: 0.9rem; }
+.cart-coupon {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cart-coupon:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.cart-coupon-icon {
+  display: flex;
+  align-items: center;
+  padding: 0 0.4rem 0 0.75rem;
+  color: var(--text-muted);
+}
+.cart-coupon-icon svg { width: 16px; height: 16px; }
+.cart-coupon .form-control {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  font-size: 0.9rem;
+  padding: 0.65rem 0.5rem;
+  min-width: 0;
+}
+.cart-coupon .form-control:focus { border: none; box-shadow: none; background: transparent; }
+.cart-coupon-btn {
+  border: none;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0 1.1rem;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+.cart-coupon-btn:hover { background: var(--primary); color: #fff; }
+
+.cart-coupon-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--success-soft);
+  color: var(--success);
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 0.9rem;
+}
+.cart-coupon-applied svg { width: 14px; height: 14px; vertical-align: -2px; }
+.cart-coupon-applied form { margin: 0; }
+.cart-coupon-remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0.15rem;
+  display: inline-flex;
+  border-radius: 6px;
+}
+.cart-coupon-remove:hover { color: var(--danger); }
+
+.cart-summary-rows {
+  border-top: 1px solid var(--border);
+  margin-top: 0.4rem;
+}
+.cart-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0;
+  font-size: 0.92rem;
+  color: var(--text);
+  border-bottom: 1px dashed var(--border);
+}
+.cart-summary-row.is-discount { color: var(--success); font-weight: 700; }
+.cart-free-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+}
+.cart-free-pill svg { width: 13px; height: 13px; }
+.rewards-mini { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 700; color: var(--primary-dark); text-align: right; flex-wrap: wrap; justify-content: flex-end; }
+.rewards-mini svg { width: 14px; height: 14px; color: var(--primary); }
+.rewards-plus { color: var(--text-muted); font-weight: 800; }
+.rewards-away { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; }
+.rewards-away svg { width: 14px; height: 14px; }
+
+.cart-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  margin-top: 0.35rem;
+  padding-top: 0.95rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.cart-total-amount { font-size: 1.45rem; color: var(--primary); }
+.cart-checkout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 1.1rem;
+  height: 48px;
+  font-size: 0.95rem;
+}
+.cart-checkout-btn svg { width: 17px; height: 17px; transition: transform 0.2s ease; }
+.cart-checkout-btn:hover svg { transform: translateX(3px); }
+.cart-free-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+.cart-free-hint svg { width: 14px; height: 14px; color: var(--primary); flex-shrink: 0; }
+
+/* ---- 🎁 Special Shopping Rewards (below the order card) ---- */
 .rewards-card {
-  background: linear-gradient(135deg, var(--primary-soft), rgba(255, 214, 224, 0.35));
+  background: linear-gradient(135deg, var(--primary-soft), var(--bg-cream));
   border: 1px solid var(--primary-light);
   border-radius: var(--radius-md);
-  padding: 1.1rem 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: 1.2rem 1.4rem;
+  margin-top: 1.5rem;
 }
 .rewards-card.all-unlocked { border-color: var(--primary); }
-.rewards-head { display: flex; align-items: center; gap: 0.85rem; }
+.rewards-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.rewards-heading { flex: 1 1 220px; min-width: 0; }
 .rewards-gift {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
   background: var(--primary);
   color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
   flex-shrink: 0;
 }
-.rewards-title { font-weight: 800; font-size: 1.02rem; color: var(--primary-dark); }
-.rewards-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
+.rewards-gift svg { width: 22px; height: 22px; }
+.rewards-title { font-weight: 800; font-size: 1.05rem; color: var(--primary-dark); }
+.rewards-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem; }
 .rewards-badge {
-  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-card);
   border: 1px solid var(--primary-light);
   color: var(--primary-dark);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  padding: 0.32rem 0.75rem;
+  padding: 0.38rem 0.85rem;
   border-radius: 999px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
+.rewards-badge svg { width: 14px; height: 14px; }
 .rewards-badge.is-done { background: var(--primary); color: #fff; border-color: var(--primary); }
 .rewards-tiers {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 1rem;
 }
 .reward-tier {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.9rem;
+  gap: 0.65rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--bg-card);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 0.55rem 0.8rem;
+  padding: 0.7rem 0.9rem;
+  min-width: 0;
 }
-.reward-tier strong { color: var(--text); font-weight: 700; }
+.reward-copy { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.reward-copy strong { color: var(--text); font-weight: 700; font-size: 0.88rem; }
 .reward-tier.is-unlocked {
   border-style: solid;
   border-color: var(--primary-light);
-  background: #fff;
+  background: var(--bg-card);
   color: var(--text);
+  box-shadow: var(--shadow-sm);
 }
 .reward-tier.is-unlocked strong { color: var(--primary-dark); }
 .reward-check { display: inline-flex; color: var(--border-strong); flex-shrink: 0; }
 .reward-tier.is-unlocked .reward-check { color: var(--primary); }
-.reward-check svg { width: 18px; height: 18px; }
-.rewards-progress { margin-top: 0.9rem; }
+.reward-check svg { width: 19px; height: 19px; }
+.rewards-progress { margin-top: 1rem; }
 .rewards-bar {
-  height: 8px;
-  background: rgba(255, 255, 255, 0.75);
+  height: 9px;
+  background: var(--bg-card);
   border-radius: 999px;
   overflow: hidden;
   border: 1px solid var(--primary-light);
 }
 .rewards-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  min-width: 6px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
   border-radius: 999px;
   transition: width 0.4s ease;
 }
-.rewards-hint { font-size: 0.8rem; font-weight: 600; color: var(--primary-dark); margin-top: 0.45rem; }
+.rewards-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+  margin-top: 0.55rem;
+}
+.rewards-hint svg { width: 15px; height: 15px; flex-shrink: 0; }
 
 /* ---- Wishlist: shop-standard cards, trash lives in the hover actions ---- */
 .wishlist-item-wrap { position: relative; }
@@ -3348,24 +3542,28 @@ small { font-size: var(--text-sm); }
 
 /* ---- Mobile: cart cards stack cleanly ---- */
 @media (max-width: 575.98px) {
-  .cart-items-card { padding: 0.2rem 0.9rem; }
+  .cart-items-card { padding: 0.15rem 1rem; }
   .cart-item-card {
-    grid-template-columns: 76px 1fr;
-    gap: 0.8rem;
-    padding: 0.9rem 0;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 1rem 0;
     position: relative;
   }
-  .cart-item-image { width: 76px; height: 76px; }
+  .cart-item-image { width: 80px; height: 80px; }
   .cart-item-side {
     grid-column: 1 / -1;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding-top: 0.5rem;
+    padding-top: 0.55rem;
     border-top: 1px dashed var(--border);
   }
-  .rewards-head { flex-wrap: wrap; }
-  .rewards-badge { margin-left: 58px; }
+  .cart-update-btn { height: 38px; padding: 0 0.85rem; }
+  .cart-item-actions .qty-selector button,
+  .cart-item-actions .qty-selector input { height: 38px; }
+  .rewards-card { padding: 1.05rem 1.05rem; }
+  .rewards-tiers { grid-template-columns: 1fr; }
+  .rewards-badge { order: 3; width: 100%; justify-content: center; }
 }
 
 /* ---- Auth pages: icon badge + info note (forgot / sent pages) ---- */

@@ -60,7 +60,7 @@
           {% if cart.discount %}<div class="cart-summary-row text-success"><span>{% tr %}Discount{% endtr %}</span><span>−৳{{ cart.discount|floatformat:0 }}</span></div>{% endif %}
           <div class="cart-summary-row"><span>{% tr %}Shipping{% endtr %}</span><span>{% if shipping == 0 %}{% tr %}FREE{% endtr %}{% else %}৳{{ shipping|floatformat:0 }}{% endif %}</span></div>
           <div class="cart-summary-row"><span>{% tr %}Rewards{% endtr %}</span>
-            <span class="rewards-mini">{% if cart.subtotal >= 1000 %}🎁 {% tr %}FREE Key Ring{% endtr %} + 🚚 {% tr %}FREE Delivery{% endtr %}{% elif cart.subtotal >= 500 %}🎁 {% tr %}FREE Key Ring{% endtr %}{% else %}<span class="text-muted small">🎁 {% tr n=500|subtract:cart.subtotal %}৳{n} away{% endtr %}</span>{% endif %}</span>
+            <span class="rewards-mini">{% if cart.subtotal >= 1000 %}<i data-lucide="gift"></i> {% tr %}FREE Key Ring{% endtr %} <span class="rewards-plus">+</span> <i data-lucide="truck"></i> {% tr %}FREE Delivery{% endtr %}{% elif cart.subtotal >= 500 %}<i data-lucide="gift"></i> {% tr %}FREE Key Ring{% endtr %}{% else %}<span class="rewards-away"><i data-lucide="gift"></i> {% tr n=500|subtract:cart.subtotal %}৳{n} away{% endtr %}</span>{% endif %}</span>
           </div>
           <div class="cart-summary-row total"><span>{% tr %}Total{% endtr %}</span><span>৳{{ grand_total|floatformat:0 }}</span></div>
         </div>
