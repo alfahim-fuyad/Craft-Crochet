@@ -272,31 +272,48 @@
       returns: (CHAT_I18N.quick && CHAT_I18N.quick.returns) || "Return Policy",
       products: (CHAT_I18N.quick && CHAT_I18N.quick.products) || "Handmade Products"
     };
+    // Same icons as the static template chips — JS-rendered chips must not lose them.
+    var QUICK_EMOJI = { shipping: "🚚", track: "📦", cod: "💵", human: "💬", offers: "🎁", returns: "🔄", products: "🧶" };
+    function quickLabel(key) {
+      return (QUICK_EMOJI[key] ? QUICK_EMOJI[key] + " " : "") + QUICK[key];
+    }
 
     // Keyword rules — first match wins, word-boundary aware. Answers come
     // from the page-rendered CC.i18n.chat.answers (current language).
     var RULES = [
-      { k: ["shipping", "shipment", "deliver", "delivery", "courier", "charge", "pathabo", "pathate", "ডেলিভারি", "শিপিং", "পাঠাব"], a: "shipping" },
+      // COD/payment first: "cash on delivery / ডেলিভারি" contains "delivery",
+      // so without the earlier position it wrongly hit the shipping rule.
+      { k: ["cod", "cash on delivery", "payment", "pay", "bkash", "nagad", "card", "taka den", "পেমেন্ট", "টাকা", "ক্যাশ অন ডেলিভারি"], a: "cod" },
+      { k: ["shipping", "shipment", "deliver", "delivery", "courier", "charge", "pathabo", "pathate", "how many days", "koto din", "কত দিন", "কতদিন", "ডেলিভারি", "শিপিং", "পাঠাব"], a: "shipping" },
+      { k: ["cancel", "cancellation", "বাতিল"], a: "human" },
       { k: ["track", "order status", "where is my order", "my order", "order number", "order kothay", "ট্র্যাক", "অর্ডার"], a: "track" },
-      { k: ["cod", "cash on delivery", "payment", "pay", "bkash", "nagad", "card", "taka den", "পেমেন্ট", "টাকা"], a: "cod" },
       { k: ["return", "refund", "exchange", "replace", "damaged", "faulty", "broke", "রিটার্ন", "ফেরত"], a: "returns" },
-      { k: ["offer", "discount", "coupon", "promo", "sale", "code", "cheap", "dam koto", "অফার", "ছাড়"], a: "offers" },
+      { k: ["offer", "discount", "coupon", "promo", "sale", "code", "cheap", "price", "dam", "দাম", "dam koto", "অফার", "ছাড়"], a: "offers" },
       { k: ["handmade", "custom", "bulk", "wholesale", "crochet", "handmade kori", "হ্যান্ডমেড", "কাস্টম"], a: "products" },
-      { k: ["product", "flower", "bag", "toy", "earring", "coaster", "scarf", "hat", "bouquet", "প্রোডাক্ট", "ফুল", "ব্যাগ", "খেলনা"], a: "products" },
-      { k: ["human", "agent", "call", "phone", "contact", "talk", "whatsapp", "messenger", "কথা", "ফোন"], a: "human" },
+      { k: ["product", "flower", "bag", "toy", "earring", "coaster", "scarf", "hat", "bouquet", "stock", "available", "স্টক", "প্রোডাক্ট", "ফুল", "ব্যাগ", "খেলনা"], a: "products" },
+      { k: ["human", "agent", "call", "phone", "contact", "talk", "whatsapp", "messenger", "location", "where are you", "ঠিকানা", "কথা", "ফোন"], a: "human" },
       { k: ["hi", "hello", "salam", "assalamu", "hey", "hii", "hello there", "good morning", "good evening", "হ্যালো", "আসসালাম"], a: "greet" },
       { k: ["thanks", "thank you", "thnx", "tnx", "dhonnobad", "ধন্যবাদ"], a: "thanks" }
     ];
 
     function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    // \b in JS regex is ASCII-only: Bengali characters are never \w, so with
+    // \b those keywords could never match and every Bangla question fell
+    // through to the generic fallback. ASCII words keep word boundaries;
+    // Bangla words match as plain substrings (distinctive enough here).
+    function isAsciiWord(s) { return /^[A-Za-z0-9_]+$/.test(s); }
     var MATCHERS = RULES.map(function (rule) {
-      // "order number"-style phrases match anywhere; single words need word boundaries
+      // "order number"-style phrases match anywhere; single ASCII words need
+      // word boundaries; Bangla single words must NOT have \b.
       var words = rule.k.filter(function (k) { return k.indexOf(" ") === -1; });
       var phrases = rule.k.filter(function (k) { return k.indexOf(" ") !== -1; });
-      var re = "";
-      if (words.length) re += "\\b(" + words.map(escapeRegex).join("|") + ")";
-      if (phrases.length) re += (re ? "|" : "") + phrases.map(escapeRegex).join("|");
-      return re ? new RegExp(re, "i") : null;
+      var asciiWords = words.filter(isAsciiWord);
+      var uniWords = words.filter(function (k) { return !isAsciiWord(k); });
+      var parts = [];
+      if (asciiWords.length) parts.push("\\b(" + asciiWords.map(escapeRegex).join("|") + ")");
+      if (uniWords.length) parts.push("(" + uniWords.map(escapeRegex).join("|") + ")");
+      if (phrases.length) parts.push(phrases.map(escapeRegex).join("|"));
+      return parts.length ? new RegExp(parts.join("|"), "i") : null;
     });
 
     function answerFor(text) {
@@ -358,13 +375,13 @@
       Object.keys(QUICK).forEach(function (key) {
         var b = document.createElement("button");
         b.type = "button";
-        b.textContent = QUICK[key];
+        b.textContent = quickLabel(key);
         b.addEventListener("click", function (e) {
           // The handler empties quickBox (removing this button from the DOM)
           // mid-click — stop propagation so the outside-click closer never sees
           // a detached target and slams the panel shut.
           e.stopPropagation();
-          addRow(QUICK[key], "user");
+          addRow(quickLabel(key), "user");
           quickBox.innerHTML = "";
           botReply(key);
         });

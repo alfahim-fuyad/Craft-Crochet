@@ -220,7 +220,11 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5 MB
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 # Efficient image handling
-IMAGE_MAX_SIZE = (800, 800)
+# 1600px cap keeps uploaded photos sharp on high-DPR phone screens: the
+# product page renders the main image ~900 CSS px wide (~1800 physical px on
+# a 2x display), so an 800px source looked blurry there. RAM stays safe — a
+# 1600×1600 bitmap is ~7.7 MB and inputs above ~40 MP are skipped anyway.
+IMAGE_MAX_SIZE = (1600, 1600)
 IMAGE_THUMB_SIZE = (400, 400)
 IMAGE_QUALITY = 82
 

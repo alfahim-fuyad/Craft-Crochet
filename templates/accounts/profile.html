@@ -35,7 +35,7 @@
         <h4 class="mb-3">{% tr %}Recent Orders{% endtr %}</h4>
         {% if orders %}
           <div class="app-card">
-            <table class="admin-table">
+            <div class="table-responsive"><table class="admin-table">
               <thead><tr><th>{% tr %}Order{% endtr %}</th><th>{% tr %}Date{% endtr %}</th><th>{% tr %}Total{% endtr %}</th><th>{% tr %}Status{% endtr %}</th><th></th></tr></thead>
               <tbody>
                 {% for order in orders %}
@@ -48,7 +48,7 @@
                   </tr>
                 {% endfor %}
               </tbody>
-            </table>
+            </table></div>
           </div>
         {% else %}
           <div class="app-card text-center py-4">
