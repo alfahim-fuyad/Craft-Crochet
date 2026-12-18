@@ -494,6 +494,7 @@ def place_order(request):
 
     data = form.cleaned_data
     from django.conf import settings as dj_settings
+    from store.telegram_notify import notify_new_order
     subtotal = cart.subtotal
     shipping = 0 if subtotal >= dj_settings.FREE_SHIPPING_THRESHOLD else dj_settings.DEFAULT_SHIPPING_CHARGE
     discount = cart.discount
@@ -542,6 +543,11 @@ def place_order(request):
         cart.items.all().delete()
         cart.coupon = None
         cart.save()
+
+        # Optional Telegram alert (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID env
+        # vars) — fires only AFTER this transaction commits, i.e. after the
+        # order was truly created. Any Telegram failure is swallowed there.
+        transaction.on_commit(lambda: notify_new_order(order.pk))
 
     messages.success(request, f"Order {order.order_number} placed successfully!")
     return redirect("store:order_confirmation", order_number=order.order_number)
