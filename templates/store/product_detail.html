@@ -21,11 +21,11 @@
         <div class="product-gallery">
           <div class="product-thumbnails">
             <div class="product-thumbnail active">
-              {% if product.main_image %}<img src="{{ product.main_image.url|smart_img:200 }}" alt="" loading="lazy" decoding="async">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
+              {% if product.main_image %}<img src="{{ product.main_image.url|smart_img:200 }}" data-full="{{ product.main_image.url|smart_img:1600 }}" alt="" loading="lazy" decoding="async">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
             </div>
             {% for img in images %}
               <div class="product-thumbnail">
-                <img src="{{ img.image.url|smart_img:200 }}" alt="" loading="lazy" decoding="async">
+                <img src="{{ img.image.url|smart_img:200 }}" data-full="{{ img.image.url|smart_img:1600 }}" alt="" loading="lazy" decoding="async">
               </div>
             {% endfor %}
           </div>

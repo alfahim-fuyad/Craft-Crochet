@@ -180,8 +180,11 @@
     if (!thumbs.length || !main) return;
     thumbs.forEach(function (t) {
       t.addEventListener("click", function () {
-        var src = t.querySelector("img").src;
-        main.src = src;
+        // Thumbs are tiny previews (smart_img:200); swapping the thumb's own
+        // src into the big main slot made real photos blurry. data-full holds
+        // the full-size (1600px) URL set by the template — only loaded on click.
+        var img = t.querySelector("img");
+        main.src = img.getAttribute("data-full") || img.src;
         thumbs.forEach(function (x) { x.classList.remove("active"); });
         t.classList.add("active");
       });
