@@ -14,6 +14,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse
 from django.db.models import Q, Avg, Count
+from django.core.cache import cache
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -209,27 +210,43 @@ def category_detail(request, slug):
     return render(request, "store/category_detail.html", context)
 
 
-def best_sellers(request):
-    qs = Product.objects.filter(is_best_seller=True, is_active=True).select_related("category")
+# Best Sellers / New Arrivals rows only change when the admin edits products —
+# cache the evaluated list for 60s so a warm hit runs ZERO queries (the
+# paginator counts the cached list via len(), so even the COUNT query
+# disappears). With a remote DB (Neon) every query costs a network round trip.
+_LIST_PAGE_TTL = 60  # seconds
+
+
+def _cached_list_page(request, key, queryset):
+    """Paginate a rarely-changing product list from a short-lived cache."""
+    products_list = cache.get(key)
+    if products_list is None:
+        products_list = list(queryset)
+        cache.set(key, products_list, _LIST_PAGE_TTL)
     from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
-    paginator = Paginator(qs, settings.PRODUCTS_PER_PAGE)
+    paginator = Paginator(products_list, settings.PRODUCTS_PER_PAGE)
     try:
-        products = paginator.page(request.GET.get("page"))
+        return paginator.page(request.GET.get("page"))
     except (PageNotAnInteger, EmptyPage):
-        products = paginator.page(1)
+        return paginator.page(1)
+
+
+def best_sellers(request):
+    products = _cached_list_page(
+        request,
+        "list_best_sellers",
+        Product.objects.filter(is_best_seller=True, is_active=True).select_related("category"),
+    )
     return render(request, "store/product_list.html", {"products": products, "title": "Best Sellers"})
 
 
 def new_arrivals(request):
-    qs = Product.objects.filter(is_new_arrival=True, is_active=True).select_related("category")
-    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-
-    paginator = Paginator(qs, settings.PRODUCTS_PER_PAGE)
-    try:
-        products = paginator.page(request.GET.get("page"))
-    except (PageNotAnInteger, EmptyPage):
-        products = paginator.page(1)
+    products = _cached_list_page(
+        request,
+        "list_new_arrivals",
+        Product.objects.filter(is_new_arrival=True, is_active=True).select_related("category"),
+    )
     return render(request, "store/product_list.html", {"products": products, "title": "New Arrivals"})
 
 

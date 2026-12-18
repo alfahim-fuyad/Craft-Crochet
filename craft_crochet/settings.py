@@ -241,7 +241,12 @@ CACHES = {
 # Session tuning — low RAM
 SESSION_COOKIE_AGE = 7 * 24 * 60 * 60  # 7 days
 SESSION_SAVE_EVERY_REQUEST = False
-SESSION_ENGINE = "django.contrib.sessions.backends.db"
+# cached_db: session reads are served from the local cache (0 DB round trips
+# on a warm hit) and fall back to the database only on a miss, with DB writes
+# unchanged. With a remote database (Neon) plain db sessions cost one full
+# network round trip on EVERY request; cached_db removes that latency while
+# keeping sessions durable in the DB exactly as before.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 
 # Security (production only)
 if not DEBUG:

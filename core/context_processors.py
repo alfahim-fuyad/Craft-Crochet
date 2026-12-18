@@ -123,7 +123,7 @@ def site_context(request):
         "whatsapp_number": settings.SITE_WHATSAPP,
         "google_oauth": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
         "LANG": lang,
-        "i18n_js": json.dumps(_build_i18n_js(lang, free_shipping_threshold, phone)),
+        "i18n_js": _cached_i18n_js(lang, free_shipping_threshold, phone),
     }
 
 
@@ -217,3 +217,24 @@ def _chat_strings_bn(free_ship, phone):
 
 
 CHAT_STRINGS = {"en": _chat_strings_en, "bn": _chat_strings_bn}
+
+
+def _cached_i18n_js(lang, free_ship, phone):
+    """Cached JSON blob the front-end needs (toasts + chat strings).
+
+    Building the dict (deepcopy + string concatenation) and json.dumps on
+    every request is pure CPU waste — the result only changes when the
+    language or the store settings change, so the blob is cached keyed by
+    exactly those values (no manual invalidation needed). The variable parts
+    go through a short hash so the key stays cache-backend safe (no spaces /
+    '+' from the phone number).
+    """
+    import hashlib
+
+    suffix = hashlib.md5(f"{free_ship}_{phone}".encode()).hexdigest()[:10]
+    key = f"i18n_js_{lang}_{suffix}"
+    blob = cache.get(key)
+    if blob is None:
+        blob = json.dumps(_build_i18n_js(lang, free_ship, phone))
+        cache.set(key, blob, SITE_CONTEXT_TTL)
+    return blob

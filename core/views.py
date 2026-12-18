@@ -1,11 +1,18 @@
 """Core views: home, about, contact, newsletter, FAQ, privacy."""
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.core.cache import cache
 from django.views.decorators.http import require_http_methods
 from django.core.paginator import Paginator
 
 from core.models import Banner, Testimonial, ContactMessage, NewsletterSubscriber
 from store.models import Product
+
+# Admin-editable home sections change rarely — cache them so the most-visited
+# page skips 6 DB round trips per load (a remote DB like Neon pays ~150-300ms
+# network latency PER query; warm cache = 0). Admin edits show up within a
+# minute; the paginated product collection below always stays live.
+HOME_SECTIONS_TTL = 60  # seconds
 
 
 def set_language(request):
@@ -26,13 +33,36 @@ def set_language(request):
 
 def home(request):
     """Home page — featured, new arrivals, best sellers, trending, banners
-    plus the full paginated product collection."""
-    banners = Banner.objects.filter(is_active=True)[:5]
-    featured = Product.objects.filter(is_featured=True, is_active=True).select_related("category")[:8]
-    new_arrivals = Product.objects.filter(is_active=True).select_related("category").order_by("-created_at")[:8]
-    best_sellers = Product.objects.filter(is_best_seller=True, is_active=True).select_related("category")[:8]
-    trending = Product.objects.filter(is_trending=True, is_active=True).select_related("category")[:8]
-    testimonials = Testimonial.objects.filter(is_active=True)[:4]
+    plus the full paginated product collection.
+
+    The six rarely-changing sections are served from a 60s cache (evaluated
+    lists, so a cache hit runs zero queries); the paginated collection is
+    always live so browsing reflects the database immediately.
+    """
+    sections = cache.get("home_sections")
+    if sections is None:
+        sections = {
+            "banners": list(Banner.objects.filter(is_active=True)[:5]),
+            "featured": list(
+                Product.objects.filter(is_featured=True, is_active=True)
+                .select_related("category")[:8]
+            ),
+            "new_arrivals": list(
+                Product.objects.filter(is_active=True)
+                .select_related("category")
+                .order_by("-created_at")[:8]
+            ),
+            "best_sellers": list(
+                Product.objects.filter(is_best_seller=True, is_active=True)
+                .select_related("category")[:8]
+            ),
+            "trending": list(
+                Product.objects.filter(is_trending=True, is_active=True)
+                .select_related("category")[:8]
+            ),
+            "testimonials": list(Testimonial.objects.filter(is_active=True)[:4]),
+        }
+        cache.set("home_sections", sections, HOME_SECTIONS_TTL)
 
     # Full handmade collection — browsable directly on the home page
     all_products = Product.objects.filter(is_active=True).select_related("category").order_by("-created_at")
@@ -40,12 +70,7 @@ def home(request):
     products_page = paginator.get_page(request.GET.get("page"))
 
     context = {
-        "banners": banners,
-        "featured": featured,
-        "new_arrivals": new_arrivals,
-        "best_sellers": best_sellers,
-        "trending": trending,
-        "testimonials": testimonials,
+        **sections,
         "products_page": products_page,
         "total_products": paginator.count,
     }
