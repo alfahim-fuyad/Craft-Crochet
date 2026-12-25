@@ -89,7 +89,7 @@
                 <div class="col-md-4">
                   <a href="{% url 'blog:post_detail' r.slug %}" class="blog-card">
                     <div class="blog-image">
-                      {% if r.cover_image %}<img src="{{ r.cover_image.url }}" alt="{{ r.title }}" loading="lazy">{% endif %}
+                      {% if r.cover_image %}<img src="{{ r.cover_image.url|smart_img:300 }}" alt="{{ r.title }}" loading="lazy" decoding="async">{% endif %}
                     </div>
                     <div class="blog-body">
                       <div class="blog-category">{{ r.category.name|default:"Craft" }}</div>

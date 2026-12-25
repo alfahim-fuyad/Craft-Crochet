@@ -127,7 +127,14 @@ USE_I18N = True
 USE_TZ = True
 
 # --- Static & Media ---
-STATIC_URL = "/static/"
+# CDN (optional): set CDN_URL to the base URL of a pull-zone CDN in front of
+# the site (e.g. CDN_URL=https://cdn.example.com) and every {% static %} /
+# /media/ URL is served from the CDN edge automatically — zero code changes
+# needed. The CDN must proxy to this app (Hostless sits behind it as origin).
+# Leave unset to serve everything from the app itself, exactly as before.
+CDN_URL = os.environ.get("CDN_URL", "").strip().rstrip("/")
+
+STATIC_URL = f"{CDN_URL}/static/" if CDN_URL else "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
@@ -136,6 +143,12 @@ _WHITENOISE_BACKEND = (
     if not DEBUG
     else "whitenoise.storage.CompressedStaticFilesStorage"
 )
+
+# In production, Whitenoise serves only the hashed files listed in the
+# manifest — dropping source copies from memory/disk at boot (lower RAM).
+# Safe here because every static reference in templates/CSS goes through
+# {% static %} (verified: no hardcoded /static/ URLs).
+WHITENOISE_KEEP_ONLY_FILES = not DEBUG
 
 # --- Media storage ---
 # Cloudinary: set CLOUDINARY_URL in .env / environment, e.g.
@@ -159,7 +172,7 @@ else:
         "staticfiles": {"BACKEND": _WHITENOISE_BACKEND},
     }
 
-MEDIA_URL = "/media/"
+MEDIA_URL = f"{CDN_URL}/media/" if CDN_URL else "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # Default primary key field type

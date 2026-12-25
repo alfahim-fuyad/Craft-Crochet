@@ -116,7 +116,10 @@ def product_list(request):
     except (EmptyPage, PageNotAnInteger):
         products = paginator.page(1)
 
-    categories = Category.objects.filter(is_active=True, parent__isnull=True)
+    categories = cache.get("nav_categories")
+    if categories is None:
+        categories = list(Category.objects.filter(is_active=True, parent__isnull=True))
+        cache.set("nav_categories", categories, _NAV_CATEGORIES_TTL)
     context = {
         "products": products,
         "categories": categories,
@@ -142,28 +145,49 @@ def product_detail(request, slug):
     )
     reviews = product.reviews.filter(is_approved=True).select_related("user")
 
-    # Live summary numbers — the bars are computed from the same queryset,
-    # so average/count must come from it too (the denormalized fields update
-    # on submit; direct ORM/db edits would otherwise contradict the bars).
-    summary_agg = reviews.aggregate(avg=Avg("rating"), count=Count("pk"))
-    summary_avg = summary_agg["avg"] or 0
-    summary_count = summary_agg["count"] or 0
+    # Summary numbers + rating distribution + verified-buyer ids are pure
+    # functions of the product's reviews/orders — cache the three aggregate
+    # queries for 60s so repeat visits (and catalog crawls) skip them. The
+    # summary key embeds the denormalized rating fields, which are recomputed
+    # every time a review is submitted or approved, so the bars stay in sync
+    # immediately after a review change; the reviews list itself stays live.
+    summary_avg = summary_count = 0
+    rating_dist = {}
+    dist_rows = [(star, 0) for star in (5, 4, 3, 2, 1)]
+    agg_key = f"pd_agg_{product.pk}_{product.rating_count}_{product.rating_avg}"
+    agg = cache.get(agg_key)
+    if agg is None:
+        # Live numbers — the bars are computed from the same queryset,
+        # so average/count must come from it too (the denormalized fields
+        # update on submit; direct ORM/db edits would otherwise contradict
+        # the bars).
+        summary_agg = reviews.aggregate(avg=Avg("rating"), count=Count("pk"))
+        summary_avg = summary_agg["avg"] or 0
+        summary_count = summary_agg["count"] or 0
 
-    # Rating distribution for the summary bars — one grouped query, rows
-    # pre-built (5→1) because templates can't look dict keys up dynamically.
-    rating_dist = dict(
-        reviews.values_list("rating").annotate(n=Count("pk")).values_list("rating", "n")
-    )
-    dist_rows = [(star, rating_dist.get(star, 0)) for star in (5, 4, 3, 2, 1)]
+        # Rating distribution for the summary bars — one grouped query, rows
+        # pre-built (5→1) because templates can't look dict keys up dynamically.
+        rating_dist = dict(
+            reviews.values_list("rating").annotate(n=Count("pk")).values_list("rating", "n")
+        )
+        dist_rows = [(star, rating_dist.get(star, 0)) for star in (5, 4, 3, 2, 1)]
+        agg = (summary_avg, summary_count, rating_dist, dist_rows)
+        cache.set(agg_key, agg, _PRODUCT_DETAIL_TTL)
+    else:
+        summary_avg, summary_count, rating_dist, dist_rows = agg
 
     # "Verified buyer" = reviewer has a delivered order containing this product.
-    verified_ids = set(
-        OrderItem.objects.filter(
-            product=product,
-            order__status="delivered",
-            order__user__isnull=False,
-        ).values_list("order__user_id", flat=True)
-    )
+    verified_key = f"pd_verified_{product.pk}"
+    verified_ids = cache.get(verified_key)
+    if verified_ids is None:
+        verified_ids = set(
+            OrderItem.objects.filter(
+                product=product,
+                order__status="delivered",
+                order__user__isnull=False,
+            ).values_list("order__user_id", flat=True)
+        )
+        cache.set(verified_key, verified_ids, _PRODUCT_DETAIL_TTL)
 
     # Review form (for authed users)
     review_form = None
@@ -215,6 +239,13 @@ def category_detail(request, slug):
 # paginator counts the cached list via len(), so even the COUNT query
 # disappears). With a remote DB (Neon) every query costs a network round trip.
 _LIST_PAGE_TTL = 60  # seconds
+# Product-detail aggregates (summary/distribution/verified-buyers) change
+# only when reviews or delivered orders change — 60s cache, invalidated
+# instantly for ratings via the denormalized fields embedded in the key.
+_PRODUCT_DETAIL_TTL = 60  # seconds
+# Shop sidebar categories change when the admin edits categories — cache the
+# evaluated list so /shop/ skips one more query per request when warm.
+_NAV_CATEGORIES_TTL = 300  # seconds
 
 
 def _cached_list_page(request, key, queryset):

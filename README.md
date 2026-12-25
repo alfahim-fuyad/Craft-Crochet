@@ -105,6 +105,25 @@ crochet_with_ema/
 - **Disabling unused loggers** — NullHandler root, no file I/O.
 - **`FILE_UPLOAD_MAX_MEMORY_SIZE`** = 5 MB — small files stay in memory, big ones stream to disk.
 - **WhiteNoise** with `CompressedManifestStaticFilesStorage` in prod — gzip + cache-busting.
+- **WebP image variants** — `python manage.py generate_webp` (runs in `build.sh` and the
+  Procfile release step) writes width-specific WebP siblings for every local media image
+  (e.g. `rose.600w.webp` next to `rose.jpg`); the `smart_img` filter serves the closest
+  variant at or below the display width, so a 1.7 MB photo ships as a ~20-80 KB WebP.
+  With Cloudinary storage, `f_auto/q_auto` transformations do the same job remotely.
+- **Hero images** use `<picture>` with WebP sources (JPEG fallback preserved).
+- **CDN integration** — set `CDN_URL=https://cdn.your-domain.com` (pull-zone CDN in front
+  of the site) and every `{% static %}` + `/media/` URL is served from the CDN edge
+  automatically, plus a `preconnect` hint in `<head>`. Leave unset = no behavior change.
+- **Production media serving with cache headers** — without Cloudinary, `/media/` is
+  served with `Cache-Control: max-age=7d` + conditional GET (was a 404 in production mode).
+- **Cached read paths** — home sections, shop categories, product-detail rating
+  aggregates (keyed by denormalized rating fields → instant invalidation) and dashboard
+  badges skip their queries on warm requests.
+- **Gunicorn `--preload` + 2 workers × 2 threads + max-requests recycling** (Procfile and
+  start.sh) — shared copy-on-write memory, bounded worker lifetime. Set `WEB_CONCURRENCY=1`
+  on very small free tiers.
+- **`WHITENOISE_KEEP_ONLY_FILES`** in production — only manifest-listed hashed files are
+  served, keeping the static index minimal (verified: no un-hashed static references exist).
 
 ## Features Implemented
 

@@ -210,7 +210,7 @@
                 </div>
                 {% if r.title %}<div class="review-title">{{ r.title }}</div>{% endif %}
                 <p class="review-body">{{ r.body }}</p>
-                {% if r.image %}<img src="{{ r.image.url }}" alt="review photo" class="review-photo" loading="lazy" decoding="async">{% endif %}
+                {% if r.image %}<img src="{{ r.image.url|smart_img:600 }}" alt="review photo" class="review-photo" loading="lazy" decoding="async">{% endif %}
               </div>
             {% empty %}
               <div class="empty-state"><div class="empty-icon"><i data-lucide="message-square"></i></div><p>{% tr %}No reviews yet — share your experience first!{% endtr %}</p></div>

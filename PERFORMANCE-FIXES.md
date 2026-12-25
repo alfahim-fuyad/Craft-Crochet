@@ -196,3 +196,29 @@
 **দ্বিভাষিক:** "Order Now"→"অর্ডার করুন", সফল টোস্ট "কার্টে যোগ হয়েছে — নিচে অর্ডার সম্পন্ন করুন।", স্টক এরর "এই পণ্যটি এখন স্টকে নেই।" — EN/বাং সুইচ অনুযায়ী।
 
 **টেস্ট:** নতুন `scripts/smoke_test_order_now.py` — **৩১ টেস্ট পাস**: কার্ডের উপস্থিতি (home/shop/category/best-sellers/new-arrivals), detail formaction, guest order→checkout রিডাইরেক্ট + টোস্ট + কার্ট আইটেম, merge+stock cap, invalid qty, GET 405, আউট-অফ-স্টক (কার্ডে বাটন নেই, POST guard), বাংলা লেবেল/টোস্ট, CSS রুল, add-to-cart regression। আগের ৬ সুইটও সব পাস। ব্রাউজারে ক্লিক করে যাচাই: কার্ড → checkout, কার্ট HUD আপডেট, বাংলা টোস্ট; ডেস্কটপ/ট্যাবলেট/মোবাইল স্ক্রিনশটে অ্যালাইনমেন্ট নিশ্চিত।
+
+## ১৬. ২য় পারফরম্যান্স রাউন্ড — Hostless-এ সর্বোচ্চ স্পিড (২০২৬-১২-২৫)
+
+**স্কোপ:** ডিজাইন/ফিচার/ওয়ার্কফ্লো ১০০% অপরিবর্তিত — শুধু স্পিড। বেঞ্চমার্ক আগে-পরে (production mode, DEBUG=False, Whitenoise manifest, লোকাল SQLite+media):
+
+| পেজ | লোড হওয়া এসেট | আগে | পরে |
+|---|---|---|---|
+| Home | সব ছবি+CSS+JS | **11.42 MB** | **0.41 MB (-96%)** |
+| Shop | " | 2.07 MB | 0.21 MB (-90%) |
+| Best Sellers | " | 1.91 MB | 0.16 MB (-92%) |
+| Product detail | " | 0.34 MB | 0.23 MB (-33%) |
+| Product detail | ওয়ার্ম কুয়েরি | 8 | **5** |
+| Dashboard | ওয়ার্ম কুয়েরি | 27 | **23** |
+
+**কী করা হলো:**
+
+1. **লোকাল মিডিয়ার WebP ভ্যারিয়েন্ট** — নতুন কমান্ড `python manage.py generate_webp` (build.sh + Procfile release-এ অটো): প্রতিটি jpg/png-এর পাশে উইডথ-ভিত্তিক WebP লেখে (`rose.600w.webp`…), `smart_img` ফিল্টার এখন ডিসপ্লে-উইডথ অনুযায়ী সবচেয়ে কাছের ভ্যারিয়েন্ট সার্ভ করে; ভ্যারিয়েন্ট না থাকলে আগের মতো অরিজিনাল (কখনো ভাঙে না)। Cloudinary মোডে আগের মতোই `f_auto,q_auto` — কিছু বদলায় না। ১.৭৭ MB ছবি এখন কার্ডে ২১ KB।
+2. **হিরো ছবিতে `<picture>` + WebP** — ৩টি স্লাইডে WebP source, JPEG fallback অক্ষত (পুরনো ব্রাউজারেও আগের মতো); slide-৩ এর 1.73 MB → 83 KB।
+3. **Product detail aggregate ক্যাশ (৬০s)** — summary/distribution/verified-buyer-এর ৩ কুয়েরি ওয়ার্ম হিটে শূন্য; ক্যাশ কী-তে denormalized rating ফিল্ড আছে → রিভিউ অ্যাপ্রুভ করলেই সাথে সাথে আপডেট। রিভিউ তালিকা লাইভই থাকে।
+4. **Shop সাইডবার ক্যাটাগরি ক্যাশ (৫ min)** + **dashboard badge কাউন্ট ক্যাশ (৩০s)** — রিমোট DB-র প্রতি কুয়েরির RTT বাঁচে।
+5. **CDN ইন্টিগ্রেশন (optional)** — `.env`-এ `CDN_URL=https://cdn.your-domain.com` দিলেই সব `{% static %}` ও `/media/` URL CDN edge থেকে যায় + `<head>`-এ preconnect; না দিলে আগের মতোই।
+6. **প্রোডাকশনে /media/ সার্ভিং** — Cloudinary ছাড়া আগে production mode-এ /media/ 404 হতো; এখন Django সার্ভ করে `Cache-Control: 7 days` + conditional GET (304) সহ।
+7. **RAM** — `WHITENOISE_KEEP_ONLY_FILES` (prod) + start.sh-এ Procfile-এর মতো tuned gunicorn (`--preload`, 2 workers × 2 threads, max-requests recycle, `WEB_CONCURRENCY=1` override)। PSS মেপে যাচাই: RAM আগের সমান (কোনো regression নেই), worker recycling আগের মতোই।
+8. **Lazy loading ফাঁক বন্ধ** — category header/sub thumbs, blog related cover, review ফটোতে `loading="lazy"`/`decoding="async"` + `smart_img`।
+
+**অপরিবর্তিত প্রমাণ:** ৬টি পেজের visible text বাইট-ফর-বাইট আইডেনটিক্যাল (home/shop/category/product/about/blog) · বেসলাইন বনাম অপটিমাইজড স্ক্রিনশট pixel-diff — শুধু ছবির ভেতরের কোডেক-লেভেল ডিটেল (≤0.5%), লেআউট/ডিজাইন ফারাক শূন্য · add-to-cart, newsletter, বাংলা ভাষা সুইচ, search — সব ওয়ার্কফ্লো 200/302 · `manage.py check` SQLite / Cloudinary দুই মোডেই 0 issue · `generate_webp` idempotent (দ্বিতীয়বার = 0 new)।

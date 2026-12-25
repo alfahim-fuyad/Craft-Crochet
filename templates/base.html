@@ -28,6 +28,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {% if cdn_url %}<link rel="preconnect" href="{{ cdn_url }}" crossorigin>{% endif %}
   <!-- All weights kept: CSS uses 500/600/700/800 and the brand script uses
        Dancing Script 700. Google Fonts only downloads the weights actually
        rendered, so listing them is free; removing any would change visuals. -->

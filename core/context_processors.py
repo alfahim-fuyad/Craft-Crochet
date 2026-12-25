@@ -123,6 +123,7 @@ def site_context(request):
         "whatsapp_number": settings.SITE_WHATSAPP,
         "google_oauth": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
         "LANG": lang,
+        "cdn_url": getattr(settings, "CDN_URL", ""),
         "i18n_js": _cached_i18n_js(lang, free_shipping_threshold, phone),
     }
 
